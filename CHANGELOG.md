@@ -1,3 +1,10 @@
+## [2.33.4] - 2026-11-30
+
+修复 ITAD 报价全部被结构校验跳过（GH）。🐞 1 条 → 小版本，2.33.3 → 2.33.4 连续递增。
+
+### 修复
+
+- **ITAD 报价 255/255 全部 `shape_mismatch`（GH）**：线上日志每轮 `ingest.shape_threshold total=255 shapeMismatch=255 inserted=0`——`POST /games/prices/v3` 的响应**不含 `title`**（只有 `{id, historyLow, deals}`），而 `ingestOffers` 的结构校验（`rawOfferShapeIssue`）要求 `title` 非空，导致 ITAD 报价从未成功入库。修复：search 阶段按 ITAD id 缓存名称（`titles` Map），`normalizeDeals` 回退使用；`test/adapters.test.js` 新增回归测试（反例自检：去掉回退 → 断言变红）。
 ## [2.33.3] - 2026-11-30
 
 回填提速（GG）：`backfill` 默认上限 20000 → **50000 款/天**。⚙️ 1 条 → 小版本，2.33.2 → 2.33.3 连续递增。
@@ -3873,6 +3880,7 @@ Steam 封面图多路兜底（线上图片 404 的修复）。
 - ITAD 响应结构按官方文档实现，尚未用真实 key 验证。
 - 无失败熔断：某源持续 403 时仍需人工关闭。
 - 无前端界面，当前只有 CLI。
+
 
 
 

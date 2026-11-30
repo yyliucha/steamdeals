@@ -597,6 +597,10 @@ export function createCliSync(ctx) {
     logger.info('sync.start', { platform: itad.code, games: candidates.length });
     const ids = [];
     const marks = [];
+    // 2026-11-30 修复（ITAD shapeMismatch 255/255）：`POST /games/prices/v3` 的响应**不含 title**
+    // （只有 id/historyLow/deals），而 ingest 的结构校验要求 title 非空 → 全部被记 shape_mismatch 跳过。
+    // 这里把 search 阶段已拿到的名称按 id 缓存，normalizeDeals 时回退使用。
+    const titles = new Map();
     let matched = 0;
     let noMatch = 0;
     let failed = 0;
@@ -619,6 +623,7 @@ export function createCliSync(ctx) {
         }
         if (bestId) {
           ids.push(String(bestId));
+          titles.set(String(bestId), String(g.name_en || g.name || '').trim() || null);
           marks.push({ gameId: g.game_id, status: 'matched', externalId: String(bestId), ok: true });
           matched += 1;
         } else {
@@ -660,7 +665,7 @@ export function createCliSync(ctx) {
         if (exists) gameAppids.set(String(game.id), appid);
         await sleep(200);
       }
-      const { offers, skipped } = normalizeDeals(prices, { logger, gameAppids });
+      const { offers, skipped } = normalizeDeals(prices, { logger, gameAppids, titles });
       fetched = offers.length;
       logger.info('itad.normalized', { games: ids.length, offers: offers.length, skipped, urlAppids: gameAppids.size });
       stats = await withStore((store) => ingestOffers(store, { platform: itad, offers, logger }));

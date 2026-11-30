@@ -101,3 +101,25 @@ test('EI 批：描述符 getter 每次求值跟随 env（默认 cn/CNY；切 us/
     if (prevCurrency === undefined) delete process.env.SITE_BASE_CURRENCY; else process.env.SITE_BASE_CURRENCY = prevCurrency;
   }
 });
+
+// 缺陷回归（2026-11-30）：ITAD `POST /games/prices/v3` 的响应**不含 title**（只有 id/historyLow/deals），
+// 而 ingest 的结构校验要求 title 非空 → 线上 255/255 全部 shape_mismatch、inserted=0。
+// 修复：search 阶段按 id 缓存名称，normalizeDeals 回退使用。
+test('ITAD：prices v3 响应无 title 时用 titles 映射回退（shapeMismatch 回归）', async () => {
+  const { normalizeDeals } = await import('../src/adapters/itad.js');
+  const prices = [{
+    id: 'uuid-1',
+    deals: [{
+      shop: { id: 61, name: 'Steam' },
+      price: { amount: 9.99, currency: 'CNY' },
+      regular: { amount: 19.99 },
+      cut: 50,
+      url: 'https://itad.link/uuid-1',
+    }],
+  }];
+  const titles = new Map([['uuid-1', 'Portal 2']]);
+  const { offers } = normalizeDeals(prices, { titles });
+  assert.equal(offers.length, 1, '一条 deal 摊平成一条 offer');
+  assert.equal(offers[0].title, 'Portal 2', 'title 从 search 阶段缓存回退（不再为 null）');
+  assert.equal(offers[0].priceCents, 999, '价格转分正确');
+});

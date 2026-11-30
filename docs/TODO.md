@@ -25,7 +25,7 @@
 
 | 类型 | 数量 | 编号 |
 |---|---|---|
-| 🐞 缺陷 | 7 | EO、ER、EU、EX、GC、GD、GE |
+| 🐞 缺陷 | 8 | EO、ER、EU、EX、GC、GD、GE、GH |
 | ✨ 功能 | 0 | — |
 | ⚙️ 调整 | 12 | EP / EV / EW / EY / FB / FD / FF / FG / FH / FW / GF / GG |
 | 🧹 技术债 | 2 | EN、FC |
@@ -295,4 +295,16 @@
 - **效果**：单轮 500 批 × 3s ≈ 25 分钟；98,210 款约 2 天清完。
 - **测试**：scheduler 52/52、scheduler-slim 7/7、sync-harden 22/22（默认值断言同步改 50000）。
 - **前置**：代理恢复可用（所有者已删除到期的 43.129.196.229:8521，仅剩 steam-proxy:8888）。
+
+
+## GH. 已实现待发版（🐞 缺陷）：ITAD 报价 255/255 全部 shape_mismatch（prices v3 无 title）
+
+**状态：** 已实现待发版（2026-11-30）
+**类型：** 🐞 缺陷
+**优先级：** P2 —— ITAD 多平台报价从未成功入库（日志每轮 `total=255 shapeMismatch=255 inserted=0`）
+**来源**：所有者 2026-11-30 提供的服务器日志（`ingest.shape_threshold` 告警）
+
+- **根因**：`POST /games/prices/v3` 的响应不含 `title`（只有 `{id, historyLow, deals}`），而 `ingestOffers` 的 `rawOfferShapeIssue` 要求 `title` 非空 → 全部记 `shape_mismatch` 并跳过。
+- **修复**：`src/cli/sync.js` 的 ITAD 任务在 search 阶段维护 `titles`（ITAD id → 游戏名），`src/adapters/itad.js` 的 `normalizeDeals` 增加 `titles` 回退（`game.title ?? titles.get(id) ?? null`）。
+- **测试**：`test/adapters.test.js` 新增「prices v3 无 title 时用 titles 回退」；反例自检（去掉回退 → 断言变红）；adapters 7/7、source-sync 5/5、build ✓、scan 干净。
 

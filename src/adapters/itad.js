@@ -104,7 +104,7 @@ export async function resolveDealSteamAppid(dealUrl, { fetchImpl = null, logger 
  * gameAppids（CD 批）：game.id → steam appid 映射（从 Steam 店 deal.url 反解），
  * 命中后同一 ITAD game 的所有商店 deal 都挂到该 Steam 游戏。
  */
-export function normalizeDeals(games, { logger = null, gameAppids = null } = {}) {
+export function normalizeDeals(games, { logger = null, gameAppids = null, titles = null } = {}) {
   const offers = [];
   let skipped = 0;
   for (const game of games) {
@@ -128,7 +128,7 @@ export function normalizeDeals(games, { logger = null, gameAppids = null } = {})
         platformCode: shopPlatform.code,
         platformProductId: String(game.id),
         steamAppid: appid,
-        title: game.title ?? null,
+        title: game.title ?? titles?.get?.(String(game.id)) ?? null,
         productType: 'authorized_key',
         region: 'cn',
         currency: deal.price?.currency ?? 'CNY',
@@ -143,3 +143,4 @@ export function normalizeDeals(games, { logger = null, gameAppids = null } = {})
   }
   return { offers, skipped };
 }
+
