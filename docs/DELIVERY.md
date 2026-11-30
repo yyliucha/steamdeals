@@ -260,6 +260,13 @@ Steam 重任务（价格/目录/回填/热度/改名/状态判定）与后台手
 - 踩坑记录（供技能参考）：① `ssh-keygen -N '""'` 会让私钥真带密码 `""`，无交互登录报 `Permission denied (publickey)`，必须 `-N ''`；② deploy 用户的 `authorized_keys` 在 `/home/deploy/.ssh/`，但 data 目录在 `/home/ubuntu/steamdeals/data`（家目录 750），deploy 无法穿越 → 需 `chmod o+x` 或 ACL；③ `put-app.sh` 文件名校验失败时不读 stdin，SSH 管道会悬挂，验证时用 `</dev/null`。
 
 
+### 当前状态（2026-11-30，v2.33.2 已发布——CI 双绿）
+
+- 本批范围：**GF**（去掉手机端自动跳转 `/app`——前端 `index.html` 兜底脚本与 `src/server.js` 的 302 全删；`/app` 下载页保留可手动访问；`mobileHitSignal` 保留无跳转副作用）。
+- CI：docker-hub `46360437178`（test/smoke/publish 全 success）；docker-tcr `46360437152`（test/publish 全 success）。
+- 发布：app **14:07:05** 成功、scheduler **14:07:18** 成功（Recreated，顺带清掉内存熔断）；回滚点 `2.33.1`。
+- 验证：手机 UA（Android Chrome）访问 `https://sd.yyliucha.cn/` → **200 且无 Location**（不再跳 /app）；`/api/site` 2.33.2。
+
 ### 当前状态（2026-11-30，v2.33.1 已发布——CI 双绿）
 
 - 本批范围：**GE**（定时任务偶发失败「sleep is not defined」——`src/cli.js` 的 `withStore` DB 连接重试调 `sleep(2000)`，但 B4 #20 拆分时漏了 `http.js` 导入 → DB 抖动即 ReferenceError，任务失败 + 熔断 + 邮件告警）。

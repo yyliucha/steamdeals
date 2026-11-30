@@ -1,0 +1,38 @@
+{
+  "version": "2.33.2",
+  "tag": "v2.33.2",
+  "targets": [
+    "app",
+    "scheduler"
+  ],
+  "image": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals",
+  "registryTag": "2.33.2",
+  "ci": {
+    "docker_hub": "success",
+    "docker_tcr": "success"
+  },
+  "ciRuns": {
+    "docker_hub": 46360437178,
+    "docker_tcr": 46360437152
+  },
+  "scope": [
+    "GF"
+  ],
+  "notes": "去掉手机端自动跳转 /app（前端兜底 + 服务端 302 全删，/app 页保留）。targets 含 scheduler 是因为要重建调度器清内存熔断（本次代码只改 app 侧）。",
+  "builtAt": "2026-11-30T06:10:00Z",
+  "release": {
+    "status": "success",
+    "releasedAt": "2026-11-30T06:07:18Z",
+    "by": "steamdeals-release",
+    "targets": [
+      "app",
+      "scheduler"
+    ],
+    "appImage": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.2",
+    "schedulerImage": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.2",
+    "siteVersion": "2.33.2",
+    "previousVersion": "2.33.1",
+    "rollbackPoint": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.1",
+    "notes": "app 14:07:05 成功（healthy、/api/site 2.33.2）；scheduler 14:07:18 成功（Recreated，清内存熔断）"
+  }
+}
