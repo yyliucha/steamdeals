@@ -323,3 +323,21 @@ test('GA-1 验收 3/4（真渲染）：SyncAdmin 渲染 4 卡数字、12 组行�
     await server.close();
   }
 });
+
+// 2026-11-30 所有者建议：回填进度做成进度条（比纯数字直观）。
+// 锁三件事：① 进度条容器有 role=progressbar + aria 数值；② 条宽由 progWidth 计算属性给出（夹 0~100）；
+// ③ 数字文案仍保留（进度条不替代可读数值）。
+test('GA-1 补充：回填进度条（progressbar + 宽度夹取 + 数字保留）', () => {
+  // 注意：SyncKpiBar 里已有嵌套 <template v-if>（「运行中」卡的三态文案），templateOf 截第一个
+  // </template> 覆盖不到后面的进度条，这里直接用全文断言。
+  const tpl = kpiBar;
+  assert.match(tpl, /role="progressbar"/, '进度条有 role=progressbar');
+  assert.match(tpl, /aria-valuenow="kpi\.runningProgress\.percent"/, 'aria-valuenow 绑百分比');
+  assert.match(tpl, /class="sync-kpi-progress-bar"/, '细条容器存在');
+  assert.match(tpl, /:style="\{ width: progWidth \}"/, '条宽绑 progWidth');
+  assert.match(kpiBar, /const progWidth = computed/, 'progWidth 是 computed');
+  assert.match(kpiBar, /Math\.min\(100, Math\.max\(0, p\)\)/, '百分比夹在 0~100（防解析误差溢出）');
+  assert.match(tpl, /已补 \{\{ kpi\.runningProgress\.done/, '数字文案保留（进度条不替代可读值）');
+  assert.match(css, /\.sync-kpi-progress-bar i\{[^}]*transition:width/, '条宽有过渡动画');
+});
+

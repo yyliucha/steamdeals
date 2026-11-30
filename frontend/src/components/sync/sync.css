@@ -85,3 +85,10 @@
   .sync-fold-body{padding:4px 14px 16px}
   .sync-tool-row{flex-direction:column;align-items:flex-start}
 }
+
+/* 回填进度条（2026-11-30 所有者建议）：概览「运行中」卡内——细条 + 百分比文字，比纯数字直观。
+   i 的宽度由 SyncKpiBar 的 progWidth 计算属性给出（夹在 0~100，防解析误差溢出）。 */
+.sync-kpi-progress{display:block;margin-top:6px;text-align:left}
+.sync-kpi-progress-bar{display:block;height:4px;border-radius:2px;background:rgba(124,92,255,.16);overflow:hidden}
+.sync-kpi-progress-bar i{display:block;height:100%;border-radius:2px;background:linear-gradient(90deg,#7c5cff,#a78bfa);transition:width .4s ease}
+.sync-kpi-progress-text{display:block;margin-top:5px}

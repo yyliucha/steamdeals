@@ -6,9 +6,16 @@
 //   429 补跑队列 = sync/429queue.count（最早入队时间来自 429queue.oldestAt）
 //   今日待补   = sync/freshness 四类「超 1 天」之和（副标题给出每类 d1）
 import { fmtHM } from '../../composables/useSyncAdmin.js';
+import { computed } from 'vue';
 
-defineProps({
+const props = defineProps({
   kpi: { type: Object, required: true },
+});
+// 2026-11-30 所有者建议：回填进度做成进度条（比纯数字直观）。百分比可能因解析误差略超 100，夹到 0~100。
+const progWidth = computed(() => {
+  const p = Number(props.kpi?.runningProgress?.percent);
+  const v = Number.isFinite(p) ? Math.min(100, Math.max(0, p)) : 0;
+  return `${v}%`;
 });
 defineEmits(['jump']);
 </script>
@@ -22,7 +29,10 @@ defineEmits(['jump']);
         <template v-if="kpi.running">{{ kpi.runningLabel }}<template v-if="kpi.runningElapsedMin != null"> · 已跑 {{ kpi.runningElapsedMin }} 分钟</template></template>
         <template v-else>当前没有运行中的任务</template>
       </small>
-      <small v-if="kpi.runningProgress">已补 {{ kpi.runningProgress.done.toLocaleString('zh-CN') }} / {{ kpi.runningProgress.limit.toLocaleString('zh-CN') }}（{{ kpi.runningProgress.percent }}%） · {{ kpi.runningProgress.ratePerMin }} 款/分钟</small>
+      <span v-if="kpi.runningProgress" class="sync-kpi-progress" role="progressbar" :aria-valuenow="kpi.runningProgress.percent" aria-valuemin="0" aria-valuemax="100">
+        <span class="sync-kpi-progress-bar"><i :style="{ width: progWidth }"></i></span>
+        <small class="sync-kpi-progress-text">已补 {{ kpi.runningProgress.done.toLocaleString('zh-CN') }} / {{ kpi.runningProgress.limit.toLocaleString('zh-CN') }}（{{ kpi.runningProgress.percent }}%） · {{ kpi.runningProgress.ratePerMin }} 款/分钟</small>
+      </span>
     </button>
     <button type="button" class="sync-kpi fail" data-jump="fail" @click="$emit('jump', 'fail')">
       <span>需要关注</span>
@@ -47,3 +57,4 @@ defineEmits(['jump']);
     </button>
   </div>
 </template>
+

@@ -27,7 +27,7 @@
 |---|---|---|
 | 🐞 缺陷 | 9 | EO、ER、EU、EX、GC、GD、GE、GH、GI |
 | ✨ 功能 | 0 | — |
-| ⚙️ 调整 | 12 | EP / EV / EW / EY / FB / FD / FF / FG / FH / FW / GF / GG |
+| ⚙️ 调整 | 13 | EP / EV / EW / EY / FB / FD / FF / FG / FH / FW / GF / GG / GJ |
 | 🧹 技术债 | 2 | EN、FC |
 | 🧪 测试基建 | 0 | — |
 | 📝 文档流程 | 0 | — |
@@ -320,4 +320,16 @@
 - **修复**：`USER_AGENT` 去掉自定义后缀，改为纯 Chrome UA（`Mozilla/5.0 ... Chrome/124.0 Safari/537.36`）。
 - **证据链**：服务器容器内用 undici + WireGuard 代理实测——带后缀 403 / 纯 UA 200（三个端点：`storesearch` 200、HTML `search/results` 200、`appdetails` 200）。
 - **验证**：discovery 5/5、adapters 7/7、forbidden-soft-exit 6/6；build ✓；scan 干净。
+
+
+## GJ. 已实现待发版（⚙️ 调整）：回填进度做成进度条（概览「运行中」卡）
+
+**状态：** 已实现待发版（2026-11-30；**所有者要求做完不发版**，等同步跑完再发）
+**类型：** ⚙️ 调整
+**优先级：** P3 —— 可读性改进（数字 → 进度条 + 数字）
+**来源**：所有者 2026-11-30 截图建议「这里可以做成类似一个进度条的效果吗」
+
+- **改动**：`SyncKpiBar.vue` 的「运行中」卡在原「已补 X / Y（Z%）· N 款/分钟」上方加细进度条（`role=progressbar` + `aria-valuenow`，宽度由 `progWidth` computed 给出并夹 0~100 防解析误差溢出）；`sync.css` 加 `.sync-kpi-progress-*`（4px 细条 + 渐变 + width 过渡）。
+- **保留**：数字文案不变（进度条不替代可读值）；其余 3 张卡不动。
+- **验证**：`sync-page-redesign.test.js` 新增 1 条静态锁（progressbar/aria/宽度夹取/数字保留/过渡动画），10/10 通过；反例自检（去掉 `role="progressbar"` → 断言变红）；`vite build` ✓；`scan` 干净。
 
