@@ -27,7 +27,7 @@
 |---|---|---|
 | 🐞 缺陷 | 7 | EO、ER、EU、EX、GC、GD、GE |
 | ✨ 功能 | 0 | — |
-| ⚙️ 调整 | 11 | EP / EV / EW / EY / FB / FD / FF / FG / FH / FW / GF |
+| ⚙️ 调整 | 12 | EP / EV / EW / EY / FB / FD / FF / FG / FH / FW / GF / GG |
 | 🧹 技术债 | 2 | EN、FC |
 | 🧪 测试基建 | 0 | — |
 | 📝 文档流程 | 0 | — |
@@ -282,4 +282,17 @@
 - **改动**：删除 `frontend/index.html` 的兜底跳转（`screen.width <= 640` + `sessionStorage('mred')` + `location.replace('/app')`）；删除 `src/server.js` 的手机 302 跳转（`APP_MOBILE_REDIRECT_ENABLED` + `MOBILE_REDIRECT_EXEMPT` + `location: '/app'`）。`/app` 下载页保留可手动访问；`mobileHitSignal` 保留（日志/判断用），不再带跳转副作用。
 - **测试**：`test/serve.test.js` 两个跳转用例改为「手机/微信/小米桌面 UA 一律 200 不跳」；`test/frontend-mobile.test.js` 的 CP 三件套改为静态锁「跳转不得回归」。
 - **验证**：serve 12/12、frontend-mobile 13/13、csp 11/11、api.test 41/41；`vite build` ✓；`scan` 干净。
+
+
+## GG. 已实现待发版（⚙️ 调整）：回填上限 20000 → 50000/天（加速清待回填）
+
+**状态：** 已实现待发版（2026-11-30）
+**类型：** ⚙️ 调整
+**优先级：** P2 —— 待回填 98,210 款，按 2 万/天需约 5 天
+**来源**：所有者 2026-11-30 反馈「还有很多数据待回填」+ 同意提速
+
+- **改动**：`src/scheduler.js` 两处 `num(env.STEAM_BACKFILL_LIMIT, 20000)` → `50000`（调度 args + 预算口径）；`--sleep 3000` 不变（20 req/min，仍在闸门 30/min 内）。
+- **效果**：单轮 500 批 × 3s ≈ 25 分钟；98,210 款约 2 天清完。
+- **测试**：scheduler 52/52、scheduler-slim 7/7、sync-harden 22/22（默认值断言同步改 50000）。
+- **前置**：代理恢复可用（所有者已删除到期的 43.129.196.229:8521，仅剩 steam-proxy:8888）。
 

@@ -456,7 +456,7 @@ test('FP P1 backup：超过 BACKUP_TIMEOUT_MIN 自动中断抛 BACKUP_TIMEOUT，
 
 // ---------------------------------------------------------------- P2 提速默认值
 
-test('FP P2 提速：steam-status/backfill/rating-backfill 默认上限 20000，env 可配 3–5 万', async () => {
+test('FP P2 提速：steam-status/backfill/rating-backfill 默认上限（backfill 2026-11-30 起 50000；status/rating 30000），env 可配', async () => {
   const { jobsFromEnv } = await import('../src/scheduler.js');
   const byName = new Map(jobsFromEnv({}).map((j) => [j.name, j]));
   const limitOf = (name) => {
@@ -464,7 +464,7 @@ test('FP P2 提速：steam-status/backfill/rating-backfill 默认上限 20000，
     return args[args.indexOf('--limit') + 1];
   };
   assert.equal(limitOf('steam-status'), '20000', 'steam-status 默认 2 万/天（20 万目录约 10 天一轮）');
-  assert.equal(limitOf('backfill'), '20000');
+  assert.equal(limitOf('backfill'), '50000', '2026-11-30 提速：回填默认 5 万/天');
   assert.equal(limitOf('rating-backfill'), '20000');
 
   const over = new Map(jobsFromEnv({ STEAM_STATUS_LIMIT: '40000', STEAM_BACKFILL_LIMIT: '35000', STEAM_RATING_BACKFILL_LIMIT: '30000' }).map((j) => [j.name, j]));
@@ -526,3 +526,5 @@ test('FP P2：sync_429_queue 入队/重复 attempts/清队/候选优先 + 数据
     await store.close().catch(() => {});
   }
 });
+
+

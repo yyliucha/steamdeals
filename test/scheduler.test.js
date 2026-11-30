@@ -121,7 +121,7 @@ test('默认任务表（GA-2：19 个定时任务 · 按 12 组顺序重排；�
   assert.deepEqual(args('steam-discovery'), ['steam-discovery', '--pages', '10', '--fallback', '10'], 'FW 批：每轮 10 页 + 10 条名称回退');
   assert.deepEqual(args('steam-status'), ['steam-status', '--limit', '20000', '--rate', '1500'], 'FP 批：状态判定默认每轮 2 万（env 可配 3–5 万）');
   assert.deepEqual(args('rating-backfill'), ['rating-backfill', '--limit', '20000', '--batch', '30', '--rate', '1500'], 'FP 批：分级回填默认每天上限 2 万、限速 1.5s/款（GA-2：含 strict 色情分级候选）');
-  assert.deepEqual(args('backfill'), ['backfill', '--limit', '20000', '--batch', '100', '--sleep', '3000'], 'FP 批：回填默认每天上限 2 万');
+  assert.deepEqual(args('backfill'), ['backfill', '--limit', '50000', '--batch', '100', '--sleep', '3000'], 'FP 批：回填默认每天上限 2 万');
   assert.deepEqual(args('prune'), ['prune']);
   assert.deepEqual(
     args('readmodel'),
@@ -628,7 +628,7 @@ test('AC-9/BL-1：回填候选新游戏优先 + 四态排除 + 默认每天 5000
   assert.match(pg, /coalesce\(g\.steam_status, ''\) not in \('free', 'coming_soon', 'region_locked', 'not_found'\)/, 'BL-1：候选排除四态');
   assert.match(pg, /no_price/, 'BL 批：no_price 保留说明存在');
   const sched = readFileSync(new URL('../src/scheduler.js', import.meta.url), 'utf8');
-  assert.match(sched, /STEAM_BACKFILL_LIMIT, 20000/, 'FP 批：回填默认上限 20000（env 可配）');
+  assert.match(sched, /STEAM_BACKFILL_LIMIT, 50000/, 'FP 批：回填默认上限 50000（env 可配）');
   assert.match(sched, /STEAM_BACKFILL_INTERVAL_MIN, 1440/, 'BL 批：回填默认每天一轮');
 });
 
@@ -950,3 +950,4 @@ test('FJ：groupsFromJobs 空组保留（12 组固定，steps 可为空）', () 
     '无 key 时目录组只剩 discovery/discover',
   );
 });
+

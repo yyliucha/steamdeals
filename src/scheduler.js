@@ -216,7 +216,7 @@ export function jobsFromEnv(env = process.env) {
       // FP 批（docs/SYNC-HARDENING.md §2 P2）：默认上限 5000 → 20000（env 可配）。
       // GA-2（docs/SYNC-PAGE-REDESIGN.md §3.7）：rename 合并进来——候选池并入「中文名待补」分支
       // （name 为空或不含简中），GetItems 本来就是 schinese，同一次响应顺带写中文名、零额外请求。
-      args: ['backfill', '--limit', String(num(env.STEAM_BACKFILL_LIMIT, 20000)), '--batch', '100', '--sleep', '3000'],
+      args: ['backfill', '--limit', String(num(env.STEAM_BACKFILL_LIMIT, 50000)), '--batch', '100', '--sleep', '3000'],
       intervalMin: num(env.STEAM_BACKFILL_INTERVAL_MIN, 1440),
       initialDelaySec: num(env.STEAM_BACKFILL_INITIAL_DELAY_SEC, 10800),
       enabled: env.STEAM_ENABLED !== '0',
@@ -763,7 +763,7 @@ export const STEAM_BUDGET_MODES = ['steam-prices', 'heat', 'steam-status', 'back
  * GA-2：explicit-backfill 已并入 rating-backfill（候选不同、链路相同），不再单独计一轮耗时。
  */
 export function theoreticalRunSeconds(env = process.env) {
-  const backfillLimit = num(env.STEAM_BACKFILL_LIMIT, 20000);
+  const backfillLimit = num(env.STEAM_BACKFILL_LIMIT, 50000);
   return {
     'steam-prices': (num(env.STEAM_PRICE_LIMIT, 200000) / 30) * 1.1,
     heat: num(env.STEAM_HEAT_LIMIT, 100) * 1.7,
@@ -1522,3 +1522,4 @@ const invokedDirectly = process.argv[1] && pathToFileURL(process.argv[1]).href =
     process.exit(1);
   });
 }
+
