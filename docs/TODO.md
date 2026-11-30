@@ -27,7 +27,7 @@
 |---|---|---|
 | 🐞 缺陷 | 7 | EO、ER、EU、EX、GC、GD、GE |
 | ✨ 功能 | 0 | — |
-| ⚙️ 调整 | 10 | EP / EV / EW / EY / FB / FD / FF / FG / FH / FW |
+| ⚙️ 调整 | 11 | EP / EV / EW / EY / FB / FD / FF / FG / FH / FW / GF |
 | 🧹 技术债 | 2 | EN、FC |
 | 🧪 测试基建 | 0 | — |
 | 📝 文档流程 | 0 | — |
@@ -270,4 +270,16 @@
 - **根因**：`src/cli.js` 的 `withStore` DB 连接重试 catch 调 `await sleep(2000)`，但 **B4 #20 拆分 cli.js 时把 `http.js` 的 import 随运维域移出、漏了这一处** → 触发重连即 `ReferenceError: sleep is not defined`，任务退出码 1、记失败并熔断。该行自最初提交 `cfafec6` 就存在，只在 DB 连接失败时暴露，故长期未发现。
 - **修复**：`src/cli.js` 补 `import { sleep } from './http.js'`；`test/cli-ops.test.js` 加静态断言「cli.js 调用 sleep 必须有导入/定义」（反例自检：删导入 → 断言变红）。
 - **验证**：cli-ops 4/4、cli-dispatch 12/12、discovery 5/5、scheduler-slim 7/7；`vite build` ✓；`scan` 干净；反例自检通过。
+
+
+## GF. 已实现待发版（⚙️ 调整）：去掉手机端自动跳转 /app——手机访问正常打开站点
+
+**状态：** 已实现待发版（2026-11-30；删除前端兜底脚本 + 服务端 302；测试同步）
+**类型：** ⚙️ 调整
+**优先级：** P1 —— 手机访问被强制跳下载页，无法正常浏览站点（所有者 2026-11-30 要求去掉）
+**来源**：所有者 2026-11-30（截图 `/app` 下载页 + 「手机端访问，则正常打开，不要跳转这个页面了」）
+
+- **改动**：删除 `frontend/index.html` 的兜底跳转（`screen.width <= 640` + `sessionStorage('mred')` + `location.replace('/app')`）；删除 `src/server.js` 的手机 302 跳转（`APP_MOBILE_REDIRECT_ENABLED` + `MOBILE_REDIRECT_EXEMPT` + `location: '/app'`）。`/app` 下载页保留可手动访问；`mobileHitSignal` 保留（日志/判断用），不再带跳转副作用。
+- **测试**：`test/serve.test.js` 两个跳转用例改为「手机/微信/小米桌面 UA 一律 200 不跳」；`test/frontend-mobile.test.js` 的 CP 三件套改为静态锁「跳转不得回归」。
+- **验证**：serve 12/12、frontend-mobile 13/13、csp 11/11、api.test 41/41；`vite build` ✓；`scan` 干净。
 

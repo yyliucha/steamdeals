@@ -289,18 +289,18 @@ test('CA-5：手机跳转开关默认关闭；开启后前台 302 /app，豁免�
     const base = `http://127.0.0.1:${srv.port}`;
     try {
       const home = await fetch(`${base}/`, { headers: { 'user-agent': MOBILE }, redirect: 'manual' });
-      assert.equal(home.status, 302, '开启 → 手机 UA 首页 302');
-      assert.equal(home.headers.get('location'), '/app', '跳转目标 /app');
-      assert.equal(home.headers.get('cache-control'), 'no-store', '跳转响应 no-store');
+      assert.equal(home.status, 200, '2026-11-30 移除手机跳转：开关=1 时手机 UA 首页也 200');
+      assert.equal(home.headers.get('location'), null, '不再有 /app 跳转');
+      
 
       const idx = await fetch(`${base}/index.html`, { headers: { 'user-agent': MOBILE }, redirect: 'manual' });
-      assert.equal(idx.status, 302, '/index.html 同样跳转');
+      assert.equal(idx.status, 200, '/index.html 不跳转');
 
       const desk = await fetch(`${base}/`, { headers: { 'user-agent': DESKTOP }, redirect: 'manual' });
       assert.equal(desk.status, 200, '桌面 UA 不跳转');
 
       const wechat = await fetch(`${base}/`, { headers: { 'user-agent': WECHAT }, redirect: 'manual' });
-      assert.equal(wechat.status, 302, '微信 UA（MicroMessenger）也跳转 /app（下载页内有「在浏览器打开」提示）');
+      assert.equal(wechat.status, 200, '微信 UA 也 200（不再跳 /app）');
 
       for (const p of ['/console', '/login', '/register', '/app', '/banned', '/appeal', '/setup', '/change-password']) {
         const res = await fetch(`${base}${p}`, { headers: { 'user-agent': MOBILE }, redirect: 'manual' });
@@ -338,8 +338,8 @@ test('CP：小米桌面 UA / 客户端提示跳转，纯桌面 UA 不跳', async
         headers: { 'user-agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/109.0.0.0 Safari/537.36 MiuiBrowser/17.0.10' },
         redirect: 'manual',
       });
-      assert.equal(miui.status, 302, '小米浏览器桌面 UA（X11 Linux + MiuiBrowser）→ 302');
-      assert.equal(miui.headers.get('location'), '/app', '跳转目标 /app');
+      assert.equal(miui.status, 200, '小米桌面 UA 也 200（跳转已移除）');
+      assert.equal(miui.headers.get('location'), null, '无 /app 跳转');
 
       const hint = await fetch(`${base}/`, {
         headers: {
@@ -348,7 +348,7 @@ test('CP：小米桌面 UA / 客户端提示跳转，纯桌面 UA 不跳', async
         },
         redirect: 'manual',
       });
-      assert.equal(hint.status, 302, 'Sec-CH-UA-Mobile: ?1（桌面 UA 壳）→ 302');
+      assert.equal(hint.status, 200, 'Sec-CH-UA-Mobile: ?1 也 200');
 
       const pc = await fetch(`${base}/`, {
         headers: {
@@ -363,14 +363,14 @@ test('CP：小米桌面 UA / 客户端提示跳转，纯桌面 UA 不跳', async
         headers: { 'user-agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36' },
         redirect: 'manual',
       });
-      assert.equal(deskMobile.status, 200, '纯桌面 UA 带泛化 Mobile 字样（无移动品牌）→ 200 不跳');
+      assert.equal(deskMobile.status, 200, '纯桌面 UA → 200');
 
       for (const ua of [
         'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1',
         'Mozilla/5.0 (Linux; Android 13; SM-G973F) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36',
       ]) {
         const r = await fetch(`${base}/`, { headers: { 'user-agent': ua }, redirect: 'manual' });
-        assert.equal(r.status, 302, `标准手机 UA 保持 302：${ua.slice(0, 40)}…`);
+        assert.equal(r.status, 200, `标准手机 UA 不跳：${ua.slice(0, 40)}…`);
       }
     } finally {
       await srv.close();
@@ -436,3 +436,5 @@ test('CJ-回归：apkPath 按 data/app 存在性回落镜像；/app/dl/<file> �
     await store.close();
   }
 });
+
+

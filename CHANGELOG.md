@@ -1,3 +1,11 @@
+## [2.33.2] - 2026-11-30
+
+去掉手机端自动跳转 `/app`（GF）。🐞/⚙️ 1 条 → 小版本，2.33.1 → 2.33.2 连续递增。
+
+### 变更
+
+- **手机浏览器正常访问站点，不再自动跳 `/app`（GF）**：移除前端 `index.html` 的兜底跳转（`screen.width <= 640` + `sessionStorage('mred')` + `location.replace('/app')`）与服务端 302 跳转（`APP_MOBILE_REDIRECT_ENABLED` + `MOBILE_REDIRECT_EXEMPT`）。`/app` 下载页本身保留，可手动访问。`mobileHitSignal` 函数保留（供日志/判断），但不再带跳转副作用。
+- 测试同步：`test/serve.test.js` 的手机跳转用例改为断言「手机/微信/小米桌面 UA 一律 200」；`test/frontend-mobile.test.js` 的 CP 三件套静态锁改为「跳转不得回归」（不得出现 `location.replace('/app')` / `mred` / `MOBILE_REDIRECT_EXEMPT` / `location: '/app'`）。
 ## [2.33.1] - 2026-11-30
 
 修复定时任务偶发失败（「sleep is not defined」）。🐞 缺陷 1 条 → 小版本，2.33.0 → 2.33.1 连续递增。
@@ -3857,6 +3865,7 @@ Steam 封面图多路兜底（线上图片 404 的修复）。
 - ITAD 响应结构按官方文档实现，尚未用真实 key 验证。
 - 无失败熔断：某源持续 403 时仍需人工关闭。
 - 无前端界面，当前只有 CLI。
+
 
 
 

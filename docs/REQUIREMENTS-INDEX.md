@@ -210,4 +210,5 @@
 11. **AQ / AR**（后台列表排序 / 按 IP 合并）2026-11-09 入 TODO，规格 [ADMIN-REVIEW-LISTS.md](ADMIN-REVIEW-LISTS.md)；AR 依赖 AQ、下一期开发。
 | **GD** | 🐞 缺陷：App「我的 → 主题」切换深色完全不生效（2.25.1）——链路已查通，最可能 DataStore 写入静默失败；修复=内存态优先 + 异常兜底 | —（App 仓库 `steamdeals-app`；来源所有者 2026-11-27 反馈） | 待开发 | — |
 | **GE** | 🐞 缺陷：定时任务偶发失败「sleep is not defined」——`cli.js` 的 `withStore` DB 重连调 `sleep(2000)` 但 B4 #20 拆分时漏了 `http.js` 导入；DB 抖动即 ReferenceError（任务失败+熔断+邮件告警） | —（来源：所有者 2026-11-30 线上报错截图） | 已实现待发版（2026-11-30；cli.js 补 import + cli-ops 静态断言） | — |
+| **GF** | ⚙️ 调整：去掉手机端自动跳转 `/app`——手机访问正常打开站点（删除前端兜底 + 服务端 302；`/app` 页保留可手动访问） | —（所有者 2026-11-30 要求） | 已实现待发版（2026-11-30；serve/frontend-mobile 测试同步） | — |
 

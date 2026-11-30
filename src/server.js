@@ -1178,24 +1178,9 @@ export function createApiServer({
         // 无构建产物时回落到下方静态资源路径（保持旧行为）
       }
 
-      // ---- CA-5（docs/APP-NATIVE.md §5）+ CP 批（docs/MOBILE-DETECT-FIX.md）：手机浏览器前台跳转 /app ----
-      // 开关默认关闭（app.mobileRedirectEnabled / APP_MOBILE_REDIRECT_ENABLED，等原生 App（CG）发布后开启）。
-      // 只对登记在 FRONTEND_PAGES 的前台页面生效；豁免后台/登录/注册/下载/封禁/申诉/初始化/改密。
-      // 微信内置浏览器同样跳到 /app——下载页里有「右上角 → 在浏览器打开」提示（微信内不能直接下载 APK）。
-      const MOBILE_REDIRECT_EXEMPT = /^\/(console|login|register|app|banned|appeal|setup|change-password)(\/|$)/;
-      const mobileSignal = mobileHitSignal(req);
-      if (
-        String(process.env.APP_MOBILE_REDIRECT_ENABLED ?? '') === '1' &&
-        req.method === 'GET' &&
-        mobileSignal &&
-        isFrontendPage(path) &&
-        !MOBILE_REDIRECT_EXEMPT.test(path)
-      ) {
-        logger?.info('http.mobile_redirect', { ip, path, signal: mobileSignal });
-        res.writeHead(302, { location: '/app', 'cache-control': 'no-store', 'content-length': '0' });
-        res.end();
-        return;
-      }
+      // 2026-11-30 所有者要求：**去掉手机端自动跳转 /app**——手机浏览器正常访问站点（/app 下载页仍可手动访问）。
+      // 原 CA-5 + CP 批的「手机 UA / 微信 UA / screen.width 兜底 → 302 /app」已整体移除；mobileHitSignal 保留导出，
+      // 供日志/其它判断使用。前端 index.html 的兜底跳转脚本也一并删除（test/frontend-mobile.test.js 静态锁「不得再出现」）。
 
       // ---- CJ 批：/app/dl/<file> 白名单下载路由（只读 data/app/，HEAD 可用）----
       // 必须在静态资源分支之前——/app/dl/ 不是镜像文件，落到 serveFrontendStatic 只会 404。

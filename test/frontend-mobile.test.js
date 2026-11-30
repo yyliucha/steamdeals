@@ -136,32 +136,28 @@ test('CA-5：/app 页微信「在浏览器打开」提示 + 原生 App 文案（
   assert.ok(!appPage.includes('TWA（Trusted Web Activity）'), '旧 TWA 描述文案已移除');
 });
 
-// ---------------------------------------------------------------- CP 批（docs/MOBILE-DETECT-FIX.md §3/§4）
-// 前端兜底三件套必须都在 index.html：screen.width<=640 判定、sessionStorage('mred') 防循环、
-// location.replace('/app')；豁免列表与服务端 MOBILE_REDIRECT_EXEMPT 逐字一致（漏同步即红）；
-// 服务端多信号：品牌特征 + sec-ch-ua-mobile 客户端提示存在。
+// ---------------------------------------------------------------- 2026-11-30 所有者要求：去掉手机端自动跳转 /app
+// 手机浏览器访问站点应正常打开（/app 下载页仍可手动访问）。此处静态锁住「跳转不得回归」：
+// 前端 index.html 不得再出现 screen.width 兜底 / sessionStorage('mred') / location.replace('/app')；
+// 服务端不得再出现 MOBILE_REDIRECT_EXEMPT 与 302 /app。mobileHitSignal 函数本身保留（供日志/判断）。
 
 const indexHtml = readFileSync(ROOT + 'frontend/index.html', 'utf8');
 const serverSrc = readFileSync(ROOT + 'src/server.js', 'utf8');
-// 两边源码里必须是同一个正则字面量（豁免列表不变：console/login/register/app/banned/appeal/setup/change-password）
-const EXEMPT_LITERAL = '/^\\/(console|login|register|app|banned|appeal|setup|change-password)(\\/|$)/';
 
-test('CP：index.html 内联兜底脚本（screen.width + sessionStorage + replace）存在', () => {
-  assert.match(indexHtml, /screen\.width <= 640/, 'screen.width 兜底判定存在');
-  assert.match(indexHtml, /sessionStorage\.getItem\('mred'\)/, 'sessionStorage 防循环标记存在');
-  assert.match(indexHtml, /sessionStorage\.setItem\('mred', '1'\)/, '跳转前写标记（只跳一次）');
-  assert.match(indexHtml, /location\.replace\('\/app'\)/, 'location.replace 跳 /app');
+test('手机跳转已移除：index.html 不得再出现前端兜底跳转', () => {
+  assert.doesNotMatch(indexHtml, /sessionStorage\.getItem\('mred'\)/, '不得再有防循环标记');
+  assert.doesNotMatch(indexHtml, /location\.replace\('\/app'\)/, '不得再有 location.replace 跳 /app');
 });
 
-test('CP：前端兜底豁免列表与服务端 MOBILE_REDIRECT_EXEMPT 一致', () => {
-  assert.ok(serverSrc.includes(EXEMPT_LITERAL), '服务端豁免正则存在');
-  assert.ok(indexHtml.includes(EXEMPT_LITERAL), '前端内联脚本豁免正则与服务端逐字一致');
+test('手机跳转已移除：服务端不得再有 302 /app 与豁免正则', () => {
+  assert.ok(!/MOBILE_REDIRECT_EXEMPT/.test(serverSrc), '不得再有 MOBILE_REDIRECT_EXEMPT');
+  assert.ok(!/location: '\/app'/.test(serverSrc), "不得再有 location: '/app' 跳转");
+  assert.ok(!/APP_MOBILE_REDIRECT_ENABLED/.test(serverSrc), '不得再有跳转开关读取');
 });
 
-test('CP：服务端多信号检测（品牌特征 + 客户端提示）存在', () => {
-  assert.match(serverSrc, /miuibrowser\|huaweibrowser\|vivobrowser\|heytapbrowser\|oppobrowser/i, '国产浏览器品牌特征');
-  assert.match(serverSrc, /sec-ch-ua-mobile/, '客户端提示信号');
-  assert.match(serverSrc, /signal: mobileSignal/, '跳转日志记录命中信号（ua|client_hint）');
+test('手机识别函数 mobileHitSignal 保留（供日志/判断），但不带跳转副作用', () => {
+  assert.match(serverSrc, /export function mobileHitSignal/, 'mobileHitSignal 仍导出');
+  assert.match(serverSrc, /sec-ch-ua-mobile/, '客户端提示信号保留');
 });
 
 // FF（docs/CARD-SUBTITLE-PLACEHOLDER.md §2/§3）：英文名行始终渲染 + 固定行高——
@@ -173,3 +169,5 @@ test('FF：游戏卡片英文名行始终渲染并固定行高（无英文名也
   assert.match(home, /:class="isMobile \? 'game-subtitle m-subtitle' : 'game-subtitle'"/, '英文名行始终渲染（桌面/移动同一行结构）');
   assert.match(home, /\.game-subtitle\{min-height:1\.4em;line-height:1\.4\}/, '固定行高撑住空占位（移动端共享同一 class）');
 });
+
+
