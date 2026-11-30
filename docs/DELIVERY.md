@@ -260,6 +260,14 @@ Steam 重任务（价格/目录/回填/热度/改名/状态判定）与后台手
 - 踩坑记录（供技能参考）：① `ssh-keygen -N '""'` 会让私钥真带密码 `""`，无交互登录报 `Permission denied (publickey)`，必须 `-N ''`；② deploy 用户的 `authorized_keys` 在 `/home/deploy/.ssh/`，但 data 目录在 `/home/ubuntu/steamdeals/data`（家目录 750），deploy 无法穿越 → 需 `chmod o+x` 或 ACL；③ `put-app.sh` 文件名校验失败时不读 stdin，SSH 管道会悬挂，验证时用 `</dev/null`。
 
 
+### 当前状态（2026-11-30，v2.33.1 已发布——CI 双绿）
+
+- 本批范围：**GE**（定时任务偶发失败「sleep is not defined」——`src/cli.js` 的 `withStore` DB 连接重试调 `sleep(2000)`，但 B4 #20 拆分时漏了 `http.js` 导入 → DB 抖动即 ReferenceError，任务失败 + 熔断 + 邮件告警）。
+- 修复：`src/cli.js` 补 `import { sleep } from './http.js'`；`test/cli-ops.test.js` 加静态断言「cli.js 调用 sleep 必须有导入/定义」（反例自检：删导入 → 断言变红）。
+- CI：docker-hub `46348075933`（test/smoke/publish 全 success）；docker-tcr `46348076137`（test/publish 全 success）。
+- 发布：清单 `docs/releases/v2.33.1.json`（targets `["app","scheduler"]`——cli.js 是调度子进程入口）：app **12:05:47** 成功、scheduler **12:05:59** 成功（3 秒，无迁移）；回滚点 `2.33.0`。
+- 发布后验证：`check` → `=== 完成 ===` / `api/site ok 2.33.1` / `api/search ok total=110901`；首页 200；`/api/site` 2.33.1。
+
 ### 当前状态（2026-11-28，v2.33.0 已发布——CI 双绿）
 
 - 本批范围：**FZ**（访问记录七块重设计 + 唯一处置入口 + IP 抽屉 + 四类解封 + 状态词统一）、**GA-1**（游戏管理拆三项 + 同步与回填页重设计）、**GA-2**（定时任务 26→19：合并 4 / 转手动 3 / prune 周→天 / 降频 4）。

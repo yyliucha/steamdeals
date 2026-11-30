@@ -262,7 +262,7 @@
 
 ## GE. 已实现待发版（🐞 缺陷）：定时任务偶发失败「sleep is not defined」——cli.js DB 重连路径漏 sleep 导入
 
-**状态：** 已实现待发版（2026-11-30；修复 `src/cli.js` import + `test/cli-ops.test.js` 静态断言）
+**状态：** 已发布 v2.33.1（2026-11-30；修复 `src/cli.js` import + cli-ops 静态断言；app 12:05:47 / scheduler 12:05:59）
 **类型：** 🐞 缺陷
 **优先级：** P1 —— 线上 DB 抖动时任务直接失败 + 失败邮件告警（所有者 2026-11-30 报 `steam-discovery` 连续失败）
 **来源**：所有者 2026-11-30 截图（邮件「[SteamDeals] 任务失败: steam-discovery」+ 后台「Deck 发现 · sleep is not defined · 熔断」）
