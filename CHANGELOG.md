@@ -1,3 +1,13 @@
+## [2.33.5] - 2026-11-30
+
+修复 Deck 发现（`search/results`）被 Steam 403（GI）。🐞 1 条 → 小版本，2.33.4 → 2.33.5 连续递增。
+
+### 修复
+
+- **`store.steampowered.com/api/search/results` 对自定义 UA 返回 403（GI）**：`src/http.js` 的 `USER_AGENT` 原带 `steamdeals/0.2 (personal use)` 后缀，Steam 反爬识别为非浏览器 UA → `{"success":false,"error":"access denied"}`，`steam-discovery` 每轮 403 软退出（exit 76），Deck 发现/热度发现数据长期不动。
+  - 实测（服务器容器内经 WireGuard 代理）：同一 IP、同一路径下，**纯浏览器 UA → 200**，带 `steamdeals/0.2` 后缀 → 403；`appdetails` 不受影响。
+  - 修复：`USER_AGENT` 去掉自定义后缀，改为纯 Chrome UA。
+- 验证：discovery 5/5、adapters 7/7、forbidden-soft-exit 6/6；`vite build` ✓；`scan` 干净。
 ## [2.33.4] - 2026-11-30
 
 修复 ITAD 报价全部被结构校验跳过（GH）。🐞 1 条 → 小版本，2.33.3 → 2.33.4 连续递增。
@@ -3880,6 +3890,7 @@ Steam 封面图多路兜底（线上图片 404 的修复）。
 - ITAD 响应结构按官方文档实现，尚未用真实 key 验证。
 - 无失败熔断：某源持续 403 时仍需人工关闭。
 - 无前端界面，当前只有 CLI。
+
 
 
 

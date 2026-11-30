@@ -15,7 +15,7 @@ import * as proxyPool from './proxy-pool.js';
 import { takeToken, rateGatePerMin, rateMaxWaitMs } from './rate-gate.js';
 
 export const USER_AGENT =
-  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36 steamdeals/0.2 (personal use)';
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36';
 
 export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -821,3 +821,4 @@ export async function fetchBuffer(url, opts = {}) {
   }
   throw lastError ?? new Error('fetchBuffer failed');
 }
+

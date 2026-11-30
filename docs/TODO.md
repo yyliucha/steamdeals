@@ -25,7 +25,7 @@
 
 | 类型 | 数量 | 编号 |
 |---|---|---|
-| 🐞 缺陷 | 8 | EO、ER、EU、EX、GC、GD、GE、GH |
+| 🐞 缺陷 | 9 | EO、ER、EU、EX、GC、GD、GE、GH、GI |
 | ✨ 功能 | 0 | — |
 | ⚙️ 调整 | 12 | EP / EV / EW / EY / FB / FD / FF / FG / FH / FW / GF / GG |
 | 🧹 技术债 | 2 | EN、FC |
@@ -307,4 +307,17 @@
 - **根因**：`POST /games/prices/v3` 的响应不含 `title`（只有 `{id, historyLow, deals}`），而 `ingestOffers` 的 `rawOfferShapeIssue` 要求 `title` 非空 → 全部记 `shape_mismatch` 并跳过。
 - **修复**：`src/cli/sync.js` 的 ITAD 任务在 search 阶段维护 `titles`（ITAD id → 游戏名），`src/adapters/itad.js` 的 `normalizeDeals` 增加 `titles` 回退（`game.title ?? titles.get(id) ?? null`）。
 - **测试**：`test/adapters.test.js` 新增「prices v3 无 title 时用 titles 回退」；反例自检（去掉回退 → 断言变红）；adapters 7/7、source-sync 5/5、build ✓、scan 干净。
+
+
+## GI. 已实现待发版（🐞 缺陷）：Deck 发现被 Steam 403——UA 带自定义后缀被反爬识别
+
+**状态：** 已实现待发版（2026-11-30）
+**类型：** 🐞 缺陷
+**优先级：** P1 —— `steam-discovery` 每轮 403 软退出，Deck 发现/热度数据长期不动
+**来源**：所有者 2026-11-30 发现 Deck 发现持续失败 + 服务器日志（`discovery.search status=403 access denied`）
+
+- **根因**：`src/http.js` 的 `USER_AGENT` 带 `steamdeals/0.2 (personal use)` 后缀——`store.steampowered.com/api/search/results` 对**非浏览器 UA** 直接返回 403（`access denied`）；同 IP 下 `appdetails` 不受影响，纯浏览器 UA 时 `search/results` 也 200。
+- **修复**：`USER_AGENT` 去掉自定义后缀，改为纯 Chrome UA（`Mozilla/5.0 ... Chrome/124.0 Safari/537.36`）。
+- **证据链**：服务器容器内用 undici + WireGuard 代理实测——带后缀 403 / 纯 UA 200（三个端点：`storesearch` 200、HTML `search/results` 200、`appdetails` 200）。
+- **验证**：discovery 5/5、adapters 7/7、forbidden-soft-exit 6/6；build ✓；scan 干净。
 
