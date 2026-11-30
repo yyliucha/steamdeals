@@ -87,6 +87,7 @@ ssh ... deploy@sd.yyliucha.cn "deploy-scheduler vX.Y.Z"
 - **客户端**：`bash scripts/upload-app.sh <apk> [latest.json]`
   （专用 key `~/.ssh/id_ed25519_steamdeals_putapp`，可用 `STEAMDEALS_PUTAPP_KEY` 覆盖）。
 - **验证**：`curl -sI https://sd.yyliucha.cn/app/dl/<file>` 200；`curl -s https://sd.yyliucha.cn/api/app/latest` 版本正确。
+- **必须同时发 GitHub Release（2026-11-30 线上事故）**：`app-release-sync` 每 15 分钟从 GitHub 最新 Release 拉 `latest.json` **覆盖** `/app/data/app/`——只走 put-app 不发 Release，会被静默回退到上一版；只发 Release 不修目录权限，则 `renameSync` 报 `latest_download`（容器进程不是 `data/app` 属主）。正确做法：**put-app 上传 + GitHub Release 两边都做，且 `data/app` 目录对容器可写（`chmod 777` 或与容器同属主）**。
 - **边界**：本通道只传 APK 与 `latest.json`（站点 `/app/data/app`），**不发容器、不动镜像**；
   站点代码变更仍走 §2 的镜像发布。
 

@@ -12,6 +12,8 @@ description: SteamDeals App（F:\dsh\steamdeals-app，yyliucha/steamdeals-app）
 > **分工**：站点发版用 `steamdeals-build`；**本技能只负责 App 仓库的 tag / Release / 站点同步验证**。
 > 提交身份一律 `yyliucha <jacksunyx@outlook.com>`（见 `F:\dsh\git-identity-map.md`）。
 
+> **发版两条腿（2026-11-30 事故后硬规则）**：GitHub Release **和** put-app 上传**两边都要做**——只发 Release，线上 `data/app` 可能还是旧文件；只走 put-app，`app-release-sync` 会每 15 分钟用 GitHub 的旧版覆盖它。
+>
 > **上传安装包（2026-11-27 起，推荐）**：服务器装好 `put-app` 通道后，用
 > `bash scripts/upload-app.sh <apk> frontend/public/app/latest.json` 把 APK 与 latest.json 直接传到站点
 > `/app/data/app`，**无需重建站点镜像**（通道说明见 `steamdeals-release` §2.5）。
