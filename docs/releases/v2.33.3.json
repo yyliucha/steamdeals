@@ -1,0 +1,38 @@
+{
+  "version": "2.33.3",
+  "tag": "v2.33.3",
+  "targets": [
+    "app",
+    "scheduler"
+  ],
+  "image": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals",
+  "registryTag": "2.33.3",
+  "ci": {
+    "docker_hub": "success",
+    "docker_tcr": "success"
+  },
+  "ciRuns": {
+    "docker_hub": 46365561083,
+    "docker_tcr": 46365560969
+  },
+  "scope": [
+    "GG"
+  ],
+  "notes": "回填提速：backfill 默认上限 20000 → 50000 款/天（单轮约 25 分钟，sleep 3000 不变=20 req/min，仍在全站闸门 30/min 余量内）。**targets 含 scheduler**：改的是 src/scheduler.js。",
+  "builtAt": "2026-11-30T06:50:00Z",
+  "release": {
+    "status": "success",
+    "releasedAt": "2026-11-30T06:49:20Z",
+    "by": "steamdeals-release",
+    "targets": [
+      "app",
+      "scheduler"
+    ],
+    "appImage": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.3",
+    "schedulerImage": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.3",
+    "siteVersion": "2.33.3",
+    "previousVersion": "2.33.2",
+    "rollbackPoint": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.2",
+    "notes": "app 14:49:08 成功；scheduler 14:49:20 成功（Recreated，回填上限 5 万生效）"
+  }
+}

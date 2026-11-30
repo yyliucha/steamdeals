@@ -260,6 +260,13 @@ Steam 重任务（价格/目录/回填/热度/改名/状态判定）与后台手
 - 踩坑记录（供技能参考）：① `ssh-keygen -N '""'` 会让私钥真带密码 `""`，无交互登录报 `Permission denied (publickey)`，必须 `-N ''`；② deploy 用户的 `authorized_keys` 在 `/home/deploy/.ssh/`，但 data 目录在 `/home/ubuntu/steamdeals/data`（家目录 750），deploy 无法穿越 → 需 `chmod o+x` 或 ACL；③ `put-app.sh` 文件名校验失败时不读 stdin，SSH 管道会悬挂，验证时用 `</dev/null`。
 
 
+### 当前状态（2026-11-30，v2.33.3 已发布——CI 双绿）
+
+- 本批范围：**GG**（backfill 默认上限 20000 → **50000 款/天**；单轮约 25 分钟、20 req/min 仍在闸门 30/min 内；待回填 98,210 约 2 天清完）。
+- CI：docker-hub `46365561083`（test/smoke/publish 全 success）；docker-tcr `46365560969`（test/publish 全 success）。
+- 发布：app **14:49:08** 成功、scheduler **14:49:20** 成功（Recreated）；回滚点 `2.33.2`。
+- 代理现状：所有者已删除到期的 `43.129.196.229:8521`，仅剩 `steam-proxy:8888`（此前报 steam403，需观察下一轮任务是否恢复）。
+
 ### 当前状态（2026-11-30，v2.33.2 已发布——CI 双绿）
 
 - 本批范围：**GF**（去掉手机端自动跳转 `/app`——前端 `index.html` 兜底脚本与 `src/server.js` 的 302 全删；`/app` 下载页保留可手动访问；`mobileHitSignal` 保留无跳转副作用）。
