@@ -11,14 +11,16 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
  * 逐 appid 调用；测试注入假实现（本地无 Steam 出口）。
  * 返回 { scanned, filled, failed, skipped }；失败逐条吞掉不中断整轮（与采集失败模型一致）。
  */
-export async function backfillMissingHeaders(q, { fetchMeta, limit = 100, sleepMs = 1200, logger = null } = {}) {
+export async function backfillMissingHeaders(q, { fetchMeta, limit = 100, sleepMs = 1200, logger = null, onProgress = null } = {}) {
   if (typeof fetchMeta !== 'function') throw new Error('backfillMissingHeaders 需要注入 fetchMeta');
   const rows = await db.missingHeaderImageAppids(q, { limit });
   let filled = 0;
   let failed = 0;
   let skipped = 0;
   logger?.info('images.backfill_start', { candidates: rows.length });
+  let processed = 0;
   for (const row of rows) {
+    processed += 1;
     try {
       const { items } = await fetchMeta([row.steamAppid]);
       const meta = items?.[0] ?? null;
@@ -39,6 +41,8 @@ export async function backfillMissingHeaders(q, { fetchMeta, limit = 100, sleepM
       logger?.warn('images.backfill_item_failed', { appid: row.steamAppid, message: String(err?.message ?? err).slice(0, 160) });
     }
     if (sleepMs > 0) await sleep(sleepMs);
+    // GJ 后续（2026-11-30）：给概览卡进度条上报通用进度（按张计；processed 在循环开头累加，continue 也计入）。
+    onProgress?.({ done: processed, total: rows.length, unit: '张' });
   }
   logger?.info('images.backfill_done', { scanned: rows.length, filled, failed, skipped });
   return { scanned: rows.length, filled, failed, skipped };

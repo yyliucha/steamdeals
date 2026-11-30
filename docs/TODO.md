@@ -333,3 +333,11 @@
 - **保留**：数字文案不变（进度条不替代可读值）；其余 3 张卡不动。
 - **验证**：`sync-page-redesign.test.js` 新增 1 条静态锁（progressbar/aria/宽度夹取/数字保留/过渡动画），10/10 通过；反例自检（去掉 `role="progressbar"` → 断言变红）；`vite build` ✓；`scan` 干净。
 
+### GJ 扩展（2026-11-30，所有者同意 P1）：统一进度协议覆盖三个大批量任务
+
+- **新增协议模块** `src/progress.js`：`formatProgressLine` → `[progress] done=X total=Y unit=Z`，`parseProgress` 取最后一条并补百分比，`progressForMode` 按 mode 选解析器（backfill 优先专用、其余通用）。
+- **三个任务上报**：`steam-status`（runSteamStatusRound 的 onProgress，每 100 款）、`rating-backfill`（runRatingBackfillRound 新增 onProgress，每批）、`images` 补缺图（backfillMissingHeaders 新增 onProgress，按张计）；`sync.js`/`ops.js` 在各自 onProgress 里输出进度行（保留原人类可读输出）。
+- **后端**：`/api/admin/sync/status` 新增 `runningProgress`（progressForMode 解析子进程输出）。
+- **前端**：概览卡优先用 `runningProgress`、回落 `backfillProgress`；单位随任务（款/张）；速度为 0 时不显示（避免「0 款/分钟」）。
+- **测试**：新增 `test/progress.test.js`（4 条：格式/解析/除零/解析器选择），已加入 `test:1` 主链；progress 4/4、sync-page-redesign 10/10、backfill 8/8、image-coverage 11/11、scheduler 52/52、scheduler-slim 7/7；build ✓、scan 干净。
+

@@ -23,6 +23,8 @@ import { fetchMetadata } from '../adapters/steam-meta.js';
 import { syncPrices } from '../adapters/steam.js';
 import { baseRegion, regionContext } from '../sync-regions.js';
 import { describeProxy, decideProxy, redactProxy } from '../proxy.js';
+// GJ 后续（2026-11-30）：长任务统一进度行（[progress] done/total/unit）——概览卡的进度条按它渲染。
+import { formatProgressLine } from '../progress.js';
 import * as settings from '../settings.js';
 import { formatDayUtc } from '../format.js';
 import { fetchText, fetchJson, fetchBuffer, sleep, readSteam429Info, readSteam403Info } from '../http.js';
@@ -824,7 +826,14 @@ export function createCliOps(ctx) {
     const strict = flag('no-explicit') == null;
 
     const result = await withStore((store) =>
-      runRatingBackfillRound((sql, p) => store.query(sql, p), { limit, batch, rateMs, logger, strict }),
+      runRatingBackfillRound((sql, p) => store.query(sql, p), {
+        limit,
+        batch,
+        rateMs,
+        logger,
+        strict,
+        onProgress: ({ done, total, unit }) => console.log(formatProgressLine({ done, total, unit })),
+      }),
     );
 
     if (result.aborted429) {
@@ -1146,6 +1155,7 @@ export function createCliOps(ctx) {
           limit,
           sleepMs,
           logger,
+          onProgress: ({ done, total, unit }) => console.log(formatProgressLine({ done, total, unit })),
         }),
       );
       console.log(`缺图回填完成：扫描 ${r.scanned} 款，补 header_image ${r.filled} 款，失败 ${r.failed} 款，跳过 ${r.skipped} 款`);
@@ -1167,6 +1177,7 @@ export function createCliOps(ctx) {
           limit: backfillLimit,
           sleepMs: backfillSleep,
           logger,
+          onProgress: ({ done, total, unit }) => console.log(formatProgressLine({ done, total, unit })),
         }),
       );
       console.log(`顺带补缺图：扫描 ${r.scanned} 款，补 header_image ${r.filled} 款，失败 ${r.failed} 款，跳过 ${r.skipped} 款`);

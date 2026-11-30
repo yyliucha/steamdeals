@@ -329,7 +329,7 @@ export async function listRatingBackfillCandidates(q, { limit = 30, strict = fal
  */
 export async function runRatingBackfillRound(
   q,
-  { limit = 200000, batch = 30, rateMs = 1500, fetchMetadataImpl = null, logger = null, strict = true } = {},
+  { limit = 200000, batch = 30, rateMs = 1500, fetchMetadataImpl = null, logger = null, strict = true, onProgress = null } = {},
 ) {
   const fetchMeta = fetchMetadataImpl ?? fetchMetadata;
   const size = Math.min(Math.max(Number(limit) || 200000, 1), 200000);
@@ -405,6 +405,8 @@ export async function runRatingBackfillRound(
     matureWrote += batchMature;
     explicitWrote += batchExplicit;
     done += appids.length;
+    // GJ 后续（2026-11-30）：给概览卡进度条上报通用进度（每批一次，量小不刷屏）。
+    onProgress?.({ done, total: size, unit: '款' });
     logger?.info?.('steam.meta.backfill_batch', { batch: batches, done, wrote: batchWrote, adult: batchAdult, mature: batchMature, explicit: batchExplicit, failed });
   }
 

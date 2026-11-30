@@ -11,6 +11,8 @@ import { spawn } from 'node:child_process';
 import { serializeError } from '../log.js';
 import * as db from '../store/pg.js';
 import { ingestOffers } from '../ingest.js';
+// GJ 后续（2026-11-30）：长任务统一进度行（[progress] done/total/unit）——概览卡的进度条按它渲染。
+import { formatProgressLine } from '../progress.js';
 import { descriptor as steam, syncPrices } from '../adapters/steam.js';
 import { descriptor as sonkwo, fetchSku } from '../adapters/sonkwo.js';
 import { descriptor as itad, searchGame, fetchPrices, normalizeDeals } from '../adapters/itad.js';
@@ -285,7 +287,10 @@ export function createCliSync(ctx) {
       },
       {
         onProgress: (done, total) => {
-          if (done % 25 === 0 || done === total) console.log(`  进度 ${done} / ${total}`);
+          if (done % 25 === 0 || done === total) {
+            console.log(`  进度 ${done} / ${total}`);
+            console.log(formatProgressLine({ done, total, unit: '款' }));
+          }
         },
       },
     );
@@ -943,7 +948,10 @@ export function createCliSync(ctx) {
         fetchJsonImpl: fetchJson,
         logger,
         onProgress: ({ attempted, wrote, skipped, failed }) => {
-          if (attempted % 100 === 0) console.log(`  已尝试 ${attempted} 款（写入 ${wrote} / 跳过 ${skipped} / 失败 ${failed}）…`);
+          if (attempted % 100 === 0) {
+            console.log(`  已尝试 ${attempted} 款（写入 ${wrote} / 跳过 ${skipped} / 失败 ${failed}）…`);
+            console.log(formatProgressLine({ done: attempted, total: limit, unit: '款' }));
+          }
         },
       }),
     );

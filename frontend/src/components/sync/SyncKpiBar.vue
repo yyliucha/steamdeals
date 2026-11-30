@@ -31,7 +31,7 @@ defineEmits(['jump']);
       </small>
       <span v-if="kpi.runningProgress" class="sync-kpi-progress" role="progressbar" :aria-valuenow="kpi.runningProgress.percent" aria-valuemin="0" aria-valuemax="100">
         <span class="sync-kpi-progress-bar"><i :style="{ width: progWidth }"></i></span>
-        <small class="sync-kpi-progress-text">已补 {{ kpi.runningProgress.done.toLocaleString('zh-CN') }} / {{ kpi.runningProgress.limit.toLocaleString('zh-CN') }}（{{ kpi.runningProgress.percent }}%） · {{ kpi.runningProgress.ratePerMin }} 款/分钟</small>
+        <small class="sync-kpi-progress-text">已补 {{ kpi.runningProgress.done.toLocaleString('zh-CN') }} / {{ kpi.runningProgress.limit.toLocaleString('zh-CN') }}（{{ kpi.runningProgress.percent }}%）<template v-if="kpi.runningProgress.ratePerMin > 0"> · {{ kpi.runningProgress.ratePerMin }} {{ kpi.runningProgress.unit || '款' }}/分钟</template></small>
       </span>
     </button>
     <button type="button" class="sync-kpi fail" data-jump="fail" @click="$emit('jump', 'fail')">

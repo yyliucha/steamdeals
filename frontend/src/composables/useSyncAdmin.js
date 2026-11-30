@@ -282,9 +282,18 @@ export function useSyncAdmin() {
     const webMode = state.status?.running ? String(run?.mode || '') : '';
     const webRunning = Boolean(webMode) && !busySteps.some((s) => s.name === webMode);
     const runningCount = busySteps.length + (webRunning ? 1 : 0);
-    // 回填类任务带进度（done/limit/百分比/速度）——原「任务实时进度」块并进概览卡
-    const p = state.status?.running ? state.backfillProgress : null;
-    const progress = p && Number(p.limit) > 0 ? { done: Number(p.done) || 0, limit: Number(p.limit) || 0, percent: Number(p.percent) || 0, ratePerMin: Number(p.ratePerMin) || 0 } : null;
+    // 回填类任务带进度（done/limit/百分比/速度）——原「任务实时进度」块并进概览卡。
+    // GJ 后续（2026-11-30）：优先用 sync/status 的通用 runningProgress（[progress] 协议，覆盖
+    // steam-status / rating-backfill / images 等），无则回落到 backfill 的进度文件。
+    const p = state.status?.running ? (state.status?.runningProgress || state.backfillProgress) : null;
+    const limitNum = Number(p?.limit ?? p?.total) || 0;
+    const progress = p && limitNum > 0 ? {
+      done: Number(p.done) || 0,
+      limit: limitNum,
+      percent: Number(p.percent) || 0,
+      ratePerMin: Number(p.ratePerMin) || 0,
+      unit: p.unit || '款',
+    } : null;
     return {
       running: runningCount,
       runningLabel: busySteps[0]?.label || (webMode ? TASK_LABELS[webMode] || webMode : '空闲'),

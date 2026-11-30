@@ -244,7 +244,9 @@ export async function handleAdminSyncAdmin(ctx) {
       schedule.steamClaimConfigured = Boolean(steamClaimArgs(process.env));
     }
     // BL-2（docs/BACKFILL-THROUGHPUT.md §3.4）：合并回填进度文件（只读文件，不加 DB 查询）
-    const { readBackfillProgress } = await import('../backfill.js');
+    const { readBackfillProgress, parseBackfillProgress } = await import('../backfill.js');
+    // GJ 后续（2026-11-30）：运行中任务的通用进度（[progress] 行）——概览卡进度条按它渲染。
+    const { progressForMode } = await import('../progress.js');
     // CC 批（docs/SOURCE-SYNC-COVERAGE.md §3.4）：四源状态汇总（matched/nomatch/failed/pending）
     const sourceStats = await db.sourceSyncStats(q).catch(() => null);
     // FW-3（docs/SLOW-SYNC.md §3.2/§4、§8 验收第 7 条）：403 冷却与全站速率闸门状态。
@@ -266,6 +268,7 @@ export async function handleAdminSyncAdmin(ctx) {
       last: last[0] ?? null,
       schedule,
       backfillProgress: readBackfillProgress(),
+      runningProgress: progressForMode(syncState.run?.mode, syncState.output, { parseBackfill: parseBackfillProgress }),
       sourceStats,
       // FW-3：403 冷却（count/until/remainingMin/label）与速率闸门（perMin/tokens/used）
       forbidden,
