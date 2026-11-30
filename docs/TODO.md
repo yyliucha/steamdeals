@@ -25,7 +25,7 @@
 
 | 类型 | 数量 | 编号 |
 |---|---|---|
-| 🐞 缺陷 | 6 | EO、ER、EU、EX、GC、GD |
+| 🐞 缺陷 | 7 | EO、ER、EU、EX、GC、GD、GE |
 | ✨ 功能 | 0 | — |
 | ⚙️ 调整 | 10 | EP / EV / EW / EY / FB / FD / FF / FG / FH / FW |
 | 🧹 技术债 | 2 | EN、FC |
@@ -258,4 +258,16 @@
 - **验收**：点「深色」**界面立即变深**（不重启）；杀掉重开仍深色（持久化生效）；「跟随系统」跟随系统；
   游客与登录用户都生效；DataStore 写入失败时界面仍切换（仅重启后回退）。
 - **备注**：本机模拟器 `steamdeals35` 冷启动卡在 `offline`（2026-11-27 23:00 放弃），真机/模拟器复现交给 App 开发会话。
+
+
+## GE. 已实现待发版（🐞 缺陷）：定时任务偶发失败「sleep is not defined」——cli.js DB 重连路径漏 sleep 导入
+
+**状态：** 已实现待发版（2026-11-30；修复 `src/cli.js` import + `test/cli-ops.test.js` 静态断言）
+**类型：** 🐞 缺陷
+**优先级：** P1 —— 线上 DB 抖动时任务直接失败 + 失败邮件告警（所有者 2026-11-30 报 `steam-discovery` 连续失败）
+**来源**：所有者 2026-11-30 截图（邮件「[SteamDeals] 任务失败: steam-discovery」+ 后台「Deck 发现 · sleep is not defined · 熔断」）
+
+- **根因**：`src/cli.js` 的 `withStore` DB 连接重试 catch 调 `await sleep(2000)`，但 **B4 #20 拆分 cli.js 时把 `http.js` 的 import 随运维域移出、漏了这一处** → 触发重连即 `ReferenceError: sleep is not defined`，任务退出码 1、记失败并熔断。该行自最初提交 `cfafec6` 就存在，只在 DB 连接失败时暴露，故长期未发现。
+- **修复**：`src/cli.js` 补 `import { sleep } from './http.js'`；`test/cli-ops.test.js` 加静态断言「cli.js 调用 sleep 必须有导入/定义」（反例自检：删导入 → 断言变红）。
+- **验证**：cli-ops 4/4、cli-dispatch 12/12、discovery 5/5、scheduler-slim 7/7；`vite build` ✓；`scan` 干净；反例自检通过。
 

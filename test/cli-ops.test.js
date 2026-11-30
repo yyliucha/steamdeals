@@ -161,3 +161,15 @@ test('ER-③ 价格回退分支可运行：cmdBackfill 的 syncPrices import 不
   const mod = await import('../src/cli/ops.js');
   assert.equal(typeof mod.createCliOps, 'function', 'ops.js 可加载且导出 createCliOps');
 });
+
+// 缺陷回归（2026-11-30）：cli.js 的 withStore DB 连接重试调用 sleep(2000)，但 B4 #20 把 http.js 的
+// import 随运维域移出时漏了这一处 → 线上 DB 抖动触发重试即 ReferenceError「sleep is not defined」，
+// 任务以退出码 1 失败（表现为 steam-discovery 等任务偶发失败）。静态锁住「有调用必须有导入/定义」。
+test('cli.js 调用 sleep 时必须有导入或定义（DB 重试路径）', () => {
+  const src = readFileSync(new URL('../src/cli.js', import.meta.url), 'utf8');
+  if (!/\bsleep\s*\(/.test(src)) return;
+  const hasImport = /import\s*\{[^}]*\bsleep\b[^}]*\}\s*from/.test(src)
+    || /\bconst\s+sleep\s*=/.test(src)
+    || /\bfunction\s+sleep\s*\(/.test(src);
+  assert.ok(hasImport, 'src/cli.js 用了 sleep 却没有导入/定义（DB 重试会 ReferenceError）');
+});

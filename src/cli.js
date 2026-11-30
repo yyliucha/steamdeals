@@ -13,6 +13,10 @@ import { channelsFromEnv, deliver, hasNotifier } from './notify.js';
 // ping/startApiServer/ingest/backfill/steam-status/sync-regions/proxy/serve/http/backup 等仅运维类
 // 命令使用的 import 随域移出；startStaticServer 从未有消费者，本轮一并清理。
 import { bestMatchMulti } from './match.js';
+// GB 后续修复（2026-11-30，缺陷：sleep is not defined）：withStore 的 DB 连接重试用了 sleep(2000)，
+// 但 B4 #20 把 http.js 的 import 随运维类命令移出 cli.js 时漏了这一处 → DB 抖动触发重试即 ReferenceError。
+// sleep 是 http.js 的公共导出（同时被 ops/sync 等域使用），在此显式引入。
+import { sleep } from './http.js';
 import { extractAppId, fetchMetadata } from './adapters/steam-meta.js';
 import { passwordPolicyError } from './password-policy.js';
 import * as settings from './settings.js';
@@ -901,3 +905,4 @@ main()
     console.error(`详细日志: ${logger.file?.() ?? 'logs/'}（runId=${runId}）`);
     process.exitCode = 1;
   });
+
