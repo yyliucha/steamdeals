@@ -249,6 +249,17 @@ Steam 重任务（价格/目录/回填/热度/改名/状态判定）与后台手
 
 
 
+### App 发布（2026-11-30，app-v2.25.2 —— GD 主题切换修复）
+
+- 构建：`gradlew assembleRelease`（9m43s），产物 **2,046,256 字节**，versionCode **22502** / versionName **2.25.2**，签名 CN=SteamDeals（keystore 校验通过）。
+- **上传走 put-app 通道**（`ssh deploy@... "put-app steamdeals-2.25.2.apk"` + `put-latest`），**未重建站点镜像**。
+- 通道一次性安装（服务器 root，2026-11-30）：`scripts/server/install-put-app.sh` —— 生成 `put-app` / `put-latest`、追加 `steamdeals-put-app` 专用 key、修 `.ssh` 属主权限；另需 `chmod o+x /home/ubuntu{,/steamdeals,/steamdeals/data}` 让 deploy 能穿越家目录（服务器未装 acl，setfacl 不可用）。
+- 验证：`/api/app/latest` 返回 `2.25.2 / 22502 / apkPath=/app/dl/steamdeals-2.25.2.apk`；`/app/dl/steamdeals-2.25.2.apk` → **200 / 2,046,256 字节 / application/vnd.android.package-archive**。
+- 站点 `frontend/public/app/latest.json` 与 App 仓库 `latest.json` 已同步到 2.25.2（防下次镜像构建回退旧版）。
+- 回滚点：上一版 App **2.25.1**（仍在服务器 `data/app/`）。
+- 踩坑记录（供技能参考）：① `ssh-keygen -N '""'` 会让私钥真带密码 `""`，无交互登录报 `Permission denied (publickey)`，必须 `-N ''`；② deploy 用户的 `authorized_keys` 在 `/home/deploy/.ssh/`，但 data 目录在 `/home/ubuntu/steamdeals/data`（家目录 750），deploy 无法穿越 → 需 `chmod o+x` 或 ACL；③ `put-app.sh` 文件名校验失败时不读 stdin，SSH 管道会悬挂，验证时用 `</dev/null`。
+
+
 ### 当前状态（2026-11-28，v2.33.0 已发布——CI 双绿）
 
 - 本批范围：**FZ**（访问记录七块重设计 + 唯一处置入口 + IP 抽屉 + 四类解封 + 状态词统一）、**GA-1**（游戏管理拆三项 + 同步与回填页重设计）、**GA-2**（定时任务 26→19：合并 4 / 转手动 3 / prune 周→天 / 降频 4）。
@@ -994,4 +1005,5 @@ Steam 重任务（价格/目录/回填/热度/改名/状态判定）与后台手
 - **修复**：该引用改纯文本（main 提交 b07b644；tag 侧由修复提交 04159dde 携带，干净检出下 docs 测试 5/5 绿）。
 - **发布处理（所有者 2026-11-24 决定：重打 v2.28.9，不升 2.28.10）**：删除旧 tag → 在 3f45cee 上追加修复提交 **04159dde** → 重推 tag **v2.28.9**；镜像只含 FE，**不含** main 上未质检的 FG/FH（7e0387d）。重跑双绿：docker-hub **45311706854**（test/smoke/publish 全 success）、docker-tcr **45311706752**（test/publish 全 success）。原「由 v2.28.10 覆盖发布」的记录作废（2026-11-24 10:55 更正）。
 - **test-main**：主干同期被其它会话连续推送（FG/FH、ER、FF、EO 等），运行被 concurrency 取消（手动触发 45315881851 ❌取消、main afae71a 的 45317333999 ❌取消）；本批以两条 tag run 内的 `npm test`（tag 提交 04159dde，与镜像完全一致）+ baseline-gate 全绿为准；主干全链由夜班监工的 v2.28.10 构建兜底。
+
 

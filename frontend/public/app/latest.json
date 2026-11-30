@@ -1,14 +1,13 @@
 {
   "notes": [
-    "原生 Android 第一版（覆盖旧 TWA 安装）",
-    "与 Web 共用账号，Token 登录",
-    "游客可浏览，用户操作弹登录"
+    "GD：主题切换立即生效（内存态优先 + 写盘异常兜底）",
+    "修复「我的 → 主题」点深色无反应；主题选项高亮改跟内存态"
   ],
-  "size": 1905024,
-  "releasedAt": "2026-11-17",
-  "sha256": "c42454b71d3b0f95ba9d11cda6d29d643b5216e1311958643441b9dc03f72911",
+  "size": 2046256,
+  "releasedAt": "2026-11-30",
+  "sha256": "ca62b8331268d817344acf3be163db58cbd2a172c983bbe55bac4ac337eb894c",
   "minVersionCode": 21600,
-  "version": "2.19.0",
-  "versionCode": 21900,
-  "apkPath": "/app/steamdeals-2.19.0.apk"
+  "version": "2.25.2",
+  "versionCode": 22502,
+  "apkPath": "/app/dl/steamdeals-2.25.2.apk"
 }
