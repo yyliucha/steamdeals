@@ -1,0 +1,39 @@
+{
+  "version": "2.33.5",
+  "tag": "v2.33.5",
+  "targets": [
+    "app",
+    "scheduler"
+  ],
+  "image": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals",
+  "registryTag": "2.33.5",
+  "ci": {
+    "docker_hub": "success",
+    "docker_tcr": "success"
+  },
+  "ciRuns": {
+    "docker_hub": 46380892748,
+    "docker_tcr": 46380892918
+  },
+  "scope": [
+    "GH",
+    "GI"
+  ],
+  "notes": "两个修复：GH（ITAD 报价 shape_mismatch——prices v3 无 title，search 阶段缓存名称回退）+ GI（USER_AGENT 去掉 steamdeals/0.2 后缀——Steam search/results 对非浏览器 UA 返回 403）。**targets 含 scheduler**：ITAD 是定时任务、UA 在 cli 子进程生效。",
+  "builtAt": "2026-11-30T08:00:00Z",
+  "release": {
+    "status": "success",
+    "releasedAt": "2026-11-30T09:10:07Z",
+    "by": "steamdeals-release",
+    "targets": [
+      "app",
+      "scheduler"
+    ],
+    "appImage": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.5",
+    "schedulerImage": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.5",
+    "siteVersion": "2.33.5",
+    "previousVersion": "2.33.3",
+    "rollbackPoint": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.3",
+    "notes": "app 17:09:56 成功；scheduler 17:10:07 成功（Recreated）。v2.33.4 未单独部署，其 ITAD 修复包含在 2.33.5 镜像内。"
+  }
+}

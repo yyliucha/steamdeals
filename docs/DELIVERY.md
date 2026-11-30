@@ -260,6 +260,14 @@ Steam 重任务（价格/目录/回填/热度/改名/状态判定）与后台手
 - 踩坑记录（供技能参考）：① `ssh-keygen -N '""'` 会让私钥真带密码 `""`，无交互登录报 `Permission denied (publickey)`，必须 `-N ''`；② deploy 用户的 `authorized_keys` 在 `/home/deploy/.ssh/`，但 data 目录在 `/home/ubuntu/steamdeals/data`（家目录 750），deploy 无法穿越 → 需 `chmod o+x` 或 ACL；③ `put-app.sh` 文件名校验失败时不读 stdin，SSH 管道会悬挂，验证时用 `</dev/null`。
 
 
+### 当前状态（2026-11-30，v2.33.5 已发布——CI 双绿）
+
+- 本批范围：**GH**（ITAD 报价 255/255 shape_mismatch——prices v3 无 title）+ **GI**（USER_AGENT 去掉 `steamdeals/0.2` 后缀——Steam search/results 对非浏览器 UA 返回 403）。
+- CI：docker-hub `46380892748`（test/smoke/publish 全 success）；docker-tcr `46380892918`（test/publish 全 success）。
+- 发布：app **17:09:56** 成功、scheduler **17:10:07** 成功（Recreated）；回滚点 `2.33.3`。
+- 注：v2.33.4 未单独部署（其 ITAD 修复已包含在 2.33.5 镜像内）。
+- 代理/UA 取证：同一 WireGuard 出口 IP 下，纯 Chrome UA 访问 `store.steampowered.com` 三端点（storesearch / HTML search/results / appdetails）全部 200；带 `steamdeals/0.2` 后缀的 UA 仅 search/results 403。
+
 ### 当前状态（2026-11-30，v2.33.3 已发布——CI 双绿）
 
 - 本批范围：**GG**（backfill 默认上限 20000 → **50000 款/天**；单轮约 25 分钟、20 req/min 仍在闸门 30/min 内；待回填 98,210 约 2 天清完）。
