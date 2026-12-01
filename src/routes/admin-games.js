@@ -30,6 +30,10 @@
 //   · /api/admin/users*|bulk*（B4 #11）、/api/admin/watchlist*|wishlists（B4 #16）
 //     等其它 admin 域路由留 server.js。
 import * as db from '../store/pg.js';
+// GJ 后续（2026-12-01 所有者要求）：单条同步——复用 steam-status 的写入函数与 http 的抓取能力。
+import { fetchJson } from '../http.js';
+import { applySteamDetails } from '../steam-status.js';
+import { contentRegion } from '../sync-regions.js';
 
 /**
  * 管理段：server.js 在 requireAdmin 就绪之后调用——后台游戏目录全部路由。
@@ -125,6 +129,41 @@ export async function handleAdminGamesAdmin(ctx) {
       json(res, 200, adminGamesPayload);
       return true;
     }, (msg) => json(res, 503, { error: msg }));
+  }
+
+  // ---- 管理员：单条游戏同步（2026-12-01 所有者要求）----
+  // 按 AppID 重抓一次 appdetails（内容区 + 简中）并落库：简介/价格/封面/DLC/分级一并补齐，
+  // 用于目录里逐款补数据（不想等整轮回填时点单条）。走同一套 http（代理/超时/重试）与 applySteamDetails。
+  const gameSyncMatch = path.match(/^\/api\/admin\/games\/(\d+)\/sync$/);
+  if (gameSyncMatch && req.method === 'POST') {
+    if (!requireAdmin()) return true;
+    const appid = Number(gameSyncMatch[1]);
+    if (!Number.isFinite(appid) || appid <= 0) {
+      json(res, 400, { error: 'AppID 非法' });
+      return true;
+    }
+    const fetched = await fetchJson(
+      `https://store.steampowered.com/api/appdetails?appids=${appid}&cc=${contentRegion()}&l=schinese`,
+      { logger, label: 'admin.game_sync', timeoutMs: 30000, retries: 1 },
+    );
+    const entry = fetched?.json?.[String(appid)] ?? null;
+    if (!entry) {
+      json(res, 404, { error: 'Steam 未返回该 AppID 的数据（可能已下架 / 区域不可售）' });
+      return true;
+    }
+    const outcome = await applySteamDetails(q, { appid, cnEntry: entry, logger });
+    invalidateAdminGamesCache();
+    invalidateListCache();
+    logger?.info('api.game_sync', {
+      appid,
+      by: user.username,
+      status: outcome.status,
+      wroteStatus: outcome.wroteStatus,
+      offerWritten: outcome.offerWritten,
+      headerImageFilled: outcome.headerImageFilled,
+    });
+    json(res, 200, { ok: true, result: outcome });
+    return true;
   }
 
   // ---- 管理员：单游戏全部平台链接（AG 批 docs/ADMIN-PLATFORM-LINKS.md §3-A，仅 http/https）----

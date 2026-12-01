@@ -366,3 +366,16 @@
 - **修复**：前端卡片补 `@click="clickMetric('backfillPending')"` + `role="button"` + `@keydown.enter`，`METRIC_TARGETS` 加 `backfillPending:{backfill:'pending'}`，`loadGames` query 带 `backfill`；后端 `adminGamesWhereParts` 加 `backfillParam`，`listAdminGames` 加 `backfillWhere`，复用 `backfillCandidateWhere({includeCooldown:false})`（与 stats 的 backfill_pending 同口径）。
 - **测试**：`admin-games.test.js` 新增静态锁；反例自检（删 @click → 红）；admin-games 7/7、admin-games-split 4/5（1 条预存红，与本改动无关——server.js 零改动）。
 - **验证**：`vite build` ✓、`scan` 干净。
+
+## GL. 已实现待发版（✨ 功能）：游戏目录支持「单条同步」
+
+**状态：** 已实现待发版（2026-12-01；后端路由 + 前端按钮）
+**类型：** ✨ 功能
+**优先级：** P2 —— 目录里逐款补数据，不必等整轮回填
+**来源**：所有者 2026-12-01 截图要求「这里需要做一个单条同步的功能」
+
+- **后端**：`POST /api/admin/games/:appid/sync` —— 按 AppID 重抓 `appdetails`（内容区 + 简中，走同一套 http/代理/超时），复用 `applySteamDetails` 写入（简介/价格/封面/DLC/分级），成功后失效游戏列表缓存。
+- **前端**：桌面表格与移动卡片操作列都加「同步」按钮（行内 loading）；成功后 `ElMessage` 提示状态并刷新列表。
+- **测试**：`admin-games.test.js` 新增静态锁（路由正则/`applySteamDetails` 复用/`contentRegion`/缓存失效/前端绑定）；反例自检（删按钮 → 红）；admin-games 8/8。
+- **验证**：`vite build` ✓、`scan` 干净。
+

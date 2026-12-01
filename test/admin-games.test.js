@@ -196,3 +196,20 @@ test('待回填卡片可点筛：前端绑定 + 后端 whereParts 复用候选�
   assert.equal(adminGamesWhereParts({}).backfillWhere, '', '不传参数时不加条件');
   assert.equal(adminGamesWhereParts({ backfillParam: 'xx' }).backfillWhere, '', '非法值忽略');
 });
+
+// 2026-12-01 所有者要求：游戏目录单条同步（逐款补数据）。
+// 锁四件事：路由存在（POST /api/admin/games/:appid/sync）、复用 applySteamDetails + contentRegion、
+// 前端按钮绑定 syncOneGame、成功后刷新列表。
+test('单条同步：路由 + 复用 applySteamDetails + 前端按钮', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync('src/routes/admin-games.js', 'utf8');
+  assert.match(src, /\/\^\\\/api\\\/admin\\\/games\\\/\(\\d\+\)\\\/sync\$/, '单条同步路由正则存在');
+  assert.match(src, /POST.*req\.method === 'POST'|req\.method === 'POST'/, 'POST 方法校验');
+  assert.match(src, /applySteamDetails\(q, \{ appid, cnEntry: entry/, '复用 steam-status 的 applySteamDetails');
+  assert.match(src, /contentRegion\(\)/, '按内容区抓 appdetails');
+  assert.match(src, /invalidateAdminGamesCache\(\)/, '同步后失效列表缓存');
+  const vue = readFileSync('frontend/src/pages/AdminModules.vue', 'utf8');
+  assert.match(vue, /async function syncOneGame\(row\)/, '前端有 syncOneGame');
+  assert.match(vue, /@click\.stop="syncOneGame\(row\)"/, '操作列按钮绑定 syncOneGame');
+  assert.match(vue, /\/api\/admin\/games\/\$\{row\.steam_appid\}\/sync/, '请求单条同步接口');
+});
