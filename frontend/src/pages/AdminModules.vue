@@ -209,7 +209,7 @@ const sel={
   announcements:reactive(useBulkSelection((r)=>r.id,null)),
 };
 const bulkResult=reactive({visible:false,result:null}),bulkRunning=ref('');
-const gamesBulkActions=[{key:'block',label:'禁用',target:'games',action:'block',risk:'high'},{key:'unblock',label:'启用',target:'games',action:'unblock'},{key:'delete',label:'删除（进回收站）',target:'games',action:'delete',risk:'high'}];
+const gamesBulkActions=[{key:'sync',label:'同步',target:'games',action:'sync'},{key:'block',label:'禁用',target:'games',action:'block',risk:'high'},{key:'unblock',label:'启用',target:'games',action:'unblock'},{key:'delete',label:'删除（进回收站）',target:'games',action:'delete',risk:'high'}];
 const announcementsBulkActions=[{key:'activate',label:'启用',target:'announcements',action:'activate'},{key:'deactivate',label:'停用',target:'announcements',action:'deactivate'},{key:'delete',label:'删除',target:'announcements',action:'delete',risk:'high'}];
 // CY 批（docs/DATA-ISOLATION.md §3）：wishlistBulkActions 已移除——愿望单属用户私有数据，管理员只读
 // ---- 站点通知列表（新建/编辑走 AnnouncementDrawer；批量操作记录已搬进操作日志，AT 批）----
@@ -250,6 +250,8 @@ async function reloadSettings(){await settingsAction.run(()=>loadSettings(),{suc
 async function runBulk(action,selection,{options,refresh}={}){
   const keys=selection.selectedKeys.slice();
   if(!keys.length)return ElMessage.warning('请先勾选要操作的条目');
+  // 2026-12-01 所有者要求：批量同步——走专用端点（逐条抓内容区 appdetails），不走通用 bulk 派发表。
+  if(action.action==='sync')return syncGamesBatch(keys,selection,refresh);
   let confirmCount;
   if(action.risk==='high'){
     confirmCount=await promptBulkConfirm(keys.length,action.label);
@@ -268,7 +270,26 @@ async function runBulk(action,selection,{options,refresh}={}){
   finally{bulkRunning.value='';}
 }
 
-// AG 批（docs/ADMIN-PLATFORM-LINKS.md）：平台链接抽屉 + 复制游戏名（clipboard API + execCommand 降级）
+// 批量同步（2026-12-01 所有者要求「支持多选」）：把选中的 game.id 映射成 Steam AppID，
+// 调专用端点逐条同步（后端串行、上限 50）；完成提示成功/失败数并刷新列表。
+async function syncGamesBatch(keys,selection,refresh){
+  const byId=new Map(games.value.map(g=>[g.id,g]));
+  const appids=keys.map(k=>byId.get(k)?.steam_appid).filter(Boolean);
+  if(!appids.length)return ElMessage.warning('选中的游戏都没有 Steam AppID');
+  bulkRunning.value='sync';
+  try{
+    const r=await fetch('/api/admin/games/sync-batch',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({appids})});
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(d.error||`HTTP ${r.status}`);
+    const tail=d.failed?`，失败 ${d.failed}`:'';
+    ElMessage.success(`批量同步完成：成功 ${d.succeeded} / ${d.total}${tail}`);
+    selection.clear();
+    if(refresh)await refresh();
+  }catch(e){notifyError(e);}
+  finally{bulkRunning.value='';}
+}
+
+
 const linksDrawer=reactive({visible:false,game:null,links:[],loading:false});
 const copiedGameId=ref(null);let copiedTimer=null;
 async function copyGameName(row,appid=false){const text=appid?String(row.steam_appid):nameCopyText(row);const ok=await copyText(text);if(ok){if(!appid){copiedGameId.value=row.id;clearTimeout(copiedTimer);copiedTimer=setTimeout(()=>{copiedGameId.value=null;},1200);}ElMessage.success(appid?'已复制 AppID':'已复制中英文名');}else{ElMessage.warning('复制失败，请手动选择');}}
@@ -732,6 +753,8 @@ if(mobileQuery){if(mobileQuery.addEventListener)mobileQuery.addEventListener('ch
   .admin-card .el-button { min-height: 44px; }
 }
 </style>
+
+
 
 
 

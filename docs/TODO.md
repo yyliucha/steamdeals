@@ -379,3 +379,15 @@
 - **测试**：`admin-games.test.js` 新增静态锁（路由正则/`applySteamDetails` 复用/`contentRegion`/缓存失效/前端绑定）；反例自检（删按钮 → 红）；admin-games 8/8。
 - **验证**：`vite build` ✓、`scan` 干净。
 
+
+## GN. 已实现待发版（✨ 功能）：游戏目录批量同步（多选）
+
+**状态：** 已实现待发版（2026-12-01；后端批量端点 + 前端批量动作）
+**类型：** ✨ 功能
+**优先级：** P2 —— 单条同步已有，批量补数据更省事
+**来源**：所有者 2026-12-01「单个同步做了，可以在做一个批量同步，支持多选」
+
+- **后端**：`POST /api/admin/games/sync-batch`（body `{appids:[...]}`，单次上限 50，串行逐条）——复用 `syncGameByAppid`（与单条同口径：内容区 appdetails → normalizeOfficial → applySteamDetails(price:null) → setGameDescription）。
+- **前端**：批量操作条加「同步」（`gamesBulkActions`），`runBulk` 对 `action.sync` 特判走专用端点；完成提示「成功 X / Y（失败 N）」并刷新列表。
+- **测试**：`admin-games.test.js` 静态锁（端点/上限/共用函数/串行/前端特判）；反例自检（改坏端点 → 红）；admin-games 9/9。
+

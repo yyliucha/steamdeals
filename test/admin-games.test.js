@@ -218,3 +218,18 @@ test('单条同步：路由 + 复用 applySteamDetails + 前端按钮', async ()
   assert.match(vue, /\/api\/admin\/games\/\$\{row\.steam_appid\}\/sync/, '请求单条同步接口');
 });
 
+
+// 2026-12-01 所有者要求：批量同步（多选）。锁：专用端点 + 上限 + 前端批量动作 + runBulk 特判。
+test('批量同步：专用端点（上限 50）+ 前端批量动作与特判', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync('src/routes/admin-games.js', 'utf8');
+  assert.match(src, /path === '\/api\/admin\/games\/sync-batch'/, '批量同步端点存在');
+  assert.match(src, /appids\.length > 50/, '单次上限 50');
+  assert.match(src, /const syncGameByAppid = async \(appid, region\)/, '单条/批量共用 syncGameByAppid');
+  assert.match(src, /for \(const appid of appids\)/, '串行逐条处理');
+  const vue = readFileSync('frontend/src/pages/AdminModules.vue', 'utf8');
+  assert.match(vue, /key:'sync',label:'同步',target:'games',action:'sync'/, '批量动作条有「同步」');
+  assert.match(vue, /if\(action\.action==='sync'\)return syncGamesBatch/, 'runBulk 特判走专用逻辑');
+  assert.match(vue, /\/api\/admin\/games\/sync-batch/, '前端调批量端点');
+  assert.match(vue, /批量同步完成：成功/, '完成提示成功/失败数');
+});

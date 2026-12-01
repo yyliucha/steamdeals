@@ -132,11 +132,27 @@ export async function handleAdminGamesAdmin(ctx) {
     }, (msg) => json(res, 503, { error: msg }));
   }
 
-  // ---- 管理员：单条游戏同步（2026-12-01 所有者要求）----
+  // ---- 管理员：单条/批量游戏同步（2026-12-01 所有者要求）----
   // 只用**内容区**（contentRegion，默认 us）：所有游戏都能查到（含国区不可售的成人/锁区游戏），
   // 拿分级/封面/简介/DLC；**不写报价**（us 货币价不能当国区价，价格口径交给 steam-prices / backfill）。
-  // 2026-12-01 修正二：曾改成国区（cn）拿价，结果国区不可售的成人游戏直接报「未返回数据」——所有者明确
-  // 要求「用美国，不要用 cn，要查所有游戏」，故回到内容区单请求。
+  // 批量：POST /api/admin/games/sync-batch，body {appids:[...]}，串行逐条（上限 50），返回逐条结果。
+  const syncGameByAppid = async (appid, region) => {
+    const fetched = await fetchJson(
+      `https://store.steampowered.com/api/appdetails?appids=${appid}&cc=${region}&l=schinese`,
+      { logger, label: 'admin.game_sync', timeoutMs: 30000, retries: 1 },
+    );
+    const entry = fetched?.json?.[String(appid)] ?? null;
+    if (!entry || entry.success !== true) return { ok: false, error: 'no_data' };
+    const meta = normalizeOfficial(appid, entry.data);
+    const outcome = await applySteamDetails(q, { appid, cnEntry: entry, meta, price: null, logger });
+    let descriptionWritten = false;
+    if (meta?.description) {
+      const row = await db.setGameDescription(q, { steamAppid: appid, description: meta.description, overwrite: false });
+      descriptionWritten = Boolean(row);
+    }
+    return { ok: true, status: outcome.status, wroteStatus: outcome.wroteStatus, headerImageFilled: outcome.headerImageFilled, descriptionWritten };
+  };
+
   const gameSyncMatch = path.match(/^\/api\/admin\/games\/(\d+)\/sync$/);
   if (gameSyncMatch && req.method === 'POST') {
     if (!requireAdmin()) return true;
@@ -146,37 +162,47 @@ export async function handleAdminGamesAdmin(ctx) {
       return true;
     }
     const region = contentRegion();
-    const fetched = await fetchJson(
-      `https://store.steampowered.com/api/appdetails?appids=${appid}&cc=${region}&l=schinese`,
-      { logger, label: 'admin.game_sync', timeoutMs: 30000, retries: 1 },
-    );
-    const entry = fetched?.json?.[String(appid)] ?? null;
-    if (!entry || entry.success !== true) {
+    const r = await syncGameByAppid(appid, region);
+    if (!r.ok) {
       json(res, 404, { error: `Steam 未返回该 AppID 的数据（内容区 ${region} 也查不到，可能已彻底下架）` });
       return true;
     }
-    const meta = normalizeOfficial(appid, entry.data);
-    // price=null：内容区货币价不写进国区 offer（价格由 steam-prices / backfill 按国区写）
-    const outcome = await applySteamDetails(q, { appid, cnEntry: entry, meta, price: null, logger });
-    // 简介：只在为空时填（人工编辑优先，与项目既有口径一致）
-    let descriptionWritten = false;
-    if (meta?.description) {
-      const row = await db.setGameDescription(q, { steamAppid: appid, description: meta.description, overwrite: false });
-      descriptionWritten = Boolean(row);
+    invalidateAdminGamesCache();
+    invalidateListCache();
+    logger?.info('api.game_sync', { appid, region, by: user.username, ...r });
+    json(res, 200, { ok: true, result: { ...r, region } });
+    return true;
+  }
+
+  // 批量同步（2026-12-01 所有者要求「支持多选」）：串行逐条，单次上限 50。
+  if (path === '/api/admin/games/sync-batch' && req.method === 'POST') {
+    if (!requireAdmin()) return true;
+    const body = await readBody(req);
+    const raw = Array.isArray(body?.appids) ? body.appids : [];
+    const appids = [...new Set(raw.map(Number).filter((n) => Number.isInteger(n) && n > 0))];
+    if (!appids.length) {
+      json(res, 400, { error: 'appids 必须是非空数组' });
+      return true;
+    }
+    if (appids.length > 50) {
+      json(res, 400, { error: '单次最多同步 50 款，请分批操作' });
+      return true;
+    }
+    const region = contentRegion();
+    const results = [];
+    for (const appid of appids) {
+      try {
+        const r = await syncGameByAppid(appid, region);
+        results.push({ appid, ...r });
+      } catch (err) {
+        results.push({ appid, ok: false, error: String(err?.message ?? err).slice(0, 160) });
+      }
     }
     invalidateAdminGamesCache();
     invalidateListCache();
-    logger?.info('api.game_sync', {
-      appid,
-      region,
-      by: user.username,
-      status: outcome.status,
-      wroteStatus: outcome.wroteStatus,
-      offerWritten: outcome.offerWritten,
-      headerImageFilled: outcome.headerImageFilled,
-      descriptionWritten,
-    });
-    json(res, 200, { ok: true, result: { ...outcome, descriptionWritten, region } });
+    const succeeded = results.filter((r) => r.ok).length;
+    logger?.info('api.game_sync_batch', { region, by: user.username, total: appids.length, succeeded, failed: appids.length - succeeded });
+    json(res, 200, { ok: true, total: appids.length, succeeded, failed: appids.length - succeeded, results });
     return true;
   }
 
@@ -236,5 +262,6 @@ export async function handleAdminGamesAdmin(ctx) {
 
   return false;
 }
+
 
 
