@@ -341,3 +341,16 @@
 - **前端**：概览卡优先用 `runningProgress`、回落 `backfillProgress`；单位随任务（款/张）；速度为 0 时不显示（避免「0 款/分钟」）。
 - **测试**：新增 `test/progress.test.js`（4 条：格式/解析/除零/解析器选择），已加入 `test:1` 主链；progress 4/4、sync-page-redesign 10/10、backfill 8/8、image-coverage 11/11、scheduler 52/52、scheduler-slim 7/7；build ✓、scan 干净。
 
+
+## GC（原归属：设置「恢复默认」回落成刚保存的值）
+
+**状态：** 已实现待发版（2026-12-01；`restoreSettings` 清 env 覆盖 + settings.test.js 回归）
+**类型：** 🐞 缺陷
+**优先级：** P2
+**来源**：所有者 2026-12-01「待办的要做」
+
+- **根因**：`hydrateSettings` 把库值写进 `process.env`，`readSettings` 回落顺序 DB → env → default；`restoreSettings` 只删库行不清 env → 读回旧值。
+- **修复**：`restoreSettings` 对每个被恢复的普通键 `delete env[d.env]`（SMTP 独立通道不动）。
+- **测试**：`settings.test.js` 新增「恢复默认后读回 default」；反例自检（去掉 delete env → 变红）；settings 23/23。
+- **验证**：`vite build` ✓、`scan` 干净。
+

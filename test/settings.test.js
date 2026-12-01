@@ -759,3 +759,31 @@ test('FW-1 升级迁移：旧默认值改成新默认、显式改过的不动、
     await store.close();
   }
 });
+
+// GC（2026-12-01 线上实测缺陷）：hydrateSettings 会把库值写进 process.env，而 readSettings 的
+// 回落顺序是 DB → env → default——恢复默认删了库行后，env 里仍是上次水合进去的旧值，
+// 于是「恢复默认」读回「刚保存的值」。修复：restoreSettings 同步清掉对应 env 键。
+// 反向自检：删掉 restoreSettings 里的 `delete env[d.env]` → 本用例红（回读 42）。
+test('GC：恢复默认后读回 default（hydrated env 不回流）', async () => {
+  const store = await openStore('pglite:', {});
+  const q = (sql, p) => store.query(sql, p);
+  try {
+    await db.migrate(store);
+    await settings.ensureSettingsSchema(store);
+    const env = {};
+    // 1) 存一个非默认值（discovery.pages 默认 10）
+    await settings.saveSettings(q, { 'discovery.pages': 42 }, { env });
+    await settings.hydrateSettings({ store, env });
+    assert.equal((await settings.readSettings(q, { env })).values['discovery.pages'], 42, '保存后读到 42');
+    const envName = settings.SETTING_MAP.get('discovery.pages').env;
+    assert.equal(env[envName], '42', '水合把 42 写进了 env（缺陷前提）');
+    // 2) 恢复默认
+    await settings.restoreSettings(q, ['discovery.pages'], { env });
+    assert.equal(env[envName], undefined, '恢复默认清掉了 env 覆盖');
+    await settings.hydrateSettings({ store, env });
+    assert.equal((await settings.readSettings(q, { env })).values['discovery.pages'], 10, '恢复默认后回到 default 10（不是 42）');
+  } finally {
+    await store.close();
+  }
+});
+

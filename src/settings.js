@@ -942,10 +942,18 @@ export function isDefaultValue(d, value) {
  * CQ 批（docs/SETTINGS-IA.md §2.5）：恢复默认——删除指定 key 的库覆盖行，
  * 值与来源回落 env→default；修订号 +1（15 秒热加载照常生效）。返回 { restored, revision }。
  */
-export async function restoreSettings(q, keys, { updatedBy = null } = {}) {
+export async function restoreSettings(q, keys, { updatedBy = null, env = process.env } = {}) {
   const known = [...new Set((keys ?? []).filter((k) => SETTING_MAP.has(k)))];
   if (!known.length) return { restored: 0, revision: await getRevision(q) };
   await q('delete from app_settings where key = any($1::text[])', [known]);
+  // GC（2026-12-01，线上实测缺陷）：hydrateSettings 会把库里的值写进 process.env，
+  // readSettings 的回落顺序是 DB → env → default。删了库行但 env 里还留着上次水合进去的旧值，
+  // 「恢复默认」就会读回「刚保存的值」而不是 default。这里同步清掉这些键的 env 覆盖，
+  // 让来源真正回落到 default（SMTP 走 applySmtpEnv 的独立通道，不在此处理）。
+  for (const k of known) {
+    const d = SETTING_MAP.get(k);
+    if (d?.env && d.store !== 'smtp') delete env[d.env];
+  }
   await bumpRevision(q, updatedBy);
   return { restored: known.length, revision: await getRevision(q) };
 }
@@ -1323,3 +1331,4 @@ export async function describeSettings(q, opts = {}) {
 }
 
 export { EMAIL_SCHEMA };
+
