@@ -260,6 +260,12 @@ Steam 重任务（价格/目录/回填/热度/改名/状态判定）与后台手
 - 踩坑记录（供技能参考）：① `ssh-keygen -N '""'` 会让私钥真带密码 `""`，无交互登录报 `Permission denied (publickey)`，必须 `-N ''`；② deploy 用户的 `authorized_keys` 在 `/home/deploy/.ssh/`，但 data 目录在 `/home/ubuntu/steamdeals/data`（家目录 750），deploy 无法穿越 → 需 `chmod o+x` 或 ACL；③ `put-app.sh` 文件名校验失败时不读 stdin，SSH 管道会悬挂，验证时用 `</dev/null`。
 
 
+### 当前状态（2026-12-01，v2.33.8 已发布——CI 双绿，只发 app）
+
+- 本批范围：**GK**（游戏目录「待回填」指标卡可点击筛选——前端补 `@click`/键盘可达；后端 `backfillParam` 复用 `backfillCandidateWhere({includeCooldown:false})`，与 stats 的 `backfillPending` 同口径）。
+- CI：docker-hub `46577855749`（test/smoke/publish 全 success）；docker-tcr `46577855742`（test/publish 全 success）。
+- 发布：app **13:17:18** 成功（scheduler 保持 2.33.7，本批不涉及）；回滚点 `2.33.7`。
+
 ### 当前状态（2026-12-01，v2.33.7 已发布——CI 双绿）
 
 - 本批范围：**GC**（「设置 → 恢复默认」回落成刚保存的值——`restoreSettings` 同步清掉 `process.env` 里的 hydrated 覆盖）。
