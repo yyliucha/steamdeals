@@ -1,0 +1,38 @@
+{
+  "version": "2.33.6",
+  "tag": "v2.33.6",
+  "targets": [
+    "app",
+    "scheduler"
+  ],
+  "image": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals",
+  "registryTag": "2.33.6",
+  "ci": {
+    "docker_hub": "success",
+    "docker_tcr": "success"
+  },
+  "ciRuns": {
+    "docker_hub": 46556015357,
+    "docker_tcr": 46556015363
+  },
+  "scope": [
+    "GJ"
+  ],
+  "notes": "同步页概览卡进度条 + 长任务统一进度协议 [progress]（steam-status / rating-backfill / images 上报；后端 runningProgress；前端单位随任务）。**targets 含 scheduler**：改的是 cli/sync.js、cli/ops.js、server.js。",
+  "builtAt": "2026-12-01T02:15:00Z",
+  "release": {
+    "status": "success",
+    "releasedAt": "2026-12-01T02:16:20Z",
+    "by": "steamdeals-release",
+    "targets": [
+      "app",
+      "scheduler"
+    ],
+    "appImage": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.6",
+    "schedulerImage": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.6",
+    "siteVersion": "2.33.6",
+    "previousVersion": "2.33.5",
+    "rollbackPoint": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.5",
+    "notes": "app 10:16:09 成功；scheduler 10:16:20 成功（Recreated）"
+  }
+}
