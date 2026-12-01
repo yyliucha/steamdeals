@@ -1,0 +1,36 @@
+{
+  "version": "2.33.11",
+  "tag": "v2.33.11",
+  "targets": [
+    "app"
+  ],
+  "image": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals",
+  "registryTag": "2.33.11",
+  "ci": {
+    "docker_hub": "success",
+    "docker_tcr": "success"
+  },
+  "ciRuns": {
+    "docker_hub": 46603214487,
+    "docker_tcr": 46603214544
+  },
+  "scope": [
+    "GL"
+  ],
+  "notes": "单条同步改用内容区（contentRegion，默认 us）——所有游戏可查（含国区不可售的成人/锁区）；price:null 不写报价。只发 app。",
+  "builtAt": "2026-12-01T08:20:00Z",
+  "release": {
+    "status": "success",
+    "releasedAt": "2026-12-01T08:35:59Z",
+    "by": "steamdeals-release",
+    "targets": [
+      "app"
+    ],
+    "appImage": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.11",
+    "schedulerImage": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.7",
+    "siteVersion": "2.33.11",
+    "previousVersion": "2.33.10",
+    "rollbackPoint": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.10",
+    "notes": "app 16:35:59 成功；scheduler 保持 2.33.7"
+  }
+}
