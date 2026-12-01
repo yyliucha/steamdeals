@@ -1,3 +1,16 @@
+## [2.33.6] - 2026-12-01
+
+同步页概览卡的回填进度条 + 长任务统一进度协议（GJ）。⚙️ 1 条 → 小版本，2.33.5 → 2.33.6 连续递增。
+
+### 新增
+
+- **概览「运行中」卡进度条（GJ）**：原「已补 X / Y（Z%）· N 款/分钟」上方加 4px 细进度条（`role=progressbar` + `aria-valuenow`，宽度由 `progWidth` computed 夹在 0~100）。数字文案保留，不替代可读值。
+- **统一进度协议 `[progress] done=X total=Y unit=Z`（GJ 扩展）**：新增 `src/progress.js`（`formatProgressLine` / `parseProgress` / `progressForMode`）。`steam-status`、`rating-backfill`、`images` 补缺图三个任务在原有 `onProgress` 回调里追加机器可读进度行（保留原人类可读输出）；`/api/admin/sync/status` 新增 `runningProgress`（按 mode 选解析器：backfill 优先专用、其余通用）；概览卡优先读 `runningProgress`、回落 `backfillProgress`，单位随任务（款/张），速度为 0 时不显示。
+
+### 测试
+
+- 新增 `test/progress.test.js`（4 条：格式/解析/除零/解析器选择）并加入 `test:1` 主链；`slots-page-redesign` 增一条进度条静态锁。
+- progress 4/4、sync-page-redesign 10/10、backfill 8/8、image-coverage 11/11、scheduler 52/52、scheduler-slim 7/7；`vite build` ✓；`scan` 干净。
 ## [2.33.5] - 2026-11-30
 
 修复 Deck 发现（`search/results`）被 Steam 403（GI）。🐞 1 条 → 小版本，2.33.4 → 2.33.5 连续递增。
@@ -3890,6 +3903,7 @@ Steam 封面图多路兜底（线上图片 404 的修复）。
 - ITAD 响应结构按官方文档实现，尚未用真实 key 验证。
 - 无失败熔断：某源持续 403 时仍需人工关闭。
 - 无前端界面，当前只有 CLI。
+
 
 
 
