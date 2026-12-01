@@ -207,9 +207,9 @@ test('单条同步：路由 + 复用 applySteamDetails + 前端按钮', async ()
   assert.match(src, /POST.*req\.method === 'POST'|req\.method === 'POST'/, 'POST 方法校验');
   assert.match(src, /applySteamDetails\(q, \{/, '复用 steam-status 的 applySteamDetails');
   assert.match(src, /cnEntry: entry/, '传入国区 appdetails 条目');
-  assert.match(src, /baseRegion\(\)/, '按本位币区（cn）抓 appdetails——报价口径');
-  assert.match(src, /normalizeOfficial\(appid, entry\.data\)/, '归一化 meta（分级/封面/价格/DLC/简介）');
-  assert.match(src, /price: \{ region, currency: baseCurrency\(\) \}/, '显式 price 口径（才会写报价）');
+  assert.match(src, /const region = contentRegion\(\)/, '只用内容区（us）——所有游戏都能查（含国区不可售）');
+  assert.match(src, /normalizeOfficial\(appid, entry\.data\)/, '归一化 meta（分级/封面/简介/DLC）');
+  assert.match(src, /price: null/, '不写报价（内容区货币价不进国区 offer）');
   assert.match(src, /db\.setGameDescription\(q, \{ steamAppid: appid, description: meta\.description, overwrite: false \}\)/, '简介只在为空时填');
   assert.match(src, /invalidateAdminGamesCache\(\)/, '同步后失效列表缓存');
   const vue = readFileSync('frontend/src/pages/AdminModules.vue', 'utf8');
@@ -217,3 +217,4 @@ test('单条同步：路由 + 复用 applySteamDetails + 前端按钮', async ()
   assert.match(vue, /@click\.stop="syncOneGame\(row\)"/, '操作列按钮绑定 syncOneGame');
   assert.match(vue, /\/api\/admin\/games\/\$\{row\.steam_appid\}\/sync/, '请求单条同步接口');
 });
+
