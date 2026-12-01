@@ -1,0 +1,23 @@
+{
+  "version": "2.33.12",
+  "tag": "v2.33.12",
+  "targets": ["app"],
+  "image": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals",
+  "registryTag": "2.33.12",
+  "ci": {
+    "docker_hub": "success",
+    "docker_tcr": "success"
+  },
+  "ciRuns": {
+    "docker_hub": 46616467986,
+    "docker_tcr": 46616468004
+  },
+  "scope": ["GN"],
+  "notes": "游戏目录批量同步（多选，上限 50）。CI 双绿，但未单独部署——已并入 v2.33.13 镜像一起发布（避免连续两次重启）。",
+  "builtAt": "2026-12-01T10:20:00Z",
+  "release": {
+    "status": "skipped",
+    "reason": "并入 v2.33.13 一起发布",
+    "targets": []
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "version": "2.33.13",
+  "tag": "v2.33.13",
+  "targets": [
+    "app"
+  ],
+  "image": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals",
+  "registryTag": "2.33.13",
+  "ci": {
+    "docker_hub": "success",
+    "docker_tcr": "success"
+  },
+  "ciRuns": {
+    "docker_hub": 46620675111,
+    "docker_tcr": 46620675224
+  },
+  "scope": [
+    "GO",
+    "GN"
+  ],
+  "notes": "GO（下架/彻底消失判定 + 重置接口）+ GN（批量同步，v2.33.12 未单独部署、并入本版）。只发 app：改的是 steam-status 判定与后台路由/前端。",
+  "builtAt": "2026-12-01T10:30:00Z",
+  "release": {
+    "status": "success",
+    "releasedAt": "2026-12-01T10:20:58Z",
+    "by": "steamdeals-release",
+    "targets": [
+      "app"
+    ],
+    "appImage": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.13",
+    "schedulerImage": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.7",
+    "siteVersion": "2.33.13",
+    "previousVersion": "2.33.12",
+    "rollbackPoint": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.11",
+    "notes": "app 18:20:58 成功（含 v2.33.12 批量同步与 v2.33.13 下架判定）；scheduler 保持 2.33.7"
+  }
+}

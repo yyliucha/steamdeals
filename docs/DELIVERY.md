@@ -260,6 +260,13 @@ Steam 重任务（价格/目录/回填/热度/改名/状态判定）与后台手
 - 踩坑记录（供技能参考）：① `ssh-keygen -N '""'` 会让私钥真带密码 `""`，无交互登录报 `Permission denied (publickey)`，必须 `-N ''`；② deploy 用户的 `authorized_keys` 在 `/home/deploy/.ssh/`，但 data 目录在 `/home/ubuntu/steamdeals/data`（家目录 750），deploy 无法穿越 → 需 `chmod o+x` 或 ACL；③ `put-app.sh` 文件名校验失败时不读 stdin，SSH 管道会悬挂，验证时用 `</dev/null`。
 
 
+### 当前状态（2026-12-01，v2.33.13 已发布——CI 双绿，只发 app）
+
+- 本批范围：**GN**（批量同步，v2.33.12 未单独部署）+ **GO**（下架/彻底消失判定 + 数据清洗重置接口）。
+- CI：docker-hub `46620675111`（test/smoke/publish 全 success）；docker-tcr `46620675224`（test/publish 全 success）。
+- 发布：app **18:20:58** 成功（含两版改动）；scheduler 保持 2.33.7；回滚点 `2.33.11`。
+- 待办：**数据清洗**（调 `POST /api/admin/games/reset-status` 重置 not_found+region_locked 4,613 款，让 steam-status 按新口径重判）→ 核对状态分布 → v2.33.14 前端过滤。
+
 ### 当前状态（2026-12-01，v2.33.11 已发布——CI 双绿，只发 app）
 
 - 本批范围：**GL 复核修复二**（单条同步改用**内容区** `contentRegion()`，默认 us——所有游戏可查，含国区不可售的成人/锁区；`price: null` 不写报价，价格交给 steam-prices/backfill）。
