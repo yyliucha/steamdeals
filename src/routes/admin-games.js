@@ -33,7 +33,8 @@ import * as db from '../store/pg.js';
 // GJ 后续（2026-12-01 所有者要求）：单条同步——复用 steam-status 的写入函数与 http 的抓取能力。
 import { fetchJson } from '../http.js';
 import { applySteamDetails } from '../steam-status.js';
-import { contentRegion } from '../sync-regions.js';
+import { normalizeOfficial } from '../adapters/steam-meta.js';
+import { baseRegion, baseCurrency } from '../sync-regions.js';
 
 /**
  * 管理段：server.js 在 requireAdmin 就绪之后调用——后台游戏目录全部路由。
@@ -132,8 +133,9 @@ export async function handleAdminGamesAdmin(ctx) {
   }
 
   // ---- 管理员：单条游戏同步（2026-12-01 所有者要求）----
-  // 按 AppID 重抓一次 appdetails（内容区 + 简中）并落库：简介/价格/封面/DLC/分级一并补齐，
-  // 用于目录里逐款补数据（不想等整轮回填时点单条）。走同一套 http（代理/超时/重试）与 applySteamDetails。
+  // 按 AppID 重抓一次 appdetails（**本位币区**，默认 cn）并落库：状态/分级/封面/DLC/报价/简介一起补。
+  // 2026-12-01 修正：原实现抓内容区（us）且只传 cnEntry——只能写状态（日志 offerWritten=false，
+  // 简介/封面/分级都没写），用户点完看不出变化。改为国区 + normalizeOfficial + 显式 price 口径。
   const gameSyncMatch = path.match(/^\/api\/admin\/games\/(\d+)\/sync$/);
   if (gameSyncMatch && req.method === 'POST') {
     if (!requireAdmin()) return true;
@@ -142,27 +144,43 @@ export async function handleAdminGamesAdmin(ctx) {
       json(res, 400, { error: 'AppID 非法' });
       return true;
     }
+    const region = baseRegion();
     const fetched = await fetchJson(
-      `https://store.steampowered.com/api/appdetails?appids=${appid}&cc=${contentRegion()}&l=schinese`,
+      `https://store.steampowered.com/api/appdetails?appids=${appid}&cc=${region}&l=schinese`,
       { logger, label: 'admin.game_sync', timeoutMs: 30000, retries: 1 },
     );
     const entry = fetched?.json?.[String(appid)] ?? null;
-    if (!entry) {
+    if (!entry || entry.success !== true) {
       json(res, 404, { error: 'Steam 未返回该 AppID 的数据（可能已下架 / 区域不可售）' });
       return true;
     }
-    const outcome = await applySteamDetails(q, { appid, cnEntry: entry, logger });
+    const meta = normalizeOfficial(appid, entry.data);
+    const outcome = await applySteamDetails(q, {
+      appid,
+      cnEntry: entry,
+      meta,
+      price: { region, currency: baseCurrency() },
+      logger,
+    });
+    // 简介：只在为空时填（人工编辑优先，与项目既有口径一致）
+    let descriptionWritten = false;
+    if (meta?.description) {
+      const row = await db.setGameDescription(q, { steamAppid: appid, description: meta.description, overwrite: false });
+      descriptionWritten = Boolean(row);
+    }
     invalidateAdminGamesCache();
     invalidateListCache();
     logger?.info('api.game_sync', {
       appid,
+      region,
       by: user.username,
       status: outcome.status,
       wroteStatus: outcome.wroteStatus,
       offerWritten: outcome.offerWritten,
       headerImageFilled: outcome.headerImageFilled,
+      descriptionWritten,
     });
-    json(res, 200, { ok: true, result: outcome });
+    json(res, 200, { ok: true, result: { ...outcome, descriptionWritten } });
     return true;
   }
 
@@ -222,3 +240,4 @@ export async function handleAdminGamesAdmin(ctx) {
 
   return false;
 }
+

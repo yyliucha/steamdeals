@@ -1,3 +1,13 @@
+## [2.33.10] - 2026-12-01
+
+修复单条同步只写状态、不补简介/报价/封面（GL 复核缺陷）。🐞 1 条 → 小版本，2.33.9 → 2.33.10 连续递增。
+
+### 修复
+
+- **单条同步点了看不出变化（GL 复核）**：原实现抓**内容区**（`cc=us`）且只传 `cnEntry` → `applySteamDetails` 只写 `steam_status='ok'`（线上日志 `offerWritten=false headerImageFilled=false`），简介/封面/分级/报价都没写。
+- 修正：抓**本位币区**（`baseRegion()`，默认 `cn`）→ `normalizeOfficial` 归一化出 `meta`（含 `priceOverview`/`headerImage`/分级/`dlcAppIds`/`description`）→ `applySteamDetails` 显式带 `meta` + `price={region,currency}`（才会写报价）→ `db.setGameDescription(..., {overwrite:false})` 只在简介为空时填。
+- 响应体多返回 `descriptionWritten`，前端仍然只提示状态。
+- 测试：`admin-games.test.js` 的单条同步用例改为锁「本位币区 + normalizeOfficial + 显式 price + setGameDescription」；反例自检（去掉 `normalizeOfficial` → 断言变红）；admin-games 8/8。
 ## [2.33.9] - 2026-12-01
 
 游戏目录支持「单条同步」（GL）。✨ 1 条 → 小版本，2.33.8 → 2.33.9 连续递增。
@@ -3928,6 +3938,7 @@ Steam 封面图多路兜底（线上图片 404 的修复）。
 - ITAD 响应结构按官方文档实现，尚未用真实 key 验证。
 - 无失败熔断：某源持续 403 时仍需人工关闭。
 - 无前端界面，当前只有 CLI。
+
 
 
 
