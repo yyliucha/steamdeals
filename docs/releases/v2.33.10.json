@@ -1,0 +1,36 @@
+{
+  "version": "2.33.10",
+  "tag": "v2.33.10",
+  "targets": [
+    "app"
+  ],
+  "image": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals",
+  "registryTag": "2.33.10",
+  "ci": {
+    "docker_hub": "success",
+    "docker_tcr": "success"
+  },
+  "ciRuns": {
+    "docker_hub": 46589305958,
+    "docker_tcr": 46589305926
+  },
+  "scope": [
+    "GL"
+  ],
+  "notes": "单条同步修复：改抓本位币区（baseRegion）+ normalizeOfficial meta + 显式 price（才写报价）+ setGameDescription（简介为空时填）。原实现只写 steam_status。只发 app。",
+  "builtAt": "2026-12-01T07:20:00Z",
+  "release": {
+    "status": "success",
+    "releasedAt": "2026-12-01T07:50:37Z",
+    "by": "steamdeals-release",
+    "targets": [
+      "app"
+    ],
+    "appImage": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.10",
+    "schedulerImage": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.7",
+    "siteVersion": "2.33.10",
+    "previousVersion": "2.33.9",
+    "rollbackPoint": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.9",
+    "notes": "app 15:50:37 成功；scheduler 保持 2.33.7"
+  }
+}
