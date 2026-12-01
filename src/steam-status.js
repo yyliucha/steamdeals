@@ -68,6 +68,31 @@ export async function applySteamDetails(q, { appid, cnEntry = null, hkEntry = nu
       logger?.warn?.('steam-status.header_image_failed', { appid, message: String(err?.message ?? err).slice(0, 160) });
     }
   }
+  // GJ 后续（2026-12-01 所有者要求）：区分「下架」与「彻底消失」——
+  // 官方 appdetails（本位币区/内容区）判定为 not_found 时，用 Steam PICS 镜像（api.steamcmd.net）
+  // 再查一次：有数据 = 已下架（delisted，商店不可见但 PICS 仍有名称/封面）；无数据 = 彻底消失（removed）。
+  // 顺带用 PICS 的 header_image 补封面（官方查不到时的主要来源）。PICS 失败保守保留 not_found（下轮重判）。
+  if (status === 'not_found') {
+    try {
+      const pics = await fetchMetadata([appid], { backend: 'steamcmd', logger });
+      const picsItem = pics?.items?.[0] ?? null;
+      if (picsItem) {
+        status = 'delisted';
+        if (!headerImageFilled && picsItem.headerImage) {
+          try {
+            const filled = await db.fillHeaderImage(q, { steamAppid: appid, url: String(picsItem.headerImage) });
+            headerImageFilled = (filled?.rowCount ?? 0) > 0;
+          } catch { /* 封面补写失败不影响状态 */ }
+        }
+        logger?.info?.('steam.status.delisted', { appid, name: picsItem.nameZh ?? picsItem.nameEn ?? null, headerImageFilled });
+      } else {
+        status = 'removed';
+        logger?.info?.('steam.status.removed', { appid });
+      }
+    } catch (err) {
+      logger?.warn?.('steam.status.pics_failed', { appid, message: String(err?.message ?? err).slice(0, 120) });
+    }
+  }
   if (status == null && !hasRating) {
     // 什么都没拿到：不写库（GetItems 且无分级字段的路径）
     return { status, rating, wroteStatus: false, offerWritten: false, headerImageFilled, dlcWritten, ratingWritten: false };

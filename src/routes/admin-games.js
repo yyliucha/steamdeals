@@ -174,6 +174,24 @@ export async function handleAdminGamesAdmin(ctx) {
     return true;
   }
 
+  // 一次性数据清洗入口（2026-12-01 所有者要求）：把指定状态重置为「未探测」（steam_status=null），
+  // 让定时任务 steam-status 按新口径（us + PICS 区分下架）重新判定。默认重置 not_found + region_locked。
+  if (path === '/api/admin/games/reset-status' && req.method === 'POST') {
+    if (!requireAdmin()) return true;
+    const body = await readBody(req);
+    const from = Array.isArray(body?.from) ? body.from.map((s) => String(s ?? '')).filter(Boolean) : ['not_found', 'region_locked'];
+    if (!from.length) {
+      json(res, 400, { error: 'from 必须是非空数组' });
+      return true;
+    }
+    const r = await q('update games set steam_status = null, steam_checked_at = null where steam_status = any($1::text[])', [from]);
+    invalidateAdminGamesCache();
+    invalidateListCache();
+    logger?.info('api.game_reset_status', { from, reset: r.rowCount, by: user.username });
+    json(res, 200, { ok: true, reset: r.rowCount, from });
+    return true;
+  }
+
   // 批量同步（2026-12-01 所有者要求「支持多选」）：串行逐条，单次上限 50。
   if (path === '/api/admin/games/sync-batch' && req.method === 'POST') {
     if (!requireAdmin()) return true;

@@ -27,7 +27,7 @@
 |---|---|---|
 | 🐞 缺陷 | 9 | EO、ER、EU、EX、GC、GD、GE、GH、GI |
 | ✨ 功能 | 0 | — |
-| ⚙️ 调整 | 13 | EP / EV / EW / EY / FB / FD / FF / FG / FH / FW / GF / GG / GJ |
+| ⚙️ 调整 | 14 | EP / EV / EW / EY / FB / FD / FF / FG / FH / FW / GF / GG / GJ / GO |
 | 🧹 技术债 | 2 | EN、FC |
 | 🧪 测试基建 | 0 | — |
 | 📝 文档流程 | 0 | — |
@@ -390,4 +390,18 @@
 - **后端**：`POST /api/admin/games/sync-batch`（body `{appids:[...]}`，单次上限 50，串行逐条）——复用 `syncGameByAppid`（与单条同口径：内容区 appdetails → normalizeOfficial → applySteamDetails(price:null) → setGameDescription）。
 - **前端**：批量操作条加「同步」（`gamesBulkActions`），`runBulk` 对 `action.sync` 特判走专用端点；完成提示「成功 X / Y（失败 N）」并刷新列表。
 - **测试**：`admin-games.test.js` 静态锁（端点/上限/共用函数/串行/前端特判）；反例自检（改坏端点 → 红）；admin-games 9/9。
+
+
+## GO. 已实现待发版（⚙️ 调整）：区分「下架」与「彻底消失」+ 数据清洗入口
+
+**状态：** 已实现待发版（2026-12-01；PICS 判定 + 重置接口）
+**类型：** ⚙️ 调整
+**优先级：** P1 —— 「国区不可售」口径混了「锁区」和「下架」，前端要区分展示
+**来源**：所有者 2026-12-01「要把不可售和下架区分开」「锁区正常显示，下架的不要」「数据要彻底清洗」
+
+- **判定**：`applySteamDetails` 里官方判定 `not_found` → 查 PICS（`api.steamcmd.net`，backend `steamcmd`）——有数据 = `delisted`（补封面），无数据 = `removed`；PICS 失败保守保留 `not_found`。
+- **清洗入口**：`POST /api/admin/games/reset-status`（默认 `not_found` + `region_locked`）→ `steam_status=null, steam_checked_at=null` → 定时任务按新口径重判（4,613 款，一轮几分钟）。
+- **前端**：后台状态标签加「已下架 / 已消失」；**前端过滤留到 v2.33.14**（清洗完成、核对无误后再上，避免误伤）。
+- **测试**：`admin-games.test.js` 11/11（含下架判定 + 重置接口两条）；`steam-status.test.js` 17/17。
+- **验证**：PICS 抽样 6/6 覆盖；build ✓、scan 干净。
 

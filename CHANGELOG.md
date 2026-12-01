@@ -1,3 +1,13 @@
+## [2.33.13] - 2026-12-01
+
+区分「下架」与「彻底消失」+ 数据清洗入口（GO）。⚙️ 1 条 → 小版本，2.33.12 → 2.33.13 连续递增。
+
+### 新增
+
+- **下架判定（GO）**：官方 `appdetails` 判定为 `not_found` 时，用 Steam PICS 镜像（`api.steamcmd.net`）再查一次——**有数据 = `delisted`（已下架）**，顺带用 PICS 的 `header_image` 补封面；**无数据 = `removed`（彻底消失）**。PICS 请求失败时保守保留 `not_found`（下轮重判）。实测 6 款 `not_found` AppID 的 PICS 覆盖率 100%。
+- **数据清洗入口（GO）**：`POST /api/admin/games/reset-status`（body `{from?: string[]}`，默认 `['not_found','region_locked']`）——把指定状态重置为「未探测」（`steam_status=null, steam_checked_at=null`），让定时任务 `steam-status` 按新口径（us + PICS）重新判定；带审计日志 `api.game_reset_status`。
+- 后台「同步状态」列新增标签：已下架 / 已消失。
+- 测试：`admin-games.test.js` 新增 2 条（下架判定静态锁 + 重置接口），11/11；`steam-status.test.js` 17/17。
 ## [2.33.12] - 2026-12-01
 
 游戏目录支持「批量同步」（多选）（GN）。✨ 1 条 → 小版本，2.33.11 → 2.33.12 连续递增。
@@ -3955,6 +3965,7 @@ Steam 封面图多路兜底（线上图片 404 的修复）。
 - ITAD 响应结构按官方文档实现，尚未用真实 key 验证。
 - 无失败熔断：某源持续 403 时仍需人工关闭。
 - 无前端界面，当前只有 CLI。
+
 
 
 

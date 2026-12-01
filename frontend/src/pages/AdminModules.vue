@@ -317,7 +317,7 @@ function clickMetric(key){
   loadGames(1);
 }
 // Steam 同步状态 / 分级列
-const STEAM_STATUS_LABELS={ok:'正常',free:'免费',coming_soon:'未发售',region_locked:'锁国区',no_price:'国区无价',not_found:'国区不可售'};
+const STEAM_STATUS_LABELS={ok:'正常',free:'免费',coming_soon:'未发售',region_locked:'锁国区',no_price:'国区无价',not_found:'国区不可售',delisted:'已下架',removed:'已消失'};
 function steamStatusLabel(row){return row.steam_status?STEAM_STATUS_LABELS[row.steam_status]||row.steam_status:'未探测';}
 function refreshGames(){return loadGames(gamePage.value);}
 async function changeGameSize(n){gamePageSize.value=n;await loadGames(1);}
@@ -753,6 +753,7 @@ if(mobileQuery){if(mobileQuery.addEventListener)mobileQuery.addEventListener('ch
   .admin-card .el-button { min-height: 44px; }
 }
 </style>
+
 
 
 

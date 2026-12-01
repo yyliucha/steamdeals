@@ -233,3 +233,26 @@ test('批量同步：专用端点（上限 50）+ 前端批量动作与特判', 
   assert.match(vue, /\/api\/admin\/games\/sync-batch/, '前端调批量端点');
   assert.match(vue, /批量同步完成：成功/, '完成提示成功/失败数');
 });
+
+// 2026-12-01 所有者要求：区分「下架」与「彻底消失」——
+// 官方判定 not_found 时用 PICS 镜像（api.steamcmd.net）再查：有数据=delisted（顺手补封面），无数据=removed。
+test('下架判定：not_found 时用 PICS 区分 delisted / removed（并补封面）', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync('src/steam-status.js', 'utf8');
+  assert.match(src, /if \(status === 'not_found'\)/, 'not_found 分支存在');
+  assert.match(src, /backend: 'steamcmd'/, '走 PICS 镜像再查一次');
+  assert.match(src, /status = 'delisted'/, 'PICS 有数据 = 已下架');
+  assert.match(src, /status = 'removed'/, 'PICS 也无 = 彻底消失');
+  assert.match(src, /db\.fillHeaderImage\(q, \{ steamAppid: appid, url: String\(picsItem\.headerImage\) \}\)/, '顺带用 PICS 封面补图');
+  assert.match(src, /steam\.status\.pics_failed/, 'PICS 失败保守保留 not_found（下轮重判）');
+});
+
+// 重置接口（数据清洗入口）：把 not_found/region_locked 重置为未探测，让定时任务按新口径重判。
+test('重置接口：POST /api/admin/games/reset-status（默认 not_found + region_locked）', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync('src/routes/admin-games.js', 'utf8');
+  assert.match(src, /path === '\/api\/admin\/games\/reset-status'/, '重置接口存在');
+  assert.match(src, /\['not_found', 'region_locked'\]/, '默认重置两类旧口径状态');
+  assert.match(src, /update games set steam_status = null, steam_checked_at = null where steam_status = any/, 'SQL 置空并清检查时间');
+  assert.match(src, /api\.game_reset_status/, '有审计日志');
+});
