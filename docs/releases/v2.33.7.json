@@ -1,0 +1,38 @@
+{
+  "version": "2.33.7",
+  "tag": "v2.33.7",
+  "targets": [
+    "app",
+    "scheduler"
+  ],
+  "image": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals",
+  "registryTag": "2.33.7",
+  "ci": {
+    "docker_hub": "success",
+    "docker_tcr": "success"
+  },
+  "ciRuns": {
+    "docker_hub": 46561574684,
+    "docker_tcr": 46561574707
+  },
+  "scope": [
+    "GC"
+  ],
+  "notes": "修复「设置 → 恢复默认」回落成刚保存的值：hydrateSettings 写进 process.env 的旧值在删库后仍被 readSettings 回读；restoreSettings 同步 delete env[d.env]。targets 含 scheduler：settings.js 也被调度器用于水合。",
+  "builtAt": "2026-12-01T02:50:00Z",
+  "release": {
+    "status": "success",
+    "releasedAt": "2026-12-01T03:03:09Z",
+    "by": "steamdeals-release",
+    "targets": [
+      "app",
+      "scheduler"
+    ],
+    "appImage": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.7",
+    "schedulerImage": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.7",
+    "siteVersion": "2.33.7",
+    "previousVersion": "2.33.6",
+    "rollbackPoint": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.6",
+    "notes": "app 11:02:57 成功；scheduler 11:03:09 成功（Recreated）"
+  }
+}
