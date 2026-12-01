@@ -146,7 +146,7 @@ export function adminGamesPlatformCond(platform, index) {
  * 兼容 + 新 status 参数）/ ratingWhere（内容分级）——全部是参数枚举映射的安全片段，
  * 无用户输入直插；listAdminGames 用它们拼 baseWhere。
  */
-export function adminGamesWhereParts({ deletedParam = 'exclude', offersParam = '', sync = '', statusParam = '', ratingParam = '' } = {}) {
+export function adminGamesWhereParts({ deletedParam = 'exclude', offersParam = '', sync = '', statusParam = '', ratingParam = '', backfillParam = '' } = {}) {
   // 默认只看正常游戏；deleted=only 就是回收站，include 两边都看
   const deletedWhere =
     deletedParam === 'only' ? ' and g.deleted = true' : deletedParam === 'include' ? '' : ' and not g.deleted';
@@ -183,7 +183,11 @@ export function adminGamesWhereParts({ deletedParam = 'exclude', offersParam = '
         : ratingParam === 'mature' ? ' and g.mature_flag'
           : ratingParam === 'none' ? ' and not g.adult_flag and not g.mature_flag'
             : '';
-  return { deletedWhere, offersWhere, syncWhere, ratingWhere };
+  // GJ 后续（2026-12-01 所有者要求）：指标卡「待回填」可点击筛选——口径与 stats 的 backfill_pending 一致
+  // （共用 backfillCandidateWhere({ includeCooldown: false })，排除四态与跳过中、不带 1 天冷却）。
+  const backfillWhere =
+    backfillParam === 'pending' ? ` and ${backfillCandidateWhere({ includeCooldown: false })}` : '';
+  return { deletedWhere, offersWhere, syncWhere, ratingWhere, backfillWhere };
 }
 
 /**
@@ -192,11 +196,11 @@ export function adminGamesWhereParts({ deletedParam = 'exclude', offersParam = '
  * 拼好的安全片段（无用户输入直插），platformCond 走本文件 adminGamesPlatformCond。
  * 返回 { total, rows }；rows 保留原始列（路由层组装 payload 与缓存）。
  */
-export async function listAdminGames(q, { kw = '', deletedWhere = '', offersWhere = '', syncWhere = '', ratingWhere = '', platform = '', pageSize = 20, offset = 0 }) {
+export async function listAdminGames(q, { kw = '', deletedWhere = '', offersWhere = '', syncWhere = '', ratingWhere = '', backfillWhere = '', platform = '', pageSize = 20, offset = 0 }) {
   const platformArgs = platform === 'itad' ? [] : platform ? [platform] : [];
   const baseWhere =
     'where ' + gameKeywordSql('$1', { appidAsText: true }) +
-    deletedWhere + syncWhere + offersWhere + ratingWhere;
+    deletedWhere + syncWhere + offersWhere + ratingWhere + backfillWhere;
   const cnt = await q(
     'select count(*)::int as n from games g ' + baseWhere + adminGamesPlatformCond(platform, 2),
     [kw, ...platformArgs],

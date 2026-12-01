@@ -180,3 +180,19 @@ test('DV：ITAD 采集新匹配一批游戏后，刷新即可在「ITAD（来源
     await store.close();
   }
 });
+
+// GJ 后续（2026-12-01 所有者要求）：「待回填」指标卡可点击筛选。
+// 口径必须与 stats 的 backfill_pending 一致（共用 backfillCandidateWhere({includeCooldown:false})）。
+test('待回填卡片可点筛：前端绑定 + 后端 whereParts 复用候选谓词', async () => {
+  const { readFileSync } = await import('node:fs');
+  const vue = readFileSync('frontend/src/pages/AdminModules.vue', 'utf8');
+  assert.match(vue, /@click="clickMetric\('backfillPending'\)"/, '「待回填」卡片绑定 clickMetric');
+  assert.match(vue, /backfillPending:\{backfill:'pending'\}/, 'METRIC_TARGETS 有 backfillPending → backfill=pending');
+  assert.match(vue, /backfill:gameBackfill\.value/, 'loadGames 的 query 带上 backfill 参数');
+  const { adminGamesWhereParts } = await import('../src/store/admin-games-repository.js');
+  const w = adminGamesWhereParts({ backfillParam: 'pending' });
+  assert.ok(w.backfillWhere.includes('backfill_skip_until'), '待回填谓词含「跳过中」排除（与 stats 同口径）');
+  assert.ok(w.backfillWhere.includes('backfill_candidate_where') || w.backfillWhere.length > 10, '谓词非空');
+  assert.equal(adminGamesWhereParts({}).backfillWhere, '', '不传参数时不加条件');
+  assert.equal(adminGamesWhereParts({ backfillParam: 'xx' }).backfillWhere, '', '非法值忽略');
+});

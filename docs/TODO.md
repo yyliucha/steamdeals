@@ -354,3 +354,15 @@
 - **测试**：`settings.test.js` 新增「恢复默认后读回 default」；反例自检（去掉 delete env → 变红）；settings 23/23。
 - **验证**：`vite build` ✓、`scan` 干净。
 
+
+## GK. 已实现待发版（⚙️ 调整）：游戏目录「待回填」指标卡可点击筛选
+
+**状态：** 已实现待发版（2026-12-01；前端绑定 + 后端 backfill 筛选参数）
+**类型：** ⚙️ 调整
+**优先级：** P2 —— 其它三张卡都能点，唯独「待回填」点了没反应
+**来源**：所有者 2026-12-01 截图 + HAR（点击无请求）
+
+- **根因**：`AdminModules.vue` 的「待回填」卡片只有数字，**没有 `@click`**（其它三张都有 `clickMetric`）；后端 `adminGamesWhereParts` 也没有对应的 `backfill` 筛选参数。
+- **修复**：前端卡片补 `@click="clickMetric('backfillPending')"` + `role="button"` + `@keydown.enter`，`METRIC_TARGETS` 加 `backfillPending:{backfill:'pending'}`，`loadGames` query 带 `backfill`；后端 `adminGamesWhereParts` 加 `backfillParam`，`listAdminGames` 加 `backfillWhere`，复用 `backfillCandidateWhere({includeCooldown:false})`（与 stats 的 backfill_pending 同口径）。
+- **测试**：`admin-games.test.js` 新增静态锁；反例自检（删 @click → 红）；admin-games 7/7、admin-games-split 4/5（1 条预存红，与本改动无关——server.js 零改动）。
+- **验证**：`vite build` ✓、`scan` 干净。

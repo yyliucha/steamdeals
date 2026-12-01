@@ -1,3 +1,12 @@
+## [2.33.8] - 2026-12-01
+
+游戏目录「待回填」指标卡可点击筛选（GK）。⚙️ 1 条 → 小版本，2.33.7 → 2.33.8 连续递增。
+
+### 新增
+
+- **「待回填」指标卡可点击筛选（GK）**：原卡片没有绑定点击（点了没反应，HAR 里确实没有请求）。现在与「目录游戏 / 已同步 / 有报价」一致：`@click="clickMetric('backfillPending')"` + `role="button"` + 键盘可达，`METRIC_TARGETS` 加 `backfillPending: { backfill: 'pending' }`，`loadGames` 的 query 带 `backfill` 参数。
+- **后端筛选口径与统计一致**：`adminGamesWhereParts` 新增 `backfillParam`，复用 `backfillCandidateWhere({ includeCooldown: false })`（缺描述/无报价/有价缺图，排除四态与「跳过中」）——点卡片后列表条数与卡片上的 `backfillPending` 数字同源。
+- 测试：`admin-games.test.js` 新增「待回填卡片可点筛」静态锁；反例自检（删 `@click` → 断言变红）；admin-games 7/7。
 ## [2.33.7] - 2026-12-01
 
 修复「设置 → 恢复默认」回落成刚保存的值（GC）。🐞 1 条 → 小版本，2.33.6 → 2.33.7 连续递增。
@@ -3911,6 +3920,7 @@ Steam 封面图多路兜底（线上图片 404 的修复）。
 - ITAD 响应结构按官方文档实现，尚未用真实 key 验证。
 - 无失败熔断：某源持续 403 时仍需人工关闭。
 - 无前端界面，当前只有 CLI。
+
 
 
 

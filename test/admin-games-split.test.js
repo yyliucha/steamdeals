@@ -85,8 +85,8 @@ test('CO-5/B4-2 第十七轮：admin-games-repository.js 签名不变 + pg.js re
   assert.match(AG_REPO, /export async function listDeletedGames\(q, \{ limit = 200 \} = \{\}\)/, 'listDeletedGames 签名与拆分前一致');
   // 域内联 SQL 抽出的新函数
   assert.match(AG_REPO, /export function adminGamesPlatformCond\(platform, index\)/, 'DV 批平台筛选片段已抽 adminGamesPlatformCond');
-  assert.match(AG_REPO, /export function adminGamesWhereParts\(\{ deletedParam = 'exclude', offersParam = '', sync = '', statusParam = '', ratingParam = '' \} = \{\}\)/, 'where 片段集合已抽 adminGamesWhereParts');
-  assert.match(AG_REPO, /export async function listAdminGames\(q, \{ kw = '', deletedWhere = '', offersWhere = '', syncWhere = '', ratingWhere = '', platform = '', pageSize = 20, offset = 0 \}\)/, '列表 count+rows 已抽 listAdminGames');
+  assert.match(AG_REPO, /export function adminGamesWhereParts\(\{ deletedParam = 'exclude', offersParam = '', sync = '', statusParam = '', ratingParam = '', backfillParam = '' \} = \{\}\)/, 'where 片段集合已抽 adminGamesWhereParts（2026-12-01 加 backfillParam）');
+  assert.match(AG_REPO, /export async function listAdminGames\(q, \{ kw = '', deletedWhere = '', offersWhere = '', syncWhere = '', ratingWhere = '', backfillWhere = '', platform = '', pageSize = 20, offset = 0 \}\)/, '列表 count+rows 已抽 listAdminGames（2026-12-01 加 backfillWhere）');
   assert.match(AG_REPO, /export async function adminGameLinkRow\(q, gameId\)/, 'links 守卫行已抽 adminGameLinkRow');
   // DV 批 ITAD 来源判定 SQL 逐字保持（拆分只移动不改行为）
   assert.match(AG_REPO, /game_source_sync gs where gs\.game_id = g\.id and gs\.platform_code = 'itad' and gs\.status = 'matched'/, 'DV 批 ITAD 来源判定片段逐字保持');

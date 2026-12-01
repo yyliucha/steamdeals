@@ -94,14 +94,18 @@ export async function handleAdminGamesAdmin(ctx) {
       const statusParam = String(url.searchParams.get('status') ?? '').trim();
       // 内容分级筛选（docs/STEAM-SYNC-STATUS-AND-RATING.md §13.2）：可与搜索/平台/同步状态叠加
       const ratingParam = String(url.searchParams.get('rating') ?? '').trim();
+      // GJ 后续（2026-12-01 所有者要求）：指标卡「待回填」点击筛选——backfill=pending 复用 stats 的
+      // backfillCandidateWhere 口径（缺描述/无报价/有价缺图，排除四态与跳过中、不带 1 天冷却）。
+      const backfillParam = String(url.searchParams.get('backfill') ?? '').trim();
       // where 片段与平台筛选 SQL 片段（DV 批 docs/ITAD-SOURCE-FILTER.md §2 方案 A）都在
       // repository——ITAD 走 game_source_sync 来源判定，其余平台按 offers.platform_code。
-      const { deletedWhere, offersWhere, syncWhere, ratingWhere } = db.adminGamesWhereParts({
+      const { deletedWhere, offersWhere, syncWhere, ratingWhere, backfillWhere } = db.adminGamesWhereParts({
         deletedParam,
         offersParam,
         sync,
         statusParam,
         ratingParam,
+        backfillParam,
       });
       const { total, rows: gamesRows } = await db.listAdminGames(q, {
         kw,
@@ -109,6 +113,7 @@ export async function handleAdminGamesAdmin(ctx) {
         offersWhere,
         syncWhere,
         ratingWhere,
+        backfillWhere,
         platform,
         pageSize,
         offset,
