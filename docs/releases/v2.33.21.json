@@ -1,0 +1,36 @@
+{
+  "version": "2.33.21",
+  "tag": "v2.33.21",
+  "targets": [
+    "app"
+  ],
+  "image": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals",
+  "registryTag": "2.33.21",
+  "ci": {
+    "docker_hub": "success",
+    "docker_tcr": "success"
+  },
+  "ciRuns": {
+    "docker_hub": 46834052958,
+    "docker_tcr": 46834052987
+  },
+  "scope": [
+    "GY"
+  ],
+  "notes": "异常处置全选：表头复选框（半选态）+ 覆盖全部待审 IP（上限 500），批量封 IP/封设备/忽略。只发 app。",
+  "builtAt": "2026-12-02T08:00:00Z",
+  "release": {
+    "status": "success",
+    "releasedAt": "2026-12-02T08:12:44Z",
+    "by": "steamdeals-release",
+    "targets": [
+      "app"
+    ],
+    "appImage": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.21",
+    "schedulerImage": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.17",
+    "siteVersion": "2.33.21",
+    "previousVersion": "2.33.20",
+    "rollbackPoint": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.20",
+    "notes": "app 16:12:44 成功（CI 双绿后等 30 秒再 deploy，未再出现镜像未就绪）"
+  }
+}
