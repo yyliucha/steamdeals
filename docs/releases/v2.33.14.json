@@ -1,0 +1,30 @@
+{
+  "version": "2.33.14",
+  "tag": "v2.33.14",
+  "targets": ["app"],
+  "image": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals",
+  "registryTag": "2.33.14",
+  "ci": {
+    "docker_hub": "success",
+    "docker_tcr": "success"
+  },
+  "ciRuns": {
+    "docker_hub": 46790626375,
+    "docker_tcr": 46790626462
+  },
+  "scope": ["GP"],
+  "notes": "待回填去掉「无报价」+ 前台不显示 delisted/removed（锁区保留）。只发 app。",
+  "builtAt": "2026-12-02T02:20:00Z",
+  "release": {
+    "status": "success",
+    "releasedAt": "2026-12-02T02:34:09Z",
+    "by": "steamdeals-release",
+    "targets": ["app"],
+    "appImage": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.14",
+    "schedulerImage": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.7",
+    "siteVersion": "2.33.14",
+    "previousVersion": "2.33.13",
+    "rollbackPoint": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.13",
+    "notes": "app 10:34:09 成功；scheduler 保持 2.33.7"
+  }
+}
