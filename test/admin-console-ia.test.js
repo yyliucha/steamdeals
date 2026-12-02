@@ -433,10 +433,10 @@ test('DT-1 验收 1：admin 菜单全量且「Steam 账号」菜单项已删除�
   // admin 全量菜单（demo ① 逐项）：
   // GA-1（docs/SYNC-PAGE-REDESIGN.md §2.1）：原「游戏管理（内含 3 tab）」拆成三项一级菜单——
   // 游戏目录（🎮）/ 同步与回填（🔄）/ 对齐审核（🧩），文案与 demo 逐字一致。
+  // 2026-12-02 ②：对齐审核已降级为「同步与回填」页内的折叠面板，不再是菜单项
   for (const item of [
     'id:\'games\',label:\'游戏目录\'',
     'id:\'sync\',label:\'同步与回填\'',
-    'id:\'align\',label:\'对齐审核\'',
     'id:\'recycle\',label:\'回收站\'',
     'id:\'announcements\',label:\'站点通知\'',
     'id:\'wishlist\',label:\'愿望单\'',
