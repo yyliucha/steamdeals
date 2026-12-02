@@ -8,8 +8,9 @@
 import { spawn } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createWriteStream, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createLogger, serializeError, failFields } from './log.js';
+import { jobLogPath } from './job-log.js';
 import { hasNotifier, deliver, jobFailureEmailChannel, buildJobFailureMail } from './notify.js';
 import { openStore } from './store/index.js';
 import * as db from './store/pg.js';
@@ -1036,6 +1037,15 @@ export async function main() {
       const startedAt = Date.now();
       const args = [CLI, ...job.args, ...forwardedArgs()];
       logger.info('scheduler.job_start', { job: job.name, args: args.slice(1).join(' ') });
+      // 2026-12-02（所有者要求「点击运行中任务看实时日志」）：子进程输出写进 data/logs/job-<name>.log，
+      // app 容器的 /api/admin/sync/job-log 读同一份（共享 data 挂载）。每轮启动时截断。
+      let jobLog = null;
+      try {
+        const logFile = jobLogPath(job.name);
+        mkdirSync(dirname(logFile), { recursive: true });
+        writeFileSync(logFile, '');
+        jobLog = createWriteStream(logFile, { flags: 'a' });
+      } catch { /* 日志文件写失败不影响任务 */ }
       const child = spawn(process.execPath, args, {
         cwd: process.cwd(),
         env: {
@@ -1046,8 +1056,12 @@ export async function main() {
           // 由调度器 1 小时后重排；冷却已由 http 层落盘共享。
           ...(job.name === 'backfill' ? { STEAM_429_RETRIES: '0' } : {}),
         },
-        stdio: 'inherit',
+        stdio: jobLog ? ['ignore', 'pipe', 'pipe'] : 'inherit',
       });
+      if (jobLog) {
+        child.stdout?.pipe(jobLog);
+        child.stderr?.pipe(jobLog);
+      }
       children.set(job.name, child);
       child.on('error', (err) => {
         children.delete(job.name);
@@ -1056,6 +1070,7 @@ export async function main() {
       });
       child.on('exit', (code, signal) => {
         children.delete(job.name);
+        try { jobLog?.end(); } catch { /* 关流失败不影响任务 */ }
         const elapsedMs = Date.now() - startedAt;
         if (code === 0) logger.info('scheduler.job_done', { job: job.name, code, elapsedMs });
         // 失败/软退出的 error/warn 在 completeJob 里记（那里才拿得到 sync_runs 里的真实原因）
@@ -1522,4 +1537,6 @@ const invokedDirectly = process.argv[1] && pathToFileURL(process.argv[1]).href =
     process.exit(1);
   });
 }
+
+
 

@@ -84,12 +84,35 @@ onBeforeUnmount(() => {
   resetSyncUi();
 });
 
+// 2026-12-02（所有者要求）：点「运行中」卡的任务名 → 弹窗看实时日志（读 scheduler 写的 job-<name>.log）。
+const jobLog = ref({ visible: false, name: '', output: '' });
+let jobLogTimer = null;
+async function refreshJobLog() {
+  if (!jobLog.value.name) return;
+  try {
+    const r = await fetch(`/api/admin/sync/job-log?name=${encodeURIComponent(jobLog.value.name)}&lines=300`, { credentials: 'same-origin' });
+    const d = await r.json().catch(() => ({}));
+    jobLog.value.output = d?.exists ? (d.output || '（本轮暂无输出）') : '（该任务本轮暂无日志文件；可能还没开始）';
+  } catch (e) {
+    jobLog.value.output = `拉取日志失败：${e?.message || e}`;
+  }
+}
+function openJobLog(name) {
+  if (!name) return;
+  jobLog.value = { visible: true, name, output: '加载中…' };
+  refreshJobLog();
+  clearInterval(jobLogTimer);
+  jobLogTimer = setInterval(refreshJobLog, 2000);
+}
+function closeJobLog() {
+  clearInterval(jobLogTimer); jobLogTimer = null;
+}
 defineExpose({ qualityFold, toolsFold });
 </script>
 
 <template>
   <div class="sync-page">
-    <SyncKpiBar :kpi="kpi" @jump="onJump" />
+    <SyncKpiBar :kpi="kpi" @jump="onJump" @open-job-log="openJobLog" />
     <TaskGroupTable ref="groupTable" />
     <SyncFold ref="qualityFold" title="数据质量" :summary="qualitySummary">
       <SyncQualityPanel />
@@ -97,5 +120,10 @@ defineExpose({ qualityFold, toolsFold });
     <SyncFold ref="toolsFold" title="工具" :summary="toolsSummary">
       <SyncToolsPanel />
     </SyncFold>
+    <!-- 2026-12-02：运行中任务的实时日志弹窗（点「运行中」卡的任务名打开，2 秒轮询） -->
+    <el-dialog v-model="jobLog.visible" :title="`运行日志 · ${jobLog.name}`" width="min(920px, 94vw)" @close="closeJobLog">
+      <pre class="sync-joblog">{{ jobLog.output || '加载中…' }}</pre>
+    </el-dialog>
   </div>
 </template>
+

@@ -300,6 +300,8 @@ export function useSyncAdmin() {
     return {
       running: runningCount,
       runningLabel: busySteps[0]?.label || (webMode ? TASK_LABELS[webMode] || webMode : '空闲'),
+      // 2026-12-02：任务英文名（点任务名打开实时日志弹窗用）
+      runningName: busySteps[0]?.name || webMode || '',
       runningElapsedMin: runningCount ? elapsedMin : null,
       runningProgress: progress,
       failed: failedGroups.value.length,

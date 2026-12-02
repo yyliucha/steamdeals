@@ -26,7 +26,7 @@ defineEmits(['jump']);
       <span>运行中</span>
       <b>{{ kpi.running }}</b>
       <small>
-        <template v-if="kpi.running">{{ kpi.runningLabel }}<template v-if="kpi.runningElapsedMin != null"> · 已跑 {{ kpi.runningElapsedMin }} 分钟</template></template>
+        <template v-if="kpi.running"><span class="sync-run-name" role="button" tabindex="0" title="查看实时日志" @click.stop="$emit('open-job-log', kpi.runningName)" @keydown.enter.stop="$emit('open-job-log', kpi.runningName)">{{ kpi.runningLabel }}</span><template v-if="kpi.runningElapsedMin != null"> · 已跑 {{ kpi.runningElapsedMin }} 分钟</template></template>
         <template v-else>当前没有运行中的任务</template>
       </small>
       <span v-if="kpi.runningProgress" class="sync-kpi-progress" role="progressbar" :aria-valuenow="kpi.runningProgress.percent" aria-valuemin="0" aria-valuemax="100">

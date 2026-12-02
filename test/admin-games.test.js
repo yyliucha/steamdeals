@@ -280,3 +280,20 @@ test('分页优化：两段查询（先取页 id 再批量聚合，去掉逐行�
   assert.ok(!/\(select count\(\*\) from offers o where o\.game_id = g\.id\) as offer_count/.test(repo), '旧关联子查询已移除');
   assert.ok(!/\(select min\(o\.price_cents\) from offers o where o\.game_id = g\.id/.test(repo), '旧价格子查询已移除');
 });
+
+// 2026-12-02 所有者要求：点「运行中」卡的任务名 → 弹窗看实时日志。
+test('运行中任务日志弹窗：scheduler 写文件 + job-log 路由 + 点任务名打开', async () => {
+  const { readFileSync } = await import('node:fs');
+  const sched = readFileSync('src/scheduler.js', 'utf8');
+  assert.match(sched, /createWriteStream\(logFile/, 'scheduler 把子进程输出写进日志文件');
+  assert.match(sched, /child\.stdout\?\.pipe\(jobLog\)/, 'stdout 接日志文件');
+  assert.match(sched, /child\.stderr\?\.pipe\(jobLog\)/, 'stderr 接日志文件');
+  const src = readFileSync('src/routes/admin-sync.js', 'utf8');
+  assert.match(src, /path === '\/api\/admin\/sync\/job-log'/, 'job-log 路由存在');
+  assert.match(src, /jobLogPath\(name\)/, '按任务名读日志文件');
+  const kpi = readFileSync('frontend/src/components/sync/SyncKpiBar.vue', 'utf8');
+  assert.match(kpi, /@click\.stop="\$emit\('open-job-log', kpi\.runningName\)"/, '任务名可点击');
+  const admin = readFileSync('frontend/src/components/sync/SyncAdmin.vue', 'utf8');
+  assert.match(admin, /@open-job-log="openJobLog"/, 'SyncAdmin 接收事件');
+  assert.match(admin, /\/api\/admin\/sync\/job-log\?name=/, '弹窗轮询 job-log');
+});

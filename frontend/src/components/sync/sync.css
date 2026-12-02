@@ -92,3 +92,8 @@
 .sync-kpi-progress-bar{display:block;height:4px;border-radius:2px;background:rgba(124,92,255,.16);overflow:hidden}
 .sync-kpi-progress-bar i{display:block;height:100%;border-radius:2px;background:linear-gradient(90deg,#7c5cff,#a78bfa);transition:width .4s ease}
 .sync-kpi-progress-text{display:block;margin-top:5px}
+
+/* 运行中任务实时日志弹窗（2026-12-02） */
+.sync-joblog{max-height:62vh;overflow:auto;margin:0;padding:12px;background:rgba(0,0,0,.22);border-radius:6px;font-size:12px;line-height:1.55;white-space:pre-wrap;word-break:break-all}
+.sync-run-name{cursor:pointer;text-decoration:underline dotted;text-underline-offset:2px}
+

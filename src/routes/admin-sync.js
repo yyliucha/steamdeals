@@ -155,6 +155,29 @@ export async function handleAdminSyncAdmin(ctx) {
     }
   }
 
+  // 2026-12-02（所有者要求「点击运行中任务看实时日志」）：读 scheduler 写的任务日志尾部。
+  // scheduler 把子进程输出写进 data/logs/job-<name>.log（两容器共享 data 挂载），这里只读不写。
+  if (path === '/api/admin/sync/job-log' && req.method === 'GET') {
+    if (!requireAdmin()) return true;
+    const { readFileSync, existsSync } = await import('node:fs');
+    const { jobLogPath } = await import('../job-log.js');
+    const name = String(url.searchParams.get('name') ?? '').trim();
+    if (!name) {
+      json(res, 400, { error: 'name 必填' });
+      return true;
+    }
+    const lines = Math.min(Math.max(Number(url.searchParams.get('lines')) || 200, 20), 2000);
+    const file = jobLogPath(name);
+    if (!existsSync(file)) {
+      json(res, 200, { name, output: '', exists: false });
+      return true;
+    }
+    const text = readFileSync(file, 'utf8');
+    const tail = text.split('\n').slice(-lines).join('\n');
+    json(res, 200, { name, output: tail, exists: true, bytes: text.length });
+    return true;
+  }
+
   // ---- FJ 批（docs/SYNC-JOB-GROUPS.md）：组级立即运行 + steam-claim 手动分支 ----
 
   // 组级立即运行：跑组内到期子步骤（组内串行、顺序执行）。HTTP 立即返回 202，
