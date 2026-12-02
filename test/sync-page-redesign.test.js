@@ -42,8 +42,8 @@ test('GA-1 + 2026-12-02：内容运营组两项一级菜单（对齐审核降级
   const group = consoleVue.match(/name:'内容运营',items:\[(.*?)\]\}/s)?.[1] ?? '';
   assert.ok(group.includes("id:'games'") && group.includes("id:'sync'"), '游戏目录 / 同步与回填仍在内容运营组');
   assert.ok(!group.includes("id:'align'"), '对齐审核不再是内容运营组的一级菜单');
-  assert.match(syncAdmin, /<SyncFold title="对齐审核"/, '对齐审核改为同步页内的折叠面板');
-  assert.match(syncAdmin, /<AlignAdmin \/>/, '对齐审核组件在同步页挂载');
+  assert.match(syncAdmin, /sync-tile-title">对齐审核/, '对齐审核改为同步页内的卡片（demo v3）');
+  assert.match(syncAdmin, /<AlignAdmin v-if="alignDialog" \/>/, '对齐审核组件在弹窗内挂载（懒加载）');
   // 不再是「游戏管理」一项 + 内部 tab
   assert.ok(!consoleVue.includes("label:'游戏管理'"), '「游戏管理」菜单项已拆掉');
   // nativeSections 仍含 align（?section=align 直接访问兼容，只是菜单不展示）
@@ -73,8 +73,9 @@ test('GA-1 验收 2：同步页自上而下 = 概览条 → 任务表 → 折叠
   const positions = order.map((k) => syncAdmin.indexOf(k));
   assert.ok(positions.every((p) => p >= 0), '四块都在 SyncAdmin 里');
   assert.ok(positions.every((v, i) => i === 0 || v > positions[i - 1]), `顺序为 ${order.join(' → ')}`);
-  assert.match(syncAdmin, /<SyncFold ref="qualityFold" title="数据质量" :summary="qualitySummary">/, '数据质量折叠（标题行带摘要）');
-  assert.match(syncAdmin, /<SyncFold ref="toolsFold" title="工具" :summary="toolsSummary">/, '工具折叠（标题行带摘要）');
+  // 2026-12-02 demo v3：折叠改成三张并排卡片
+  assert.match(syncAdmin, /sync-tile-title">数据质量/, '数据质量卡（标题 + 关键数字）');
+  assert.match(syncAdmin, /sync-tile-title">工具/, '工具卡（标题 + App 版本）');
   assert.match(syncAdmin, /<SyncQualityPanel \/>/, '折叠内容 = 分级统计 + 数据时效 + 429 队列');
   assert.match(syncAdmin, /<SyncToolsPanel \/>/, '折叠内容 = 初始化全量 + App 版本');
 });
@@ -310,18 +311,20 @@ test('GA-1 验收 3/4（真渲染）：SyncAdmin 渲染 4 卡数字、12 组行�
     assert.match(html, /data-group="heat">[\s\S]{0,400}?b-danger">异常/, '左导航标出异常组');
 
     // ④ 折叠区：标题 + 摘要（收起态也算——摘要必须在）
-    assert.match(html, /<h2>数据质量<\/h2>/, '数据质量折叠标题');
+    assert.match(html, /sync-tile-title">数据质量/, '数据质量卡标题');
     assert.match(html, /分级未回填 112,325 · 价格超 7 天 109,312 · 429 队列 37/, '数据质量摘要（收起时也显示）');
-    assert.match(html, /<h2>工具<\/h2>/, '工具折叠标题');
+    assert.match(html, /sync-tile-title">工具/, '工具卡标题');
     assert.match(html, /初始化全量同步 · App 版本 2\.25\.1（22501）/, '工具摘要');
-    assert.match(html, /成人内容（宽）[\s\S]{0,80}4,803/, '分级统计 5 卡（成人内容）');
-    assert.match(html, /App 版本[\s\S]{0,120}立即同步/, 'App 版本卡与立即同步');
+    // 2026-12-02 demo v3：面板内容移入弹窗（初始不渲染），改为断言弹窗挂载点 + 三卡存在
+    assert.match(syncAdmin, /<el-dialog v-model="qualityDialog" title="数据质量"/, '数据质量弹窗挂载');
+    assert.match(syncAdmin, /<el-dialog v-model="toolsDialog" title="工具"/, '工具弹窗挂载');
+    assert.match(syncAdmin, /<el-dialog v-model="alignDialog" title="对齐审核"/, '对齐审核弹窗挂载');
 
     // ⑤ 页面顺序：概览 → 任务表 → 数据质量 → 工具（旧页 10 块平铺已被折叠取代）
     const iKpi = html.indexOf('class="sync-kpis"');
     const iTable = html.indexOf('任务与调度');
-    const iFoldQ = html.indexOf('<h2>数据质量</h2>');
-    const iFoldT = html.indexOf('<h2>工具</h2>');
+    const iFoldQ = html.indexOf('sync-tile-title">数据质量');
+    const iFoldT = html.indexOf('sync-tile-title">工具');
     assert.ok(iKpi >= 0 && iKpi < iTable && iTable < iFoldQ && iFoldQ < iFoldT, '四块顺序正确');
     // 旧页的扁平卡片类名一个都不该出现在渲染结果里
     for (const gone of ['adult-stats-card', 'app-version-card', 'task-state']) assert.ok(!html.includes(gone), `渲染结果不含 ${gone}`);
@@ -346,6 +349,8 @@ test('GA-1 补充：回填进度条（progressbar + 宽度夹取 + 数字保留�
   assert.match(tpl, /已补 \{\{ kpi\.runningProgress\.done/, '数字文案保留（进度条不替代可读值）');
   assert.match(css, /\.sync-kpi-progress-bar i\{[^}]*transition:width/, '条宽有过渡动画');
 });
+
+
 
 
 

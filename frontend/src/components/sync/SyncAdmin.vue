@@ -37,6 +37,16 @@ const {
 const groupTable = ref(null);
 // 2026-12-02（demo v2）：左侧导航选中的组（默认第一个，避免右侧空白）。
 const selectedGroup = ref('');
+// 2026-12-02（demo v3）：底部三张卡的二级面板 + 关键数字
+const qualityDialog = ref(false);
+const toolsDialog = ref(false);
+const alignDialog = ref(false);
+const ratingPending = computed(() => Number(state.gamesStats?.ratingPending) || 0);
+const priceStale = computed(() => Number(state.freshness?.prices?.d7) || 0);
+const queue429 = computed(() => Number(state.queue429?.count) || 0);
+const appVersion = computed(() => state.appCard?.latest?.version || '—');
+const appCardError = computed(() => Boolean(state.appCard?.lastError));
+const appSyncLabel = computed(() => (state.appCard?.syncing ? '同步中' : appCardError.value ? '同步异常' : '已同步'));
 // 数据回来时默认选中第一个组（避免右侧空白）
 watch(groups, (list) => { if (!selectedGroup.value && list?.length) selectedGroup.value = list[0].name; }, { immediate: true });
 const qualityFold = ref(null);
@@ -64,10 +74,8 @@ async function onJump(kind) {
     ElMessage.info(`已定位到「${first.label}」`);
     return;
   }
-  // queue / today：数字都在「数据质量」折叠里，展开并滚过去
-  qualityFold.value?.expand?.();
-  await nextTick();
-  qualityFold.value?.$el?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+  // queue / today：数字都在「数据质量」卡里，直接打开二级面板（2026-12-02 demo v3）
+  qualityDialog.value = true;
 }
 
 /** 8 秒轮询（页面不可见时跳过，切回前台立即补一次）。 */
@@ -135,16 +143,36 @@ defineExpose({ qualityFold, toolsFold });
         <TaskGroupTable ref="groupTable" :only-group="selectedGroup" />
       </div>
     </div>
-    <SyncFold ref="qualityFold" title="数据质量" :summary="qualitySummary">
-      <SyncQualityPanel />
-    </SyncFold>
-    <SyncFold ref="toolsFold" title="工具" :summary="toolsSummary">
-      <SyncToolsPanel />
-    </SyncFold>
-    <!-- 2026-12-02 ②：对齐审核降级为同步页内的折叠面板（低频功能，从一级菜单移入；?section=align 仍兼容） -->
-    <SyncFold title="对齐审核" :summary="alignSummary" lazy>
-      <AlignAdmin />
-    </SyncFold>
+    <!-- 2026-12-02（demo v3）：底部三张卡——数据质量 / 工具 / 对齐审核；点卡片开二级面板 -->
+    <div class="sync-bottom">
+      <button type="button" class="sync-tile" @click="qualityDialog = true">
+        <span class="sync-tile-head"><span class="sync-tile-ico">📊</span><span class="sync-tile-title">数据质量</span><span class="sync-tile-badge" :class="ratingPending > 0 ? 'b-warn' : 'b-ok'">待回填 {{ ratingPending.toLocaleString('zh-CN') }}</span></span>
+        <span class="sync-tile-kpis">
+          <span class="tk"><b class="tone-warn">{{ ratingPending.toLocaleString('zh-CN') }}</b><i>分级未回填</i></span>
+          <span class="tk"><b>{{ priceStale.toLocaleString('zh-CN') }}</b><i>价格超 7 天</i></span>
+          <span class="tk"><b :class="queue429 > 0 ? 'tone-warn' : 'tone-ok'">{{ queue429 }}</b><i>429 队列</i></span>
+        </span>
+        <span class="sync-tile-foot"><span class="hint">{{ qualitySummary }}</span><span class="sync-tile-link">查看明细 →</span></span>
+      </button>
+      <button type="button" class="sync-tile" @click="toolsDialog = true">
+        <span class="sync-tile-head"><span class="sync-tile-ico">🧰</span><span class="sync-tile-title">工具</span><span class="sync-tile-badge" :class="appCardError ? 'b-danger' : 'b-ok'">{{ appVersion }}</span></span>
+        <span class="sync-tile-kpis">
+          <span class="tk"><b>{{ appVersion }}</b><i>App 版本</i></span>
+          <span class="tk"><b :class="appCardError ? 'tone-danger' : 'tone-ok'">{{ appSyncLabel }}</b><i>最新安装包</i></span>
+        </span>
+        <span class="sync-tile-foot"><span class="hint">{{ toolsSummary }}</span><span class="sync-tile-link">打开工具 →</span></span>
+      </button>
+      <button type="button" class="sync-tile" @click="alignDialog = true">
+        <span class="sync-tile-head"><span class="sync-tile-ico">🧩</span><span class="sync-tile-title">对齐审核</span><span class="sync-tile-badge" :class="alignPending > 0 ? 'b-warn' : 'b-ok'">待办 {{ alignPending ?? 0 }} 组</span></span>
+        <span class="sync-tile-kpis">
+          <span class="tk"><b :class="alignPending > 0 ? 'tone-warn' : 'tone-ok'">{{ alignPending ?? 0 }}</b><i>待对齐组</i></span>
+        </span>
+        <span class="sync-tile-foot"><span class="hint">新 SKU 会在杉果同步后进入队列</span><span class="sync-tile-link">进入审核 →</span></span>
+      </button>
+    </div>
+    <el-dialog v-model="qualityDialog" title="数据质量" width="min(1100px, 94vw)"><SyncQualityPanel /></el-dialog>
+    <el-dialog v-model="toolsDialog" title="工具" width="min(1100px, 94vw)"><SyncToolsPanel /></el-dialog>
+    <el-dialog v-model="alignDialog" title="对齐审核" width="min(1200px, 96vw)"><AlignAdmin v-if="alignDialog" /></el-dialog>
     <!-- 2026-12-02：运行中任务的实时日志弹窗（点「运行中」卡的任务名打开，2 秒轮询） -->
     <el-dialog v-model="jobLog.visible" :title="`运行日志 · ${jobLog.name}`" width="min(920px, 94vw)" @close="closeJobLog">
       <pre class="sync-joblog">{{ jobLog.output || '加载中…' }}</pre>

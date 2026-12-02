@@ -122,3 +122,25 @@
 .sync-nav-empty{padding:8px 10px;font-size:12px}
 @media (max-width:980px){.sync-main{flex-direction:column}.sync-nav{width:auto;position:static;max-height:38vh}}
 
+
+/* 2026-12-02（demo v3）：底部三张卡——数据质量 / 工具 / 对齐审核 */
+.sync-bottom{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.sync-tile{display:flex;flex-direction:column;gap:8px;background:rgba(22,27,34,.85);border:1px solid rgba(37,48,61,.9);border-radius:10px;padding:12px 14px;color:inherit;font:inherit;text-align:left;cursor:pointer;transition:border-color .15s}
+.sync-tile:hover{border-color:rgba(59,130,246,.5)}
+.sync-tile-head{display:flex;align-items:center;gap:8px}
+.sync-tile-ico{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font-size:12px;background:rgba(59,130,246,.14);color:#3b82f6}
+.sync-tile-title{font-weight:600;font-size:13px}
+.sync-tile-badge{margin-left:auto;font-size:10.5px;padding:0 6px;border-radius:999px;border:1px solid;white-space:nowrap}
+.sync-tile-badge.b-ok{color:#22c55e;border-color:rgba(34,197,94,.4)}
+.sync-tile-badge.b-warn{color:#f59e0b;border-color:rgba(245,158,11,.4)}
+.sync-tile-badge.b-danger{color:#ef4444;border-color:rgba(239,68,68,.4)}
+.sync-tile-kpis{display:flex;gap:14px;flex-wrap:wrap}
+.sync-tile-kpis .tk{display:flex;flex-direction:column;gap:1px}
+.sync-tile-kpis .tk b{font-size:15px;font-weight:700;line-height:1.2}
+.sync-tile-kpis .tk i{color:var(--muted,#7d8fa3);font-size:10.5px;font-style:normal;white-space:nowrap}
+.tone-warn{color:#f59e0b}.tone-ok{color:#22c55e}.tone-danger{color:#ef4444}
+.sync-tile-foot{display:flex;align-items:center;gap:8px;margin-top:auto}
+.sync-tile-foot .hint{color:var(--muted,#7d8fa3);font-size:11px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sync-tile-link{color:#3b82f6;font-size:11.5px;white-space:nowrap}
+@media (max-width:1100px){.sync-bottom{grid-template-columns:1fr}}
+
