@@ -54,6 +54,9 @@ description: SteamDeals 站点发布技能：由 steamdeals-build 在 CI 双绿�
 
 ## 2. 发布（顺序固定，一次做完）
 
+**0. 先建发布清单**（2026-12-02 起硬规则：**漏建清单 = 发布前缺步**，已栽两次）：
+写 `docs/releases/vX.Y.Z.json`：`ci` 填双绿结果 + run id，`release.status: "pending"`，`scope` 填本批条目编号；发布成功后再回写 `release` 为 success。
+
 ```powershell
 # ① 记基线（只读）
 ssh -i $env:USERPROFILE\.ssh\id_ed25519_steamdeals -o IdentitiesOnly=yes deploy@sd.yyliucha.cn status

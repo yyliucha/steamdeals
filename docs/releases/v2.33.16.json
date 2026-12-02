@@ -1,0 +1,19 @@
+{
+  "version": "2.33.16",
+  "tag": "v2.33.16",
+  "targets": ["app"],
+  "image": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals",
+  "registryTag": "2.33.16",
+  "ci": {
+    "docker_hub": "pending",
+    "docker_tcr": "pending"
+  },
+  "ciRuns": {},
+  "scope": ["GR"],
+  "notes": "运行中任务日志弹窗（scheduler 写 data/logs/job-*.log + job-log 路由 + 前端弹窗轮询）+ 价格变化档位三档（超史低/史低/平史低，10% 阈值）。只发 app。",
+  "builtAt": "2026-12-02T03:45:00Z",
+  "release": {
+    "status": "pending",
+    "targets": ["app"]
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "version": "2.33.15",
+  "tag": "v2.33.15",
+  "targets": ["app"],
+  "image": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals",
+  "registryTag": "2.33.15",
+  "ci": {
+    "docker_hub": "success",
+    "docker_tcr": "success"
+  },
+  "ciRuns": {
+    "docker_hub": 46799701419,
+    "docker_tcr": 46799701461
+  },
+  "scope": ["GQ"],
+  "notes": "游戏目录分页两段查询提速 + 所有子步骤通用「立即运行」run-step + api.admin_games 耗时日志。只发 app。",
+  "builtAt": "2026-12-02T03:20:00Z",
+  "release": {
+    "status": "success",
+    "releasedAt": "2026-12-02T03:40:33Z",
+    "by": "steamdeals-release",
+    "targets": ["app"],
+    "appImage": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.15",
+    "schedulerImage": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.7",
+    "siteVersion": "2.33.15",
+    "previousVersion": "2.33.14",
+    "rollbackPoint": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.14",
+    "notes": "app 11:40:33 成功（分页两段查询 + 所有子步骤立即运行）"
+  }
+}
