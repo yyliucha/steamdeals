@@ -205,20 +205,38 @@ export async function listAdminGames(q, { kw = '', deletedWhere = '', offersWher
     'select count(*)::int as n from games g ' + baseWhere + adminGamesPlatformCond(platform, 2),
     [kw, ...platformArgs],
   );
+  // 2026-12-02 性能优化（所有者反馈「分页条数越多越慢」）：原实现 5 个关联子查询逐行执行
+  // （pageSize=100 时 500 次子查询）。改为两段查询：
+  //   ① 先只取当前页的 id（走 updated_at 索引 + limit，快）；
+  //   ② 对这批 id 一次 GROUP BY 聚合（offers 只扫一次），再回查 games。
+  const idRows = await q(
+    'select g.id from games g ' + baseWhere + adminGamesPlatformCond(platform, 4) +
+    ' order by g.updated_at desc nulls last, g.id desc limit $2 offset $3',
+    [kw, pageSize, offset, ...platformArgs],
+  );
+  const ids = idRows.rows.map((r) => Number(r.id)).filter((n) => Number.isFinite(n) && n > 0);
+  if (!ids.length) return { total: cnt.rows[0]?.n ?? 0, rows: [] };
   const rows = await q(
     'select g.id, g.steam_appid, coalesce(nullif(g.name, \'\'), nullif(g.name_en, \'\'), \'appid:\' || g.steam_appid) as name, g.name_en, g.app_type, g.blocked, g.deleted, g.deleted_at, g.updated_at, ' +
     '(g.description is not null and g.description <> \'\') as has_desc, ' +
     'g.steam_status, g.steam_checked_at, g.required_age, g.adult_flag, g.explicit_flag, g.mature_flag, ' +
-    '(select count(*) from offers o where o.game_id = g.id) as offer_count, ' +
-    '(select min(o.price_cents) from offers o where o.game_id = g.id and o.platform_code = \'steam\' and o.in_stock) as steam_price, ' +
-    // 平台列：这款游戏当前有报价的渠道（多个用数组，前端渲染成多个标签）
-    '(select coalesce(array_agg(distinct p.name), \'{}\') from offers o2 join platforms p on p.code = o2.platform_code where o2.game_id = g.id) as platform_names, ' +
-    '(select coalesce(array_agg(distinct o3.platform_code), \'{}\') from offers o3 where o3.game_id = g.id) as platform_codes, ' +
-    // AG 批（docs/ADMIN-PLATFORM-LINKS.md）：列表只带数量，完整链接按需从 /links 接口取
-    "(select count(*)::int from offers o4 where o4.game_id = g.id and o4.buy_url ~ '^https?://') as link_count " +
-    'from games g ' + baseWhere + adminGamesPlatformCond(platform, 4) + ' ' +
-    'order by g.updated_at desc nulls last, g.id desc limit $2 offset $3',
-    [kw, pageSize, offset, ...platformArgs],
+    'coalesce(agg.offer_count, 0) as offer_count, ' +
+    'agg.steam_price, ' +
+    'coalesce(agg.platform_names, \'{}\') as platform_names, ' +
+    'coalesce(agg.platform_codes, \'{}\') as platform_codes, ' +
+    'coalesce(agg.link_count, 0) as link_count ' +
+    'from games g left join (' +
+    '  select o.game_id, ' +
+    '    count(*)::int as offer_count, ' +
+    '    min(o.price_cents) filter (where o.platform_code = \'steam\' and o.in_stock) as steam_price, ' +
+    "    count(*) filter (where o.buy_url ~ '^https?://')::int as link_count, " +
+    '    coalesce(array_agg(distinct p.name) filter (where p.name is not null), \'{}\') as platform_names, ' +
+    '    coalesce(array_agg(distinct o.platform_code), \'{}\') as platform_codes ' +
+    '  from offers o left join platforms p on p.code = o.platform_code ' +
+    '  where o.game_id = any($1::int[]) group by o.game_id' +
+    ') agg on agg.game_id = g.id ' +
+    'where g.id = any($1::int[]) order by g.updated_at desc nulls last, g.id desc',
+    [ids],
   );
   return { total: cnt.rows[0]?.n ?? 0, rows: rows.rows };
 }

@@ -84,6 +84,7 @@ export async function handleAdminGamesAdmin(ctx) {
         json(res, 200, adminGamesCache.value);
         return true;
       }
+      const t0 = Date.now();
       const kw = String(url.searchParams.get('q') ?? '').trim();
       const page = Math.max(1, Number(url.searchParams.get('page') ?? 1) || 1);
       const pageSize = Math.min(Math.max(Number(url.searchParams.get('pageSize') ?? 20) || 20, 5), 200);
@@ -124,6 +125,8 @@ export async function handleAdminGamesAdmin(ctx) {
         offset,
       });
       const adminGamesPayload = { total, page, pageSize, pages: Math.max(1, Math.ceil(total / pageSize)), games: gamesRows };
+      // 2026-12-02：加耗时日志（pageSize 变大慢时可定位）。
+      logger?.info('api.admin_games', { page, pageSize, total, rows: gamesRows.length, elapsedMs: Date.now() - t0 });
       adminGamesCache.value = adminGamesPayload;
       adminGamesCache.key = gamesCacheKey;
       adminGamesCache.at = Date.now();
@@ -280,6 +283,7 @@ export async function handleAdminGamesAdmin(ctx) {
 
   return false;
 }
+
 
 
 

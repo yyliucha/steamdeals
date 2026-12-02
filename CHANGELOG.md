@@ -1,3 +1,12 @@
+## [2.33.15] - 2026-12-02
+
+游戏目录分页提速 + 所有子步骤可「立即运行」（GQ）。⚙️ 1 条 → 小版本，2.33.14 → 2.33.15 连续递增。
+
+### 优化
+
+- **分页提速（GQ）**：`listAdminGames` 原来用 5 个关联子查询（pageSize=100 时执行 500 次子查询，条数越多越慢）。改为**两段查询**：① 只取当前页 id（走 `updated_at` 索引 + limit）② 按这批 id 一次 `GROUP BY` 聚合（offers 只扫一次）。同时给 `/api/admin/games` 加耗时日志 `api.admin_games {page, pageSize, total, rows, elapsedMs}`，慢时可直接看日志。
+- **所有子步骤可「立即运行」（GQ）**：新增通用端点 `POST /api/admin/sync/run-step`（body `{name}`，按 `jobsFromEnv` 校验任务名 → 用该任务默认参数启动）；前端去掉可运行白名单，`rating-backfill` / `images` / `steam-discovery` / `readmodel` / `prune` / `steam-accounts` / `app-release-sync` / `align-snapshot` / `proxy-probe` 等全部出现「立即运行」按钮。
+- 测试：`admin-games.test.js` 新增 2 条（run-step + 两段查询静态锁），13/13；`api.test.js` 41/41。
 ## [2.33.14] - 2026-12-02
 
 待回填口径去掉「无报价」+ 前台不显示下架（GP）。⚙️ 1 条 → 小版本，2.33.13 → 2.33.14 连续递增。
@@ -3975,6 +3984,7 @@ Steam 封面图多路兜底（线上图片 404 的修复）。
 - ITAD 响应结构按官方文档实现，尚未用真实 key 验证。
 - 无失败熔断：某源持续 403 时仍需人工关闭。
 - 无前端界面，当前只有 CLI。
+
 
 
 

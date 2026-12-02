@@ -27,7 +27,7 @@
 |---|---|---|
 | 🐞 缺陷 | 9 | EO、ER、EU、EX、GC、GD、GE、GH、GI |
 | ✨ 功能 | 0 | — |
-| ⚙️ 调整 | 15 | EP / EV / EW / EY / FB / FD / FF / FG / FH / FW / GF / GG / GJ / GO / GP |
+| ⚙️ 调整 | 16 | EP / EV / EW / EY / FB / FD / FF / FG / FH / FW / GF / GG / GJ / GO / GP / GQ |
 | 🧹 技术债 | 2 | EN、FC |
 | 🧪 测试基建 | 0 | — |
 | 📝 文档流程 | 0 | — |
@@ -417,4 +417,16 @@
 - **前台过滤**：`gameSearch` 排除 `delisted`/`removed`（锁区保留）。
 - **测试**：`backfill.test.js` 新增口径锁 9/9；`api.test.js` 41/41；build ✓、scan 干净。
 - **注**：需配合 v2.33.13 的「重置 not_found/region_locked → 定时任务重判」完成数据清洗后再观察数字。
+
+
+## GQ. 已实现待发版（⚙️ 调整）：游戏目录分页提速 + 所有子步骤可「立即运行」
+
+**状态：** 已实现待发版（2026-12-02）
+**类型：** ⚙️ 调整
+**优先级：** P1 —— 分页条数越多越慢（所有者实测）；分级回填等子步骤没有立即运行入口
+**来源**：所有者 2026-12-02「切换分页条数越多越慢」+「这个后面怎么没有立即执行」
+
+- **分页提速**：`listAdminGames` 的 5 个关联子查询 → 两段查询（页 id + 批量 GROUP BY 聚合）；`/api/admin/games` 加 `api.admin_games` 耗时日志。
+- **立即运行通用化**：`POST /api/admin/sync/run-step`（按 jobsFromEnv 校验 + 默认参数）；前端 `RUNNABLE_STEP_MODES` 扩为全量调度任务（排除手动任务 catalog/logs/report/steam-claim）。
+- **测试**：`admin-games.test.js` 13/13（新增 run-step 与两段查询两条静态锁）；`api.test.js` 41/41。
 

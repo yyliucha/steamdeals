@@ -256,3 +256,27 @@ test('重置接口：POST /api/admin/games/reset-status（默认 not_found + reg
   assert.match(src, /update games set steam_status = null, steam_checked_at = null where steam_status = any/, 'SQL 置空并清检查时间');
   assert.match(src, /api\.game_reset_status/, '有审计日志');
 });
+
+// 2026-12-02：所有子步骤「立即运行」（通用 run-step 端点）+ 游戏目录分页优化（两段查询）。
+test('立即运行：通用 run-step（按 jobsFromEnv 校验）+ 前端全量可运行列表', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync('src/routes/admin-sync.js', 'utf8');
+  assert.match(src, /path === '\/api\/admin\/sync\/run-step'/, '通用 run-step 端点存在');
+  assert.match(src, /const jobs = jobsFromEnv\(process\.env\)/, '按 jobsFromEnv 校验任务名');
+  assert.match(src, /const mode = syncRunModeFor\(\{ name, args: job\.args \}\)/, '用任务默认参数');
+  const fe = readFileSync('frontend/src/composables/useSyncAdmin.js', 'utf8');
+  assert.match(fe, /'rating-backfill'/, '分级回填可立即运行');
+  assert.match(fe, /'images'/, '图片同步可立即运行');
+  assert.match(fe, /'steam-discovery'/, 'Deck 发现可立即运行');
+  assert.match(fe, /\/api\/admin\/sync\/run-step/, '前端统一调通用端点');
+});
+
+test('分页优化：两段查询（先取页 id 再批量聚合，去掉逐行子查询）', async () => {
+  const { readFileSync } = await import('node:fs');
+  const repo = readFileSync('src/store/admin-games-repository.js', 'utf8');
+  assert.match(repo, /select g\.id from games g /, '第一段只取 id');
+  assert.match(repo, /group by o\.game_id/, '第二段一次聚合');
+  assert.match(repo, /where o\.game_id = any\(\$1::int\[\]\)/, '聚合按页 id 批量');
+  assert.ok(!/\(select count\(\*\) from offers o where o\.game_id = g\.id\) as offer_count/.test(repo), '旧关联子查询已移除');
+  assert.ok(!/\(select min\(o\.price_cents\) from offers o where o\.game_id = g\.id/.test(repo), '旧价格子查询已移除');
+});

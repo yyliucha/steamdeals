@@ -95,7 +95,10 @@ const MANUAL_FALLBACK = [
 ];
 
 /** 子步骤级「立即运行」有独立端点的 mode（其余步骤纯调度，不提供手动入口）。 */
-const RUNNABLE_STEP_MODES = ['steam-prices', 'catalog', 'itad', 'gog', 'humble', 'sonkwo', 'heat', 'backfill', 'rename', 'explicit-backfill', 'steam-status'];
+// 2026-12-02：所有调度任务都可「立即运行」（后端 run-step 按 jobsFromEnv 校验）；
+// 只排除手动任务（它们在「手动任务」组里走 runManual）。
+const MANUAL_ONLY_MODES = ['catalog', 'logs', 'report', 'steam-claim'];
+const RUNNABLE_STEP_MODES = ['steam-prices', 'steam-status', 'rating-backfill', 'backfill', 'explicit-backfill', 'rename', 'sonkwo', 'itad', 'gog', 'humble', 'steam-discovery', 'discover', 'images', 'readmodel', 'prune', 'steam-accounts', 'heat', 'app-release-sync', 'align-snapshot', 'proxy-probe'];
 
 const EMPTY_APP_CARD = { latest: null, source: null, lastSyncAt: null, lastError: null, syncing: false };
 
@@ -391,11 +394,8 @@ export function useSyncAdmin() {
     const label = TASK_LABELS[name] || name;
     if (!(await confirmRun(label))) return;
     try {
-      if (['steam-prices', 'catalog', 'itad', 'gog', 'humble', 'sonkwo'].includes(name)) {
-        await syncApi('/api/admin/sync', json('POST', { mode: name }));
-      } else {
-        await syncApi(`/api/admin/${name}`, json('POST', {}));
-      }
+      // 2026-12-02：统一走通用端点（按任务名跑调度任务，用其默认参数）——不再有可运行白名单。
+      await syncApi('/api/admin/sync/run-step', json('POST', { name }));
       markSubmitted(key);
       ElMessage.success(`已提交运行「${label}」（约 15 秒内生效）`);
       await loadStatus();
@@ -600,3 +600,4 @@ export function useSyncAdmin() {
     dateTime,
   };
 }
+

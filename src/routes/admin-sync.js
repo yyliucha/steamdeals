@@ -122,6 +122,39 @@ export async function handleAdminSyncAdmin(ctx) {
     }
   }
 
+  // 2026-12-02（所有者要求「所有子步骤都要有立即运行」）：通用「立即运行」——
+  // 按调度任务名跑一次，用该任务在 jobsFromEnv 里的默认参数。替代前端的可运行白名单，
+  // 任何定时任务（rating-backfill / images / steam-discovery / readmodel / prune …）都能点。
+  if (path === '/api/admin/sync/run-step' && req.method === 'POST') {
+    if (!requireAdmin()) return true;
+    const body = await readBody(req);
+    const name = String(body?.name ?? '').trim();
+    if (!name) {
+      json(res, 400, { error: 'name 必填' });
+      return true;
+    }
+    const jobs = jobsFromEnv(process.env);
+    const job = jobs.find((j) => j.name === name);
+    if (!job) {
+      json(res, 404, { error: `未知调度任务：${name}` });
+      return true;
+    }
+    const mode = syncRunModeFor({ name, args: job.args });
+    try {
+      const started = await startSteamJob({ mode, args: ['src/cli.js', ...job.args], by: user.username });
+      invalidateSyncStatusCache();
+      logger?.info('api.run_step_started', { name, mode, by: user.username });
+      json(res, 202, { started: true, name, mode, runId: started.runId, pid: started.pid });
+      return true;
+    } catch (err) {
+      if (err.code === 'BUSY') {
+        json(res, 409, { error: err.message, run: err.run });
+        return true;
+      }
+      throw err;
+    }
+  }
+
   // ---- FJ 批（docs/SYNC-JOB-GROUPS.md）：组级立即运行 + steam-claim 手动分支 ----
 
   // 组级立即运行：跑组内到期子步骤（组内串行、顺序执行）。HTTP 立即返回 202，
