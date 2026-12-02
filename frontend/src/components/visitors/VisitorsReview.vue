@@ -100,6 +100,14 @@ function toggleMergedPick(row) {
   if (next.has(row.key)) next.delete(row.key); else next.add(row.key);
   mergedPicked.value = next;
 }
+// 2026-12-02（所有者要求）：全选——覆盖「全部待审」（sortedMergedReviews，上限 500），不只是当前页；
+// 半选态用于表头 indeterminate；取消全选清空。
+const pickableMerged = computed(() => sortedMergedReviews.value.filter((g) => g.pendingCount));
+const allMergedPicked = computed(() => pickableMerged.value.length > 0 && pickableMerged.value.every((g) => mergedPicked.value.has(g.key)));
+const someMergedPicked = computed(() => mergedPicked.value.size > 0 && !allMergedPicked.value);
+function toggleAllMerged() {
+  mergedPicked.value = allMergedPicked.value ? new Set() : new Set(pickableMerged.value.map((g) => g.key));
+}
 const mergedPickedCount = computed(() => sortedMergedReviews.value.filter((g) => mergedPicked.value.has(g.key)).reduce((s, g) => s + g.pendingCount, 0));
 watch(mergedPage, () => { mergedPicked.value = new Set(); });
 
@@ -375,6 +383,10 @@ onMounted(() => { loadReviews(1); });
           @expand-change="onExpandChange"
         >
           <el-table-column width="44">
+            <template #header>
+              <!-- 2026-12-02（所有者要求）：全选——覆盖「全部待审」（不限当前页），半选态用 indeterminate -->
+              <el-checkbox :model-value="allMergedPicked" :indeterminate="someMergedPicked" :disabled="!pickableMerged.length" @change="toggleAllMerged" />
+            </template>
             <template #default="{ row }">
               <el-checkbox :model-value="mergedPicked.has(row.key)" :disabled="!row.pendingCount" @change="toggleMergedPick(row)" />
             </template>
@@ -499,3 +511,4 @@ onMounted(() => { loadReviews(1); });
     </div>
   </div>
 </template>
+

@@ -246,3 +246,14 @@ test('FZ：AdminModules 只剩挂载点——games 段与旧 visitors 段互不�
   assert.match(modules, /section==='games'/, 'games 段仍在');
   assert.ok(!modules.includes("gameView=ref('directory')"), 'GA-1：gameView 三态已取消（同步/对齐改一级菜单）');
 });
+
+// 2026-12-02（所有者要求）：异常处置「全选」——表头复选框 + 覆盖全部待审（不限当前页）。
+test('2026-12-02：异常处置全选——表头 checkbox + 覆盖全部待审', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync('frontend/src/components/visitors/VisitorsReview.vue', 'utf8');
+  assert.match(src, /<template #header>[\s\S]{0,240}el-checkbox[\s\S]{0,120}indeterminate/, '表头全选框（带半选态）');
+  assert.match(src, /const allMergedPicked = computed/, '全选态计算');
+  assert.match(src, /const someMergedPicked = computed/, '半选态计算');
+  assert.match(src, /function toggleAllMerged\(\)/, '全选切换函数');
+  assert.match(src, /new Set\(pickableMerged\.value\.map\(\(g\) => g\.key\)\)/, '全选覆盖全部待审（非当前页）');
+});
