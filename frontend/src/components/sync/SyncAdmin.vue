@@ -10,7 +10,7 @@
 // 这一层只做三件事：① 挂载即拉一次 + 8 秒轮询（页面不可见时跳过）；② 概览卡跳转
 // （「需要关注」滚到最近失败组并展开、「429 队列 / 今日待补」打开数据质量折叠）；
 // ③ 离开页面清瞬态（已提交标记、定时器）。
-import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import { ElMessage } from 'element-plus';
 import { useSyncAdmin } from '../../composables/useSyncAdmin.js';
 import './sync.css';
@@ -93,6 +93,7 @@ onBeforeUnmount(() => {
 // 2026-12-02（所有者要求）：点「运行中」卡的任务名 → 弹窗看实时日志（读 scheduler 写的 job-<name>.log）。
 // 2026-12-02 ④：对齐审核折叠摘要显示待办数（有活时不用展开就能看到；查不到时退化为静态文案）
 const alignPending = ref(null);
+const alignSummary = computed(() => (alignPending.value > 0 ? `待办 ${alignPending.value} 组` : ''));
 const jobLog = ref({ visible: false, name: '', output: '' });
 let jobLogTimer = null;
 async function refreshJobLog() {
@@ -129,7 +130,7 @@ defineExpose({ qualityFold, toolsFold });
       <SyncToolsPanel />
     </SyncFold>
     <!-- 2026-12-02 ②：对齐审核降级为同步页内的折叠面板（低频功能，从一级菜单移入；?section=align 仍兼容） -->
-    <SyncFold title="对齐审核" :summary="alignPending ? `待办 ${alignPending} 组` : '" lazy>
+    <SyncFold title="对齐审核" :summary="alignSummary" lazy>
       <AlignAdmin />
     </SyncFold>
     <!-- 2026-12-02：运行中任务的实时日志弹窗（点「运行中」卡的任务名打开，2 秒轮询） -->
@@ -138,6 +139,7 @@ defineExpose({ qualityFold, toolsFold });
     </el-dialog>
   </div>
 </template>
+
 
 
 
