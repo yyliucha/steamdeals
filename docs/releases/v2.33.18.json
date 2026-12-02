@@ -1,0 +1,30 @@
+{
+  "version": "2.33.18",
+  "tag": "v2.33.18",
+  "targets": ["app"],
+  "image": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals",
+  "registryTag": "2.33.18",
+  "ci": {
+    "docker_hub": "success",
+    "docker_tcr": "success"
+  },
+  "ciRuns": {
+    "docker_hub": 46817066409,
+    "docker_tcr": 46817066389
+  },
+  "scope": ["GU"],
+  "notes": "价格档位徽标移出 popover + 变化列 150px + 移动端徽标；切条数先清空旧行。只发 app。",
+  "builtAt": "2026-12-02T06:30:00Z",
+  "release": {
+    "status": "success",
+    "releasedAt": "2026-12-02T06:05:00Z",
+    "by": "steamdeals-release",
+    "targets": ["app"],
+    "appImage": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.18",
+    "schedulerImage": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.7",
+    "siteVersion": "2.33.18",
+    "previousVersion": "2.33.17",
+    "rollbackPoint": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.17",
+    "notes": "app 部署"
+  }
+}

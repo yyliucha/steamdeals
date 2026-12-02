@@ -260,6 +260,14 @@ Steam 重任务（价格/目录/回填/热度/改名/状态判定）与后台手
 - 踩坑记录（供技能参考）：① `ssh-keygen -N '""'` 会让私钥真带密码 `""`，无交互登录报 `Permission denied (publickey)`，必须 `-N ''`；② deploy 用户的 `authorized_keys` 在 `/home/deploy/.ssh/`，但 data 目录在 `/home/ubuntu/steamdeals/data`（家目录 750），deploy 无法穿越 → 需 `chmod o+x` 或 ACL；③ `put-app.sh` 文件名校验失败时不读 stdin，SSH 管道会悬挂，验证时用 `</dev/null`。
 
 
+### 当前状态（2026-12-02，v2.33.18 已发布 + scheduler 升到 2.33.17）
+
+- app **2.33.18**（13:59:22）：价格档位徽标移出 popover + 变化列 150px + 移动端徽标；切条数先清空旧行。
+- **scheduler 2.33.17**（14:07:10）：运行中任务日志落 `data/logs/job-*.log` 的功能生效。
+- CI：docker-hub `46817066409` / docker-tcr `46817066389` 双 success。
+- 回滚点：app `2.33.17`；scheduler `2.33.7`。
+- 在途：**v2.33.19**（同步页重设计 demo v2：左导航 + 右详情，已提交 3ca448f）。
+
 ### 当前状态（2026-12-02，v2.33.17 已发布——CI 双绿，只发 app）
 
 - 本批范围：**GT**（对齐审核降级为同步页折叠面板（lazy）+ 空态补上下文 + 折叠摘要显示待办数）。
