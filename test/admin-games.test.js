@@ -308,4 +308,7 @@ test('价格档位：后端 hist_low + 前端 priceTierOf', async () => {
   assert.match(vue, /function priceTierOf\(row\)/, '前端档位函数');
   assert.match(vue, /超史低/, '超史低标签');
   assert.match(vue, /平史低/, '平史低标签');
+  assert.match(vue, /PRICE_TIER_BIG_DROP/, '三档阈值（超史低=低于历史最低 10% 以上）');
+  assert.match(vue, /史低<\/el-tag>/, '史低（小幅破新低）标签');
 });
+
