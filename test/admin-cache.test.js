@@ -52,7 +52,8 @@ test('B2：/api/admin/games 短缓存——同 query 命中不重查，不同 qu
     const first = await fetch(url1, { headers: { cookie } });
     assert.equal(first.status, 200);
     const b1 = await first.json();
-    assert.equal(counters.games, 2, '首次请求执行一次重查询（count + 列表两条 SQL）');
+    // 2026-12-02 分页优化：两段查询 = count + 页 id + 聚合（3 条 SQL），但每条都走索引、比原单条慢查询快。
+    assert.equal(counters.games, 3, '首次请求执行 count + 页 id + 聚合（两段查询）');
     assert.deepEqual(Object.keys(b1).sort(), ['games', 'page', 'pageSize', 'pages', 'total'].sort(), '契约字段不变');
     assert.equal(b1.page, 1);
     assert.equal(b1.pageSize, 20);
@@ -60,12 +61,13 @@ test('B2：/api/admin/games 短缓存——同 query 命中不重查，不同 qu
 
     const second = await fetch(url1, { headers: { cookie } });
     const b2 = await second.json();
-    assert.equal(counters.games, 2, '相同 query 3s 内命中缓存，不再重查');
+    assert.equal(counters.games, 3, '相同 query 3s 内命中缓存，不再重查');
     assert.deepEqual(b2, b1, '缓存命中返回与未命中完全一致');
 
     const url2 = `${base}/api/admin/games?page=2&pageSize=20&q=&platform=&status=&rating=&offers=`;
     await fetch(url2, { headers: { cookie } });
-    assert.equal(counters.games, 4, '不同 query（翻页）各自独立，重新查询');
+    // 第 2 页无数据 → cnt + 页 id（2 次），聚合跳过多一次（首 3 + 翻页 2 = 5）
+    assert.equal(counters.games, 5, '不同 query（翻页）各自独立，重新查询');
 
     // 游戏写操作（编辑 blocked）→ 缓存立即失效，同一 URL 再查一次
     const block = await fetch(`${base}/api/games/413150/blocked`, {
@@ -75,7 +77,7 @@ test('B2：/api/admin/games 短缓存——同 query 命中不重查，不同 qu
     });
     assert.equal(block.status, 200);
     await fetch(url1, { headers: { cookie } });
-    assert.equal(counters.games, 6, '写操作后同一 URL 重新查询（缓存已失效）');
+    assert.equal(counters.games, 8, '写操作后同一 URL 重新查询（缓存已失效）');
   } finally {
     await srv.close();
     await store.close();
@@ -119,12 +121,15 @@ test('B2：TTL 到期后重新查询（注入 50ms TTL 验证过期路径）', a
     const url = `${base}/api/admin/games?page=1&pageSize=20&q=&platform=&status=&rating=&offers=`;
     await fetch(url, { headers: { cookie } });
     await fetch(url, { headers: { cookie } });
-    assert.equal(counters.games, 2, 'TTL 内命中缓存');
+    assert.equal(counters.games, 3, 'TTL 内命中缓存');
     await sleep(80);
     await fetch(url, { headers: { cookie } });
-    assert.equal(counters.games, 4, 'TTL 到期后重新查询');
+    assert.equal(counters.games, 6, 'TTL 到期后重新查询');
   } finally {
     await srv.close();
     await store.close();
   }
 });
+
+
+
