@@ -3077,16 +3077,19 @@ export async function markBackfilled(q, appids = []) {
 export function backfillCandidateWhere({ includeCooldown = true, includeSkip = true, excludeStates = true, includeRename = false } = {}) {
   const parts = ['g.steam_appid is not null and not g.deleted'];
   if (includeCooldown) parts.push("(g.backfill_at is null or g.backfill_at < now() - interval '1 day')");
+  // 2026-12-02 所有者决策 A：「待回填」只算**可能通过回填补齐的内容**——缺描述 / 有价缺图。
+  // **不再包含「无报价」**：价格由 steam-prices 单独负责，国区不可售/锁区的游戏永远无价，
+  // 把它算进待回填会让数字虚高，且批量同步补完简介/封面后也不会下降（用户实际反馈）。
   const fills =
-    "(g.description is null or g.description = '' or not exists (select 1 from offers o where o.game_id = g.id and o.platform_code = 'steam') " +
+    "(g.description is null or g.description = '' " +
     'or (g.header_image is null and exists (select 1 from offers o where o.game_id = g.id)))';
   if (includeRename) {
     const rename = "(g.name is null or g.name = '' or g.name !~ '[一-龥]')";
-    const states = excludeStates ? "coalesce(g.steam_status, '') not in ('free', 'coming_soon', 'region_locked', 'not_found')" : 'true';
+    const states = excludeStates ? "coalesce(g.steam_status, '') not in ('free', 'coming_soon', 'region_locked', 'not_found', 'delisted', 'removed')" : 'true';
     parts.push(`(${rename} or (${fills} and ${states}))`);
   } else {
     parts.push(fills);
-    if (excludeStates) parts.push("coalesce(g.steam_status, '') not in ('free', 'coming_soon', 'region_locked', 'not_found')");
+    if (excludeStates) parts.push("coalesce(g.steam_status, '') not in ('free', 'coming_soon', 'region_locked', 'not_found', 'delisted', 'removed')");
   }
   if (includeSkip) parts.push('(g.backfill_skip_until is null or g.backfill_skip_until < now())');
   return parts.join(' and ');
@@ -3544,3 +3547,4 @@ export async function readModelRebuild(q, { region = null } = {}) {
   await backfillGameRegionSnapshot(q);
   return { deleted };
 }
+

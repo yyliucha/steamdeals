@@ -131,3 +131,18 @@ test('合并报价：GetItems 自带 + appdetails 回退，同一 appid 不重�
   assert.deepEqual(merged.map((o) => o.steamAppid).sort((a, b) => a - b), [440, 570, 730]);
   assert.equal(merged.length, 3, '同一 appid 不能出现两条');
 });
+
+// 2026-12-02 所有者决策 A：待回填只算「可能通过回填补齐的内容」——去掉「无报价」，
+// 并排除 delisted/removed（前台不展示下架；锁区保留显示）。
+test('待回填口径：去掉「无报价」+ 排除下架/消失（前台过滤）', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { backfillCandidateWhere } = await import('../src/store/pg.js');
+  const w = backfillCandidateWhere({ includeCooldown: false });
+  assert.ok(!w.includes("not exists (select 1 from offers o where o.game_id = g.id and o.platform_code = 'steam')"), '不再把「无报价」算待回填');
+  assert.ok(w.includes('g.description is null'), '缺描述仍在');
+  assert.ok(w.includes('g.header_image is null'), '有价缺图仍在');
+  assert.ok(w.includes("'delisted'") && w.includes("'removed'"), '排除已下架/彻底消失');
+  const repo = readFileSync('src/store/games-repository.js', 'utf8');
+  assert.match(repo, /not in \('delisted', 'removed'\)/, '前台列表过滤下架/消失');
+  assert.ok(!repo.includes("not in ('delisted', 'removed', 'region_locked')"), '锁区不在前台过滤范围（保留显示）');
+});

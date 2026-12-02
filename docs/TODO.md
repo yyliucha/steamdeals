@@ -27,7 +27,7 @@
 |---|---|---|
 | 🐞 缺陷 | 9 | EO、ER、EU、EX、GC、GD、GE、GH、GI |
 | ✨ 功能 | 0 | — |
-| ⚙️ 调整 | 14 | EP / EV / EW / EY / FB / FD / FF / FG / FH / FW / GF / GG / GJ / GO |
+| ⚙️ 调整 | 15 | EP / EV / EW / EY / FB / FD / FF / FG / FH / FW / GF / GG / GJ / GO / GP |
 | 🧹 技术债 | 2 | EN、FC |
 | 🧪 测试基建 | 0 | — |
 | 📝 文档流程 | 0 | — |
@@ -404,4 +404,17 @@
 - **前端**：后台状态标签加「已下架 / 已消失」；**前端过滤留到 v2.33.14**（清洗完成、核对无误后再上，避免误伤）。
 - **测试**：`admin-games.test.js` 11/11（含下架判定 + 重置接口两条）；`steam-status.test.js` 17/17。
 - **验证**：PICS 抽样 6/6 覆盖；build ✓、scan 干净。
+
+
+## GP. 已实现待发版（⚙️ 调整）：待回填去掉「无报价」+ 前台不显示下架
+
+**状态：** 已实现待发版（2026-12-02）
+**类型：** ⚙️ 调整
+**优先级：** P1 —— 批量同步补完简介/封面后待回填不降，用户实际反馈
+**来源**：所有者 2026-12-02「批量同步之后，提示同步成功，但是待回填总数没有减」→ 决策 A
+
+- **待回填口径**：`backfillCandidateWhere` 去掉「无报价」（`not exists(offers)`）——只算「缺描述 / 有价缺图」；`excludeStates` 加 `delisted`/`removed`。
+- **前台过滤**：`gameSearch` 排除 `delisted`/`removed`（锁区保留）。
+- **测试**：`backfill.test.js` 新增口径锁 9/9；`api.test.js` 41/41；build ✓、scan 干净。
+- **注**：需配合 v2.33.13 的「重置 not_found/region_locked → 定时任务重判」完成数据清洗后再观察数字。
 

@@ -193,6 +193,9 @@ export async function gameSearch(
     // DA 批：unreleased 筛选要能看到「无报价/无历史的未来游戏」，豁免 legacy 的 daily_prices 前置条件
     ...(useReadModel || unreleased ? [] : ['exists (select 1 from daily_prices d where d.game_id = g.id and d.region = $1)']),
     'not g.deleted',
+    // 2026-12-02 所有者要求：前台不展示「已下架（delisted）/彻底消失（removed）」的游戏；
+    // 锁区（region_locked）保留显示（用户明确「锁区正常显示，下架的不要」）。
+    "coalesce(g.steam_status, '') not in ('delisted', 'removed')",
     keywordCond,
   ];
   // 成人内容展示策略（docs/STEAM-SYNC-STATUS-AND-RATING.md §5.2）：
