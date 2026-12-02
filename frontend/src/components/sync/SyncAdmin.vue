@@ -78,6 +78,11 @@ onMounted(() => {
   refreshAll();
   timer = setInterval(poll, 8000);
   document.addEventListener('visibilitychange', onVisibility);
+  // 2026-12-02 ④：对齐审核折叠的待办数（有活时不用展开就能看到；失败静默退化为空摘要）
+  fetch('/api/admin/align?page=1&pageSize=1', { credentials: 'same-origin' })
+    .then((r) => r.json())
+    .then((d) => { alignPending.value = Number(d?.total) || 0; })
+    .catch(() => {});
 });
 onBeforeUnmount(() => {
   if (timer) { clearInterval(timer); timer = null; }
@@ -86,6 +91,8 @@ onBeforeUnmount(() => {
 });
 
 // 2026-12-02（所有者要求）：点「运行中」卡的任务名 → 弹窗看实时日志（读 scheduler 写的 job-<name>.log）。
+// 2026-12-02 ④：对齐审核折叠摘要显示待办数（有活时不用展开就能看到；查不到时退化为静态文案）
+const alignPending = ref(null);
 const jobLog = ref({ visible: false, name: '', output: '' });
 let jobLogTimer = null;
 async function refreshJobLog() {
@@ -122,7 +129,7 @@ defineExpose({ qualityFold, toolsFold });
       <SyncToolsPanel />
     </SyncFold>
     <!-- 2026-12-02 ②：对齐审核降级为同步页内的折叠面板（低频功能，从一级菜单移入；?section=align 仍兼容） -->
-    <SyncFold title="对齐审核" summary="跨平台条目对齐的候选审核 · 忽略与恢复" lazy>
+    <SyncFold title="对齐审核" :summary="alignPending ? `待办 ${alignPending} 组` : '" lazy>
       <AlignAdmin />
     </SyncFold>
     <!-- 2026-12-02：运行中任务的实时日志弹窗（点「运行中」卡的任务名打开，2 秒轮询） -->
@@ -131,6 +138,7 @@ defineExpose({ qualityFold, toolsFold });
     </el-dialog>
   </div>
 </template>
+
 
 
 
