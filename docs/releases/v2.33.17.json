@@ -1,0 +1,36 @@
+{
+  "version": "2.33.17",
+  "tag": "v2.33.17",
+  "targets": [
+    "app"
+  ],
+  "image": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals",
+  "registryTag": "2.33.17",
+  "ci": {
+    "docker_hub": "success",
+    "docker_tcr": "success"
+  },
+  "ciRuns": {
+    "docker_hub": 46811621315,
+    "docker_tcr": 46811621344
+  },
+  "scope": [
+    "GT"
+  ],
+  "notes": "对齐审核降级为同步页折叠面板（lazy）+ 空态补上下文（已忽略/内容词归档/快照时间）+ 折叠摘要显示待办数。只发 app。",
+  "builtAt": "2026-12-02T05:00:00Z",
+  "release": {
+    "status": "success",
+    "releasedAt": "2026-12-02T05:14:13Z",
+    "by": "steamdeals-release",
+    "targets": [
+      "app"
+    ],
+    "appImage": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.17",
+    "schedulerImage": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.7",
+    "siteVersion": "2.33.17",
+    "previousVersion": "2.33.16",
+    "rollbackPoint": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.16",
+    "notes": "app 13:14:13 成功"
+  }
+}
