@@ -1,0 +1,36 @@
+{
+  "version": "2.33.20",
+  "tag": "v2.33.20",
+  "targets": [
+    "app"
+  ],
+  "image": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals",
+  "registryTag": "2.33.20",
+  "ci": {
+    "docker_hub": "success",
+    "docker_tcr": "success"
+  },
+  "ciRuns": {
+    "docker_hub": 46829245938,
+    "docker_tcr": 46829245966
+  },
+  "scope": [
+    "GX"
+  ],
+  "notes": "同步页底部三卡（数据质量/工具/对齐审核）+ 弹窗二级面板；关键数字前置。只发 app。",
+  "builtAt": "2026-12-02T07:40:00Z",
+  "release": {
+    "status": "success",
+    "releasedAt": "2026-12-02T07:31:52Z",
+    "by": "steamdeals-release",
+    "targets": [
+      "app"
+    ],
+    "appImage": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.20",
+    "schedulerImage": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.17",
+    "siteVersion": "2.33.20",
+    "previousVersion": "2.33.19",
+    "rollbackPoint": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.19",
+    "notes": "首次发布失败（镜像未就绪）自动回滚 2.33.19；重试成功 15:31:52"
+  }
+}
