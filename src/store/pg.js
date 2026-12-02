@@ -746,6 +746,10 @@ const ALTERS = [  'alter table games add column if not exists interested boolean
   'alter table games add column if not exists backfill_skip_until timestamptz',
   'alter table games add column if not exists genres text[]',
   'alter table games add column if not exists tags text[]',
+  // 2026-12-02（所有者要求：后台详情页展示官方截图/视频）：只存 Steam CDN URL（不下载）。
+  // screenshots: [{thumb, full}]；movies: [{name, thumb, mp4, webm}]
+  'alter table games add column if not exists screenshots jsonb',
+  'alter table games add column if not exists movies jsonb',
   'alter table user_prefs add column if not exists tab text not null default \'all\'',
   // 主题偏好：'light' | 'dark' | null（null = 跟随系统）
   'alter table user_prefs add column if not exists theme text',
@@ -1764,6 +1768,9 @@ export const GAME_SELECT = `select g.id,
             -- CW 批（docs/ADMIN-GAME-POPUP.md §3）：后台游戏详情弹窗用（封面/发售日期/Steam 评测数）；
             -- release_date 按 YYYY-MM-DD 字符串语义走 ::text，避免 date 对象序列化成时区偏移的 ISO 串
             g.header_image,
+            -- 2026-12-02：官方截图/预告片（后台详情页展示用；只存 URL）
+            g.screenshots,
+            g.movies,
             g.release_date::text as release_date,
             g.heat_reviews,
             (select min(o.price_cents) from offers o
@@ -3305,6 +3312,21 @@ export async function listSteamStatusCandidates(q, { limit = 30 } = {}) {
 export async function fillHeaderImage(q, { steamAppid, url }) {
   if (!steamAppid || !url) return { rowCount: 0 };
   return q('update games set header_image = $2 where steam_appid = $1 and header_image is null', [steamAppid, url]);
+}
+
+/**
+ * 2026-12-02（所有者要求：后台详情页展示官方截图/视频）：写 screenshots/movies。
+ * 只存 Steam CDN URL（不下载）；传数组即覆盖（视频下架时能清掉）；不传则保留原值。
+ */
+export async function setGameMedia(q, { steamAppid, screenshots, movies }) {
+  if (!steamAppid) return { rowCount: 0 };
+  const shots = Array.isArray(screenshots) ? JSON.stringify(screenshots) : null;
+  const vids = Array.isArray(movies) ? JSON.stringify(movies) : null;
+  if (!shots && !vids) return { rowCount: 0 };
+  return q(
+    'update games set screenshots = coalesce($2, screenshots), movies = coalesce($3, movies) where steam_appid = $1 and not deleted',
+    [steamAppid, shots, vids],
+  );
 }
 
 /**

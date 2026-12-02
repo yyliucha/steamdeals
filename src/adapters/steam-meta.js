@@ -139,6 +139,20 @@ export function normalizeOfficial(appid, data) {
       if(!raw) return null;
       return String(raw).replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, "\"").replace(/&#39;/g, "\x27").replace(/\n{3,}/g, "\n\n").trim().slice(0, 4000);
     })(data.short_description || data.detailed_description || ""),
+    // 2026-12-02（所有者要求：后台详情页展示官方截图/视频）：只存 Steam CDN URL，不下载；
+    // screenshots = [{thumb, full}]，movies = [{name, thumb, mp4, webm}]（mp4 给 Safari，webm 给 Chrome）。
+    screenshots: Array.isArray(data.screenshots)
+      ? data.screenshots
+          .map((s) => ({ thumb: s.path_thumbnail ?? null, full: s.path_full ?? null }))
+          .filter((s) => s.full || s.thumb)
+          .slice(0, 20)
+      : null,
+    movies: Array.isArray(data.movies)
+      ? data.movies
+          .map((m) => ({ name: m.name ?? null, thumb: m.thumbnail ?? null, mp4: m.mp4?.max ?? null, webm: m.webm?.max ?? null }))
+          .filter((m) => m.mp4 || m.webm)
+          .slice(0, 6)
+      : null,
     tags: null,
     source: 'official',
     // BP 批（docs/GAME-DLC.md §3.1）：DLC 总数来源 = appdetails.dlc[] 原样（含原声带/美术集/未发售）。

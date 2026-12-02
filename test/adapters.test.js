@@ -123,3 +123,23 @@ test('ITAD：prices v3 响应无 title 时用 titles 映射回退（shapeMismatc
   assert.equal(offers[0].title, 'Portal 2', 'title 从 search 阶段缓存回退（不再为 null）');
   assert.equal(offers[0].priceCents, 999, '价格转分正确');
 });
+
+// 2026-12-02（所有者要求）：后台游戏详情页加载官方截图/视频（Steam 商店同款）。
+test('2026-12-02：官方截图/预告片——normalize 提取 + 写库 + 弹窗展示', async () => {
+  const { readFileSync } = await import('node:fs');
+  const meta = readFileSync('src/adapters/steam-meta.js', 'utf8');
+  assert.match(meta, /screenshots: Array\.isArray\(data\.screenshots\)/, 'normalize 提取 screenshots');
+  assert.match(meta, /movies: Array\.isArray\(data\.movies\)/, 'normalize 提取 movies');
+  assert.match(meta, /path_thumbnail/, '截图缩略图 URL');
+  assert.match(meta, /mp4\?\.max|mp4: m\.mp4\?\.max/, '视频 mp4 源');
+  const pg = readFileSync('src/store/pg.js', 'utf8');
+  assert.match(pg, /add column if not exists screenshots jsonb/, 'screenshots 列');
+  assert.match(pg, /add column if not exists movies jsonb/, 'movies 列');
+  assert.match(pg, /export async function setGameMedia/, 'setGameMedia 写库');
+  const st = readFileSync('src/steam-status.js', 'utf8');
+  assert.match(st, /db\.setGameMedia\(q, \{ steamAppid: appid/, 'applySteamDetails 写媒体');
+  const dlg = readFileSync('frontend/src/components/GameDetailDialog.vue', 'utf8');
+  assert.match(dlg, /gdd-shots/, '弹窗截图网格');
+  assert.match(dlg, /gdd-movies/, '弹窗视频区');
+  assert.match(dlg, /<video[\s\S]{0,80}controls/, '视频可播放');
+});

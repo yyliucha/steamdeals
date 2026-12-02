@@ -68,6 +68,15 @@ export async function applySteamDetails(q, { appid, cnEntry = null, hkEntry = nu
       logger?.warn?.('steam-status.header_image_failed', { appid, message: String(err?.message ?? err).slice(0, 160) });
     }
   }
+  // 2026-12-02（所有者要求：后台详情页展示官方截图/视频）：同一次 appdetails 响应里带 screenshots/movies，
+  // 顺带写库（零额外请求；只存 Steam CDN URL，不下载）。
+  if (meta?.screenshots || meta?.movies) {
+    try {
+      await db.setGameMedia(q, { steamAppid: appid, screenshots: meta.screenshots, movies: meta.movies });
+    } catch (err) {
+      logger?.warn?.('steam-status.media_failed', { appid, message: String(err?.message ?? err).slice(0, 160) });
+    }
+  }
   // GJ 后续（2026-12-01 所有者要求）：区分「下架」与「彻底消失」——
   // 官方 appdetails（本位币区/内容区）判定为 not_found 时，用 Steam PICS 镜像（api.steamcmd.net）
   // 再查一次：有数据 = 已下架（delisted，商店不可见但 PICS 仍有名称/封面）；无数据 = 彻底消失（removed）。

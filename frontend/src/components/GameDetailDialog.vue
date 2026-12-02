@@ -4,7 +4,7 @@
   <el-dialog
     :model-value="modelValue"
     class="game-detail-dialog"
-    width="640px"
+    width="min(760px, 94vw)"
     :show-close="false"
     append-to-body
     @update:model-value="(v) => emit('update:modelValue', v)"
@@ -67,6 +67,28 @@
         :class="{ clamp: !expanded }"
       >{{ game?.description || '暂无简介。' }}</p>
       <button v-if="showMore" type="button" class="gdd-more" @click="expanded = !expanded">{{ expanded ? '收起简介' : '展开全部简介' }} {{ expanded ? '‹' : '›' }}</button>
+
+      <!-- 2026-12-02（所有者要求）：官方截图/预告片——Steam 商店同款信息（只展示 CDN URL，不下载） -->
+      <div v-if="screenshots.length || movies.length" class="gdd-media">
+        <h4>官方截图与预告片</h4>
+        <div v-if="movies.length" class="gdd-movies">
+          <video
+            v-for="(m, i) in movies"
+            :key="`m${i}`"
+            controls
+            preload="none"
+            :poster="m.thumb || undefined"
+          >
+            <source v-if="m.mp4" :src="m.mp4" type="video/mp4">
+            <source v-if="m.webm" :src="m.webm" type="video/webm">
+          </video>
+        </div>
+        <div v-if="screenshots.length" class="gdd-shots">
+          <a v-for="(s, i) in screenshots" :key="`s${i}`" :href="s.full || s.thumb" target="_blank" rel="noopener" :title="`截图 ${i + 1}`">
+            <img :src="s.thumb || s.full" :alt="`截图 ${i + 1}`" loading="lazy">
+          </a>
+        </div>
+      </div>
     </div>
 
     <template #footer>
@@ -107,6 +129,9 @@ const emit = defineEmits(['update:modelValue']);
 const loading = ref(false);
 const error = ref('');
 const game = ref(null);
+// 2026-12-02（所有者要求）：官方截图/预告片（后端 games.screenshots / games.movies，jsonb 数组）
+const screenshots = computed(() => (Array.isArray(game.value?.screenshots) ? game.value.screenshots : []));
+const movies = computed(() => (Array.isArray(game.value?.movies) ? game.value.movies : []));
 const dlc = ref(null);
 const coverFailed = ref(false);
 const expanded = ref(false);
@@ -285,7 +310,16 @@ watch(
   .gdd-foot{flex-wrap:wrap}
   .gdd-note{flex-basis:100%}
 }
-</style>
+/* 2026-12-02（所有者要求）：官方截图/预告片区 */
+.gdd-media{margin-top:14px}
+.gdd-media h4{font-size:13px;margin:0 0 8px;color:var(--el-text-color-secondary,#8b98a5);font-weight:500}
+.gdd-movies{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:10px}
+.gdd-movies video{width:100%;border-radius:8px;background:#000;aspect-ratio:16/9}
+.gdd-shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.gdd-shots a{display:block;border-radius:8px;overflow:hidden;border:1px solid rgba(255,255,255,.08)}
+.gdd-shots img{width:100%;height:88px;object-fit:cover;display:block;transition:transform .15s}
+.gdd-shots a:hover img{transform:scale(1.04)}
+@media (max-width:640px){.gdd-movies{grid-template-columns:1fr}}</style>
 
 <style>
 /* 弹窗本体宽度（非 scoped：el-dialog 渲染到 body） */
@@ -293,4 +327,14 @@ watch(
 @media(max-width:760px){
   .game-detail-dialog{width:100%!important;max-width:100%!important;margin:0!important}
 }
-</style>
+/* 2026-12-02（所有者要求）：官方截图/预告片区 */
+.gdd-media{margin-top:14px}
+.gdd-media h4{font-size:13px;margin:0 0 8px;color:var(--el-text-color-secondary,#8b98a5);font-weight:500}
+.gdd-movies{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:10px}
+.gdd-movies video{width:100%;border-radius:8px;background:#000;aspect-ratio:16/9}
+.gdd-shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.gdd-shots a{display:block;border-radius:8px;overflow:hidden;border:1px solid rgba(255,255,255,.08)}
+.gdd-shots img{width:100%;height:88px;object-fit:cover;display:block;transition:transform .15s}
+.gdd-shots a:hover img{transform:scale(1.04)}
+@media (max-width:640px){.gdd-movies{grid-template-columns:1fr}}</style>
+
