@@ -430,3 +430,14 @@
 - **立即运行通用化**：`POST /api/admin/sync/run-step`（按 jobsFromEnv 校验 + 默认参数）；前端 `RUNNABLE_STEP_MODES` 扩为全量调度任务（排除手动任务 catalog/logs/report/steam-claim）。
 - **测试**：`admin-games.test.js` 13/13（新增 run-step 与两段查询两条静态锁）；`api.test.js` 41/41。
 
+
+## GR. 已实现待发版（✨ 功能）：运行中任务日志弹窗 + 价格变化档位
+
+**状态：** 已实现待发版（2026-12-02）
+**类型：** ✨ 功能
+**来源**：所有者 2026-12-02「运行中想点任务名看实时日志」+「价格变化做史低/平史低/超史低档位」
+
+- **日志弹窗**：scheduler 子进程输出落 `data/logs/job-<name>.log`（每轮截断）；`GET /api/admin/sync/job-log` 读文件尾；前端点「运行中」卡的任务名 → 弹窗 2 秒轮询。
+- **价格档位**：`topDrops/topRises` 加 `hist_low`（`daily_prices` 日聚合 min，排除当天）；前端 `priceTierOf` 判「超史低」（<）/「平史低」（=）并渲染徽标。
+- **测试**：`admin-games.test.js` 15/15（新增日志弹窗 + 价格档位两条）。
+

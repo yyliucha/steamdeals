@@ -297,3 +297,15 @@ test('运行中任务日志弹窗：scheduler 写文件 + job-log 路由 + 点�
   assert.match(admin, /@open-job-log="openJobLog"/, 'SyncAdmin 接收事件');
   assert.match(admin, /\/api\/admin\/sync\/job-log\?name=/, '弹窗轮询 job-log');
 });
+
+// 2026-12-02 所有者要求：价格变化按档位标「超史低 / 平史低」——现价 vs 历史最低（后端 hist_low）。
+test('价格档位：后端 hist_low + 前端 priceTierOf', async () => {
+  const { readFileSync } = await import('node:fs');
+  const pg = readFileSync('src/store/pg.js', 'utf8');
+  assert.match(pg, /as hist_low/, 'topDrops/topRises 带 hist_low');
+  assert.match(pg, /and dp\.day < current_date/, '历史最低排除当天（防全部判成平史低）');
+  const vue = readFileSync('frontend/src/pages/AdminModules.vue', 'utf8');
+  assert.match(vue, /function priceTierOf\(row\)/, '前端档位函数');
+  assert.match(vue, /超史低/, '超史低标签');
+  assert.match(vue, /平史低/, '平史低标签');
+});

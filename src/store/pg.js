@@ -1235,7 +1235,14 @@ export async function priceChanges(q, { hours = 24, sinceMs = null, limit = 10 }
            coalesce(nullif(g.name, ''), nullif(g.name_en, ''), 'appid:' || g.steam_appid) as name,
            p.code as platform, p.name as platform_name,
            l.prev_price_cents as was, l.price_cents as now_price,
-           l.captured_at, (l.prev_price_cents - l.price_cents) as drop_cents
+           l.captured_at, (l.prev_price_cents - l.price_cents) as drop_cents,
+           -- 2026-12-02（所有者要求「按档位标史低/平史低/超史低」）：历史最低价——日聚合最小值，
+           -- 排除当天（当天最低可能就是当前价，会把一切都判成「平史低」）。
+           (select min(dp.min_price_cents)
+              from daily_prices dp
+              join platforms pp on pp.code = dp.platform_code
+             where dp.game_id = g.id and pp.kind in ${OFFICIAL_KINDS}
+               and dp.day < current_date) as hist_low
       from latest l
       join offers o on o.id = l.offer_id
       join games g on g.id = o.game_id
