@@ -625,7 +625,7 @@ test('AC-9/BL-1：回填候选新游戏优先 + 四态排除 + 默认每天 5000
   assert.equal((cliSyncRepo.match(/order by g\.created_at desc nulls last, g\.id desc limit/g) || []).length, 1, '该排序只在 cli 同步域 repository（steamall 一处）');
   const pg = readFileSync(new URL('../src/store/pg.js', import.meta.url), 'utf8');
   assert.match(pg, /order by \(sq\.steam_appid is not null\) desc, sq\.attempts asc nulls last, g\.created_at desc nulls last, g\.id desc limit/, 'FP 批：429 队列优先，其余回填按收录时间倒序（谓词在 pg.js）');
-  assert.match(pg, /coalesce\(g\.steam_status, ''\) not in \('free', 'coming_soon', 'region_locked', 'not_found'\)/, 'BL-1：候选排除四态');
+  assert.match(pg, /coalesce\(g\.steam_status, ''\) not in \('free', 'coming_soon', 'region_locked', 'not_found', 'delisted', 'removed'\)/, 'BL-1：候选排除四态 + 下架/消失（2026-12-02）');
   assert.match(pg, /no_price/, 'BL 批：no_price 保留说明存在');
   const sched = readFileSync(new URL('../src/scheduler.js', import.meta.url), 'utf8');
   assert.match(sched, /STEAM_BACKFILL_LIMIT, 50000/, 'FP 批：回填默认上限 50000（env 可配）');
