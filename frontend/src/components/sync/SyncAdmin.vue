@@ -10,13 +10,14 @@
 // 这一层只做三件事：① 挂载即拉一次 + 8 秒轮询（页面不可见时跳过）；② 概览卡跳转
 // （「需要关注」滚到最近失败组并展开、「429 队列 / 今日待补」打开数据质量折叠）；
 // ③ 离开页面清瞬态（已提交标记、定时器）。
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { ElMessage } from 'element-plus';
 import { useSyncAdmin } from '../../composables/useSyncAdmin.js';
 import './sync.css';
 import SyncKpiBar from './SyncKpiBar.vue';
 import AlignAdmin from '../AlignAdmin.vue';
 import TaskGroupTable from './TaskGroupTable.vue';
+import TaskGroupNav from './TaskGroupNav.vue';
 import SyncFold from './SyncFold.vue';
 import SyncQualityPanel from './SyncQualityPanel.vue';
 import SyncToolsPanel from './SyncToolsPanel.vue';
@@ -24,6 +25,7 @@ import SyncToolsPanel from './SyncToolsPanel.vue';
 const {
   state,
   kpi,
+  groups,
   failedGroups,
   qualitySummary,
   toolsSummary,
@@ -33,6 +35,10 @@ const {
 } = useSyncAdmin();
 
 const groupTable = ref(null);
+// 2026-12-02（demo v2）：左侧导航选中的组（默认第一个，避免右侧空白）。
+const selectedGroup = ref('');
+// 数据回来时默认选中第一个组（避免右侧空白）
+watch(groups, (list) => { if (!selectedGroup.value && list?.length) selectedGroup.value = list[0].name; }, { immediate: true });
 const qualityFold = ref(null);
 const toolsFold = ref(null);
 
@@ -122,7 +128,13 @@ defineExpose({ qualityFold, toolsFold });
 <template>
   <div class="sync-page">
     <SyncKpiBar :kpi="kpi" @jump="onJump" @open-job-log="openJobLog" />
-    <TaskGroupTable ref="groupTable" />
+    <!-- 2026-12-02（demo v2）：左导航 + 右详情，一屏看完所有任务组 -->
+    <div class="sync-main">
+      <TaskGroupNav :groups="groups" :selected="selectedGroup" @select="selectedGroup = $event" />
+      <div class="sync-detail">
+        <TaskGroupTable ref="groupTable" :only-group="selectedGroup" />
+      </div>
+    </div>
     <SyncFold ref="qualityFold" title="数据质量" :summary="qualitySummary">
       <SyncQualityPanel />
     </SyncFold>
@@ -139,6 +151,8 @@ defineExpose({ qualityFold, toolsFold });
     </el-dialog>
   </div>
 </template>
+
+
 
 
 

@@ -284,11 +284,14 @@ test('GA-1 验收 3/4（真渲染）：SyncAdmin 渲染 4 卡数字、12 组行�
     assert.match(html, /class="sync-kpi" data-jump="today"[\s\S]*?<b>32,201<\/b>/, '今日待补 = 价格 593 + 状态 10306 + 中文名 16572 + 缺封面 4730 = 32201');
     assert.match(html, /价格 593 · 状态 10,306 · 中文名 16,572 · 缺封面 4,730/, '今日待补副标题逐类明细');
 
-    // ② 任务组表：12 组 + 手动组；组行带 data-group，手动任务行带 data-manual
+    // ② 任务组：左侧导航逐组断言（2026-12-02 demo v2 左右布局）；右侧只渲染选中组 + 手动组
+    for (const g of ['steam-prices', 'steam-meta', 'multi-platform', 'catalog-discovery', 'images', 'index', 'system', 'steam-accounts', 'heat', 'app-release', 'align-snapshot', 'proxy-alerts']) {
+      assert.match(html, new RegExp(`data-group="${g}"`), `页面含任务组 ${g}`);
+    }
     const groupRows = html.match(/class="sync-row"[^>]*data-group="[^"]+"/g) ?? [];
-    assert.equal(groupRows.length, 13, `12 个任务组 + 手动任务组共 13 行（实际 ${groupRows.length}）`);
-    assert.match(html, /data-group="steam-meta"/, 'Steam 元数据组行');
-    assert.match(html, /data-group="manual"/, '手动任务组行');
+    assert.equal(groupRows.length, 2, `右侧选中组 + 手动组共 2 行（实际 ${groupRows.length}）`);
+    assert.match(html, /data-group="steam-meta"/, '左导航含 Steam 元数据组');
+    assert.match(html, /data-group="manual"/, '右侧含手动任务组行');
     assert.match(html, /12 个任务组 · <b>19 个定时任务 \+ 4 个手动任务<\/b>/, '表头统计（19 定时 + 4 手动）');
     for (const name of ['catalog', 'logs', 'report', 'steam-claim']) assert.match(html, new RegExp(`data-manual="${name}"`), `手动任务行 ${name}`);
     assert.match(html, /已提交/, '已提交态按钮文案');
@@ -301,8 +304,10 @@ test('GA-1 验收 3/4（真渲染）：SyncAdmin 渲染 4 卡数字、12 组行�
     for (const th of ['子步骤', '频率', '上次运行', '下次运行', '上次结果', '耗时', '失败原因', '状态', '操作']) {
       assert.ok(html.includes(`>${th}</th>`), `子步骤表头含「${th}」`);
     }
-    assert.match(html, /每 10 分钟/, '频率格式化（10 分钟）');
-    assert.match(html, /HTTP 403/, '失败原因透出');
+    // 2026-12-02 demo v2：右详情只渲染选中组（默认第一个 steam-prices，1440 分钟 → 「每 1 天」）
+    assert.match(html, /每 1 天/, '频率格式化（1 天）');
+    // demo v2：右详情只渲染选中组；失败原因改看左导航的异常标记（heat 组 lastResult=failed）
+    assert.match(html, /data-group="heat">[\s\S]{0,400}?b-danger">异常/, '左导航标出异常组');
 
     // ④ 折叠区：标题 + 摘要（收起态也算——摘要必须在）
     assert.match(html, /<h2>数据质量<\/h2>/, '数据质量折叠标题');
@@ -341,4 +346,6 @@ test('GA-1 补充：回填进度条（progressbar + 宽度夹取 + 数字保留�
   assert.match(tpl, /已补 \{\{ kpi\.runningProgress\.done/, '数字文案保留（进度条不替代可读值）');
   assert.match(css, /\.sync-kpi-progress-bar i\{[^}]*transition:width/, '条宽有过渡动画');
 });
+
+
 

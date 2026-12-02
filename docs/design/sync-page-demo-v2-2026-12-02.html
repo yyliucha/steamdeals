@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>同步与回填 · 重设计 demo v2（2026-12-02）</title>
+<style>
+:root{
+  --bg:#0d1117; --panel:#161b22; --panel2:#1c2430; --line:#25303d;
+  --text:#c9d6e3; --muted:#7d8fa3; --accent:#3b82f6;
+  --ok:#22c55e; --warn:#f59e0b; --danger:#ef4444; --info:#38bdf8;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:13px/1.55 "Microsoft YaHei",system-ui,sans-serif;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+.top{padding:12px 18px 10px;border-bottom:1px solid var(--line);flex:none}
+.top-row{display:flex;align-items:baseline;gap:12px}
+h1{font-size:18px;margin:0}
+.sub{color:var(--muted);font-size:12px;margin:2px 0 10px}
+.metrics{display:flex;gap:10px;flex-wrap:wrap}
+.metric{display:flex;align-items:baseline;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 12px}
+.metric .k{color:var(--muted);font-size:11px}
+.metric .v{font-size:16px;font-weight:700}
+.metric .d{color:var(--muted);font-size:11px}
+.v-danger{color:var(--danger)} .v-ok{color:var(--ok)}
+.main{flex:1;display:flex;min-height:0}
+.side{width:272px;flex:none;border-right:1px solid var(--line);overflow:auto;padding:10px 8px}
+.side h2{font-size:12px;color:var(--muted);font-weight:500;margin:4px 8px 6px}
+.g{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;cursor:pointer;margin-bottom:2px}
+.g:hover{background:var(--panel2)}
+.g.on{background:rgba(59,130,246,.14);box-shadow:inset 2px 0 0 var(--accent)}
+.g .nm{font-weight:600;font-size:12.5px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g .meta{color:var(--muted);font-size:11px;white-space:nowrap}
+.dot{width:7px;height:7px;border-radius:50%;flex:none}
+.d-run{background:var(--info);box-shadow:0 0 6px var(--info)}
+.d-ok{background:var(--ok)}
+.d-warn{background:var(--warn)}
+.d-danger{background:var(--danger)}
+.badge{font-size:10.5px;padding:0 6px;border-radius:999px;border:1px solid;white-space:nowrap}
+.b-ok{color:var(--ok);border-color:rgba(34,197,94,.4);background:rgba(34,197,94,.08)}
+.b-run{color:var(--info);border-color:rgba(56,189,248,.4);background:rgba(56,189,248,.08)}
+.b-warn{color:var(--warn);border-color:rgba(245,158,11,.4);background:rgba(245,158,11,.08)}
+.b-danger{color:var(--danger);border-color:rgba(239,68,68,.4);background:rgba(239,68,68,.08)}
+.detail{flex:1;overflow:auto;padding:14px 18px}
+.d-head{display:flex;align-items:center;gap:12px;margin-bottom:4px}
+.d-head h2{font-size:15px;margin:0}
+.d-meta{color:var(--muted);font-size:12px}
+.d-actions{margin-left:auto;display:flex;gap:6px}
+table{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}
+th{text-align:left;color:var(--muted);font-weight:500;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid rgba(37,48,61,.6);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(28,36,48,.5)}
+.step{font-weight:600}
+.step .note{display:block;color:var(--muted);font-weight:400;font-size:11px}
+.btn{display:inline-block;padding:2px 9px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--text);font-size:12px;cursor:pointer}
+.btn:hover{border-color:var(--accent);color:#fff}
+.btn.primary{border-color:var(--accent);color:#dbeafe;background:rgba(59,130,246,.15)}
+.btn.danger{border-color:rgba(239,68,68,.5);color:#fecaca}
+.actions{white-space:nowrap;text-align:right}
+.footer{flex:none;border-top:1px solid var(--line);padding:8px 18px;display:flex;gap:18px;align-items:center;font-size:12px;color:var(--muted)}
+.footer .f{cursor:pointer;display:flex;gap:6px;align-items:center}
+.footer .f:hover{color:var(--text)}
+.tip{color:var(--muted);font-size:11.5px;margin:6px 0 0}
+@media (max-width:760px){
+  .main{flex-direction:column}
+  .side{width:auto;max-height:38vh;border-right:none;border-bottom:1px solid var(--line)}
+  .metrics{display:grid;grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="top-row"><h1>同步与回填</h1><span class="badge b-ok">v2.33.18</span></div>
+  <p class="sub">采集任务的调度、进度与数据质量 · 点左侧任务组看明细</p>
+  <div class="metrics">
+    <div class="metric"><span class="k">运行中</span><span class="v v-ok">2</span><span class="d">多平台报价 · 分级回填</span></div>
+    <div class="metric"><span class="k">需要关注</span><span class="v">0</span><span class="d">无失败组</span></div>
+    <div class="metric"><span class="k">429 队列</span><span class="v">0</span><span class="d">空</span></div>
+    <div class="metric"><span class="k">今日待补</span><span class="v">263,779</span><span class="d">价 83,830 · 态 24,033 · 名 122,503</span></div>
+  </div>
+</div>
+
+<div class="main">
+  <div class="side">
+    <h2>任务组（12）</h2>
+    <div class="g on" data-k="prices" onclick="pick(this)"><span class="dot d-run"></span><span class="nm">多平台报价</span><span class="meta">4 步</span><span class="badge b-run">运行中</span></div>
+    <div class="g" data-k="meta" onclick="pick(this)"><span class="dot d-warn"></span><span class="nm">Steam 元数据</span><span class="meta">3 步</span><span class="badge b-warn">1 异常</span></div>
+    <div class="g" data-k="steam" onclick="pick(this)"><span class="dot d-ok"></span><span class="nm">Steam 价格</span><span class="meta">1 步</span><span class="badge b-ok">正常</span></div>
+    <div class="g" data-k="discover" onclick="pick(this)"><span class="dot d-ok"></span><span class="nm">目录与发现</span><span class="meta">2 步</span><span class="badge b-ok">正常</span></div>
+    <div class="g" data-k="images" onclick="pick(this)"><span class="dot d-ok"></span><span class="nm">图片同步</span><span class="meta">1 步</span><span class="badge b-ok">正常</span></div>
+    <div class="g" data-k="index" onclick="pick(this)"><span class="dot d-ok"></span><span class="nm">索引维护</span><span class="meta">1 步</span><span class="badge b-ok">正常</span></div>
+    <div class="g" data-k="sys" onclick="pick(this)"><span class="dot d-ok"></span><span class="nm">系统维护</span><span class="meta">1 步</span><span class="badge b-ok">正常</span></div>
+    <div class="g" data-k="acct" onclick="pick(this)"><span class="dot d-ok"></span><span class="nm">Steam 账号</span><span class="meta">1 步</span><span class="badge b-ok">正常</span></div>
+    <div class="g" data-k="heat" onclick="pick(this)"><span class="dot d-ok"></span><span class="nm">热度回填</span><span class="meta">1 步</span><span class="badge b-ok">正常</span></div>
+    <div class="g" data-k="app" onclick="pick(this)"><span class="dot d-ok"></span><span class="nm">App 版本同步</span><span class="meta">1 步</span><span class="badge b-ok">正常</span></div>
+    <div class="g" data-k="snap" onclick="pick(this)"><span class="dot d-ok"></span><span class="nm">对齐快照</span><span class="meta">1 步</span><span class="badge b-ok">正常</span></div>
+    <div class="g" data-k="proxy" onclick="pick(this)"><span class="dot d-ok"></span><span class="nm">代理与提醒</span><span class="meta">2 步</span><span class="badge b-ok">正常</span></div>
+    <h2 style="margin-top:14px">手动任务（4）</h2>
+    <div class="g"><span class="dot" style="background:var(--muted)"></span><span class="nm">目录同步</span><span class="meta">手动</span></div>
+    <div class="g"><span class="dot" style="background:var(--muted)"></span><span class="nm">操作日志</span><span class="meta">手动</span></div>
+    <div class="g"><span class="dot" style="background:var(--muted)"></span><span class="nm">报表</span><span class="meta">手动</span></div>
+    <div class="g"><span class="dot" style="background:var(--muted)"></span><span class="nm">Steam 账号认领</span><span class="meta">手动</span></div>
+  </div>
+
+  <div class="detail" id="detail">
+    <!-- 多平台报价 -->
+    <div data-panel="prices">
+      <div class="d-head"><h2>多平台报价</h2><span class="badge b-run">运行中</span><span class="d-meta">4 步 · 最近 12:53:11</span><span class="d-actions"><button class="btn primary">全部立即运行</button></span></div>
+      <table>
+        <tr><th>子步骤</th><th>频率</th><th>上次运行</th><th>上次结果</th><th>状态</th><th style="text-align:right">操作</th></tr>
+        <tr><td class="step">杉果同步<span class="note">匹配 147 · 未命中 2 · 待探测 202715</span></td><td>每 1 小时</td><td>12:17:41</td><td><span class="badge b-ok">成功</span></td><td><span class="badge b-run">运行中</span></td><td class="actions"><button class="btn danger">停止</button><button class="btn">立即运行</button></td></tr>
+        <tr><td class="step">ITAD 匹配<span class="note">匹配 739 · 未命中 11 · 待探测 202114</span></td><td>每 1 天</td><td>12/01 16:05</td><td><span class="badge b-ok">成功</span></td><td><span class="badge b-ok">空闲</span></td><td class="actions"><button class="btn">立即运行</button></td></tr>
+        <tr><td class="step">GOG 匹配<span class="note">匹配 171 · 未命中 1401</span></td><td>每 12 小时</td><td>12:53:11</td><td><span class="badge b-ok">成功</span></td><td><span class="badge b-ok">空闲</span></td><td class="actions"><button class="btn">立即运行</button></td></tr>
+        <tr><td class="step">Humble 匹配<span class="note">匹配 12 · 未命中 1550</span></td><td>每 12 小时</td><td>12:31:45</td><td><span class="badge b-ok">成功</span></td><td><span class="badge b-ok">空闲</span></td><td class="actions"><button class="btn">立即运行</button></td></tr>
+      </table>
+    </div>
+
+    <!-- Steam 元数据 -->
+    <div data-panel="meta" hidden>
+      <div class="d-head"><h2>Steam 元数据</h2><span class="badge b-warn">1 异常</span><span class="d-meta">3 步 · 最近 12:54:39</span><span class="d-actions"><button class="btn primary">全部立即运行</button></span></div>
+      <table>
+        <tr><th>子步骤</th><th>频率</th><th>上次运行</th><th>上次结果</th><th>状态</th><th style="text-align:right">操作</th></tr>
+        <tr><td class="step">状态判定<span class="note">已处理 24,033 · 剩余 4,186</span></td><td>每 1 天</td><td>10:12</td><td><span class="badge b-ok">成功</span></td><td><span class="badge b-ok">空闲</span></td><td class="actions"><button class="btn">立即运行</button></td></tr>
+        <tr><td class="step">分级回填<span class="note">成人 41,902 · 色情 6,889</span></td><td>每 1 天</td><td>12:48</td><td><span class="badge b-ok">成功</span></td><td><span class="badge b-run">运行中</span></td><td class="actions"><button class="btn danger">停止</button><button class="btn">立即运行</button></td></tr>
+        <tr><td class="step">中文名回填<span class="note">已补 12,077 · 剩余 122,503</span></td><td>每 1 小时</td><td>11:39</td><td><span class="badge b-danger">失败</span><span class="note">429 速率限制</span></td><td><span class="badge b-warn">等待重试</span></td><td class="actions"><button class="btn">立即运行</button></td></tr>
+      </table>
+    </div>
+
+    <!-- 其余组用简化模板 -->
+    <div data-panel="steam" hidden><div class="d-head"><h2>Steam 价格</h2><span class="badge b-ok">正常</span><span class="d-meta">1 步 · 最近 09:26:13</span><span class="d-actions"><button class="btn primary">全部立即运行</button></span></div>
+      <table><tr><th>子步骤</th><th>频率</th><th>上次运行</th><th>上次结果</th><th>状态</th><th style="text-align:right">操作</th></tr><tr><td class="step">Steam 价格刷新</td><td>每 2 小时</td><td>09:26:13</td><td><span class="badge b-ok">成功</span></td><td><span class="badge b-ok">空闲</span></td><td class="actions"><button class="btn">立即运行</button></td></tr></table></div>
+    <div data-panel="discover" hidden><div class="d-head"><h2>目录与发现</h2><span class="badge b-ok">正常</span><span class="d-meta">2 步 · 最近 12:40:50</span><span class="d-actions"><button class="btn primary">全部立即运行</button></span></div>
+      <table><tr><th>子步骤</th><th>频率</th><th>上次运行</th><th>上次结果</th><th>状态</th><th style="text-align:right">操作</th></tr><tr><td class="step">Deck 发现</td><td>每 30 分钟</td><td>12:40:50</td><td><span class="badge b-ok">成功</span></td><td><span class="badge b-ok">空闲</span></td><td class="actions"><button class="btn">立即运行</button></td></tr><tr><td class="step">杉果发现</td><td>每 12 小时</td><td>05:30:59</td><td><span class="badge b-ok">成功</span></td><td><span class="badge b-ok">空闲</span></td><td class="actions"><button class="btn">立即运行</button></td></tr></table></div>
+    <div data-panel="images" hidden><div class="d-head"><h2>图片同步</h2><span class="badge b-ok">正常</span><span class="d-meta">1 步 · 最近 09:42:39</span><span class="d-actions"><button class="btn primary">全部立即运行</button></span></div>
+      <table><tr><th>子步骤</th><th>频率</th><th>上次运行</th><th>上次结果</th><th>状态</th><th style="text-align:right">操作</th></tr><tr><td class="step">图片同步</td><td>每 6 小时</td><td>09:42:39</td><td><span class="badge b-ok">成功</span></td><td><span class="badge b-ok">空闲</span></td><td class="actions"><button class="btn">立即运行</button></td></tr></table></div>
+    <div data-panel="index" hidden><div class="d-head"><h2>索引维护</h2><span class="badge b-ok">正常</span><span class="d-meta">1 步 · 最近 12:17:05</span><span class="d-actions"><button class="btn primary">全部立即运行</button></span></div>
+      <table><tr><th>子步骤</th><th>频率</th><th>上次运行</th><th>上次结果</th><th>状态</th><th style="text-align:right">操作</th></tr><tr><td class="step">索引重建</td><td>每 1 天</td><td>12:17:05</td><td><span class="badge b-ok">成功</span></td><td><span class="badge b-ok">空闲</span></td><td class="actions"><button class="btn">立即运行</button></td></tr></table></div>
+    <div data-panel="sys" hidden><div class="d-head"><h2>系统维护</h2><span class="badge b-ok">正常</span><span class="d-meta">1 步 · 最近 11/28 03:00</span><span class="d-actions"><button class="btn primary">全部立即运行</button></span></div>
+      <table><tr><th>子步骤</th><th>频率</th><th>上次运行</th><th>上次结果</th><th>状态</th><th style="text-align:right">操作</th></tr><tr><td class="step">清理旧数据</td><td>每 1 天</td><td>11/28 03:00</td><td><span class="badge b-ok">成功</span></td><td><span class="badge b-ok">空闲</span></td><td class="actions"><button class="btn">立即运行</button></td></tr></table></div>
+    <div data-panel="acct" hidden><div class="d-head"><h2>Steam 账号</h2><span class="badge b-ok">正常</span><span class="d-meta">1 步 · 最近 12/01 15:40</span><span class="d-actions"><button class="btn primary">全部立即运行</button></span></div>
+      <table><tr><th>子步骤</th><th>频率</th><th>上次运行</th><th>上次结果</th><th>状态</th><th style="text-align:right">操作</th></tr><tr><td class="step">账号状态检查</td><td>每 1 天</td><td>12/01 15:40</td><td><span class="badge b-ok">成功</span></td><td><span class="badge b-ok">空闲</span></td><td class="actions"><button class="btn">立即运行</button></td></tr></table></div>
+    <div data-panel="heat" hidden><div class="d-head"><h2>热度回填</h2><span class="badge b-ok">正常</span><span class="d-meta">1 步 · 最近 10:32:59</span><span class="d-actions"><button class="btn primary">全部立即运行</button></span></div>
+      <table><tr><th>子步骤</th><th>频率</th><th>上次运行</th><th>上次结果</th><th>状态</th><th style="text-align:right">操作</th></tr><tr><td class="step">热度回填</td><td>每 6 小时</td><td>10:32:59</td><td><span class="badge b-ok">成功</span></td><td><span class="badge b-ok">空闲</span></td><td class="actions"><button class="btn">立即运行</button></td></tr></table></div>
+    <div data-panel="app" hidden><div class="d-head"><h2>App 版本同步</h2><span class="badge b-ok">正常</span><span class="d-meta">1 步 · 最近 10:54:01</span><span class="d-actions"><button class="btn primary">全部立即运行</button></span></div>
+      <table><tr><th>子步骤</th><th>频率</th><th>上次运行</th><th>上次结果</th><th>状态</th><th style="text-align:right">操作</th></tr><tr><td class="step">App 版本同步</td><td>每 15 分钟</td><td>10:54:01</td><td><span class="badge b-ok">成功</span></td><td><span class="badge b-ok">空闲</span></td><td class="actions"><button class="btn">立即运行</button></td></tr></table></div>
+    <div data-panel="snap" hidden><div class="d-head"><h2>对齐快照</h2><span class="badge b-ok">正常</span><span class="d-meta">1 步 · 最近 09:44:22</span><span class="d-actions"><button class="btn primary">全部立即运行</button></span></div>
+      <table><tr><th>子步骤</th><th>频率</th><th>上次运行</th><th>上次结果</th><th>状态</th><th style="text-align:right">操作</th></tr><tr><td class="step">对齐快照</td><td>每 1 小时</td><td>09:44:22</td><td><span class="badge b-ok">成功</span></td><td><span class="badge b-ok">空闲</span></td><td class="actions"><button class="btn">立即运行</button></td></tr></table></div>
+    <div data-panel="proxy" hidden><div class="d-head"><h2>代理与提醒</h2><span class="badge b-ok">正常</span><span class="d-meta">2 步 · 最近 10:43:30</span><span class="d-actions"><button class="btn primary">全部立即运行</button></span></div>
+      <table><tr><th>子步骤</th><th>频率</th><th>上次运行</th><th>上次结果</th><th>状态</th><th style="text-align:right">操作</th></tr><tr><td class="step">代理探测</td><td>每 10 分钟</td><td>10:43:30</td><td><span class="badge b-ok">成功</span></td><td><span class="badge b-ok">空闲</span></td><td class="actions"><button class="btn">立即运行</button></td></tr><tr><td class="step">到价提醒</td><td>每 10 分钟</td><td>10:43:30</td><td><span class="badge b-ok">成功</span></td><td><span class="badge b-ok">空闲</span></td><td class="actions"><button class="btn">立即运行</button></td></tr></table></div>
+  </div>
+</div>
+
+<div class="footer">
+  <span class="f">📊 数据质量 <span style="color:var(--muted)">待回填 263,779</span></span>
+  <span class="f">🧰 工具 <span style="color:var(--muted)">备份 · 重置熔断 · 导出</span></span>
+  <span class="f">🧩 对齐审核 <span style="color:var(--muted)">待办 0 组</span></span>
+  <span style="margin-left:auto;color:var(--muted)">v2 demo · 点击左侧组切换右侧明细</span>
+</div>
+
+<script>
+function pick(el){
+  document.querySelectorAll('.g').forEach(x=>x.classList.remove('on'));
+  el.classList.add('on');
+  const k=el.dataset.k; if(!k) return;
+  document.querySelectorAll('[data-panel]').forEach(p=>{p.hidden = p.dataset.panel!==k;});
+}
+</script>
+</body>
+</html>

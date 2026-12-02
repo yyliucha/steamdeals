@@ -9,7 +9,7 @@
 //
 // 数据全部来自 /api/admin/sync/status（schedule.groups / schedule.jobs / manualJobs / warnings），
 // 组数与子步骤**不写死**——后端精简任务后这里自然变少。
-import { computed, reactive, ref } from 'vue';
+import { computed, reactive, ref, watch } from 'vue';
 import { useSyncAdmin } from '../../composables/useSyncAdmin.js';
 
 const {
@@ -39,6 +39,10 @@ const {
 /** 状态对象（含 loading 与已提交标记；模板里读 submitted.has 保持响应）。 */
 const submitted = state.submitted;
 
+// 2026-12-02（demo v2）：只渲染选中的组（左右布局的右栏）；不传则保持旧的整表模式。
+const props = defineProps({ onlyGroup: { type: String, default: '' } });
+const shownGroups = computed(() => (props.onlyGroup ? groups.value.filter((g) => g.name === props.onlyGroup) : groups.value));
+
 const expanded = reactive(new Set());
 function toggle(name) {
   if (expanded.has(name)) expanded.delete(name);
@@ -47,6 +51,8 @@ function toggle(name) {
 function collapseAll() {
   expanded.clear();
 }
+// 选中组自动展开（必须在 expanded 初始化之后，否则 immediate 会先于定义执行）
+watch(() => props.onlyGroup, (name) => { if (name) expanded.add(name); }, { immediate: true });
 
 /** 组内最近一次失败原因（悬停看全文）。 */
 function failReason(row) {
@@ -137,7 +143,7 @@ if (!state.status) loadStatus();
     </el-alert>
 
     <div class="sync-rows">
-      <div v-for="g in groups" :key="g.name" class="sync-group" :class="{ open: expanded.has(g.name) }">
+      <div v-for="g in shownGroups" :key="g.name" class="sync-group" :class="{ open: expanded.has(g.name) }">
         <div
           class="sync-row"
           role="button"
@@ -251,3 +257,4 @@ if (!state.status) loadStatus();
     </div>
   </div>
 </template>
+
