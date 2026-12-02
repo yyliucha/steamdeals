@@ -153,7 +153,7 @@ test('CC-2/3：静态契约——四源接入 CLI/后台/设置/日志，不新�
   const syncUi = readFileSync(ROOT + 'frontend/src/composables/useSyncAdmin.js', 'utf8');
   assert.match(syncUi, /sourceStats\?\.byPlatform/, '四源统计来自 /api/admin/sync/status 的 sourceStats');
   assert.match(syncTable, /匹配 \{\{ s\.stats\.matched \}\} · 未命中 \{\{ s\.stats\.nomatch \}\} · 待探测 \{\{ s\.stats\.pending \}\}/, '子步骤行显示匹配/未命中/待探测');
-  assert.match(syncUi, /\['steam-prices', 'catalog', 'itad', 'gog', 'humble', 'sonkwo'\]\.includes\(name\)/, '四源走 /api/admin/sync');
+  assert.match(syncUi, /\/api\/admin\/sync\/run-step/, '四源走通用 run-step 端点（2026-12-02 统一）');
   // 设置项 4 条 + 适配器新函数
   assert.match(settings, /sources\.itad\.limit/, 'ITAD 每轮条数设置');
   assert.match(gog, /export async function fetchById/, 'GOG fetchById');
