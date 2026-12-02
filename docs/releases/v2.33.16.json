@@ -1,19 +1,36 @@
 {
   "version": "2.33.16",
   "tag": "v2.33.16",
-  "targets": ["app"],
+  "targets": [
+    "app"
+  ],
   "image": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals",
   "registryTag": "2.33.16",
   "ci": {
-    "docker_hub": "pending",
-    "docker_tcr": "pending"
+    "docker_hub": "success",
+    "docker_tcr": "success"
   },
-  "ciRuns": {},
-  "scope": ["GR"],
+  "ciRuns": {
+    "docker_hub": 46804104462,
+    "docker_tcr": 46804105010
+  },
+  "scope": [
+    "GR"
+  ],
   "notes": "运行中任务日志弹窗（scheduler 写 data/logs/job-*.log + job-log 路由 + 前端弹窗轮询）+ 价格变化档位三档（超史低/史低/平史低，10% 阈值）。只发 app。",
   "builtAt": "2026-12-02T03:45:00Z",
   "release": {
-    "status": "pending",
-    "targets": ["app"]
+    "status": "success",
+    "releasedAt": "2026-12-02T04:23:10Z",
+    "by": "steamdeals-release",
+    "targets": [
+      "app"
+    ],
+    "appImage": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.16",
+    "schedulerImage": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.7",
+    "siteVersion": "2.33.16",
+    "previousVersion": "2.33.15",
+    "rollbackPoint": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.15",
+    "notes": "app 12:23:09 成功（日志弹窗 + 价格三档）"
   }
 }
