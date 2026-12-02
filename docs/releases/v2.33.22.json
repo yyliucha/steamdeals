@@ -1,0 +1,36 @@
+{
+  "version": "2.33.22",
+  "tag": "v2.33.22",
+  "targets": [
+    "app"
+  ],
+  "image": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals",
+  "registryTag": "2.33.22",
+  "ci": {
+    "docker_hub": "success",
+    "docker_tcr": "success"
+  },
+  "ciRuns": {
+    "docker_hub": 46857507782,
+    "docker_tcr": 46857507767
+  },
+  "scope": [
+    "GZ"
+  ],
+  "notes": "后台详情页官方截图/预告片：games.screenshots/movies jsonb（只存 CDN URL）+ 弹窗媒体区（截图网格 + mp4/webm 视频）。只发 app。",
+  "builtAt": "2026-12-02T11:10:00Z",
+  "release": {
+    "status": "success",
+    "releasedAt": "2026-12-02T10:34:48Z",
+    "by": "steamdeals-release",
+    "targets": [
+      "app"
+    ],
+    "appImage": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.22",
+    "schedulerImage": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.17",
+    "siteVersion": "2.33.22",
+    "previousVersion": "2.33.21",
+    "rollbackPoint": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.21",
+    "notes": "app 18:34:48 成功（媒体区上线）"
+  }
+}
