@@ -1,0 +1,36 @@
+{
+  "version": "2.33.19",
+  "tag": "v2.33.19",
+  "targets": [
+    "app"
+  ],
+  "image": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals",
+  "registryTag": "2.33.19",
+  "ci": {
+    "docker_hub": "success",
+    "docker_tcr": "success"
+  },
+  "ciRuns": {
+    "docker_hub": 46822900207,
+    "docker_tcr": 46822900109
+  },
+  "scope": [
+    "GW"
+  ],
+  "notes": "同步与回填页左右布局：左导航 12 组 + 右详情选中组；移动端上下回退。只发 app。",
+  "builtAt": "2026-12-02T06:12:00Z",
+  "release": {
+    "status": "success",
+    "releasedAt": "2026-12-02T06:53:21Z",
+    "by": "steamdeals-release",
+    "targets": [
+      "app"
+    ],
+    "appImage": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.19",
+    "schedulerImage": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.17",
+    "siteVersion": "2.33.19",
+    "previousVersion": "2.33.18",
+    "rollbackPoint": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.18",
+    "notes": "app 14:53:21 成功（同步页左右布局）"
+  }
+}
