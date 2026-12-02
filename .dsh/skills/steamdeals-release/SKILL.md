@@ -106,13 +106,18 @@ ssh ... deploy@sd.yyliucha.cn "deploy-scheduler vX.Y.Z"
 
 1. 清单回写 `release` 字段（`status` / `releasedAt` / `appImage` / `schedulerImage` / `siteVersion`）；
 2. `docs/DELIVERY.md` 加一条发布记录：版本、tag、时间、验证输出、回滚点、CI run；
-3. 对话里按下面格式汇报：
+3. **`docs/HANDOVER.md` 的「⭐ 当前状态」表**（2026-12-02 起强制，**漏了算流程缺步**）：
+   - 线上版本改为本次版本 + 时间；在途清空（或写下一个）；阻塞按实际；等待决策按实际；
+   - 若本次有**新产品决策** → 「最近决策」表顶部加一行（日期 / 决策 / 理由与被否方案）；
+   - 若本次**踩了新坑** → `docs/PITFALLS.md` 追加一条（编号顺延，五栏必填）；
+   - 若本次**新增/修改了约束** → 更新「活跃约束」表；
+4. 对话里按下面格式汇报：
 
 ```
 🚀 发布：vX.Y.Z → 生产（app / app+scheduler）
 🖥 线上：版本 X.Y.Z，healthy；回滚点 <上一个镜像 tag>
 ✅ 验证：/api/site 版本一致 / 首页 / 登录 / 搜索 / 自检脚本 / e2e（如跑）
-📝 清单：docs/releases/vX.Y.Z.json 已回写 success；DELIVERY 已记录
+📝 清单：docs/releases/vX.Y.Z.json 已回写 success；DELIVERY 已记录；HANDOVER 当前状态已同步
 ⚠️ 异常：<无 / 具体现象 + 已回滚>
 ```
 
