@@ -8,6 +8,8 @@ const props = defineProps({
   summary: { type: String, default: '' },
   /** 初始是否展开（默认收起——页面上主区是任务表）。 */
   defaultOpen: { type: Boolean, default: false },
+  /** 懒加载（默认 false）：true 时只在展开后才渲染内容（用于对齐审核这类重型子页，避免首屏拉数据/SSR 指令报错）。 */
+  lazy: { type: Boolean, default: false },
 });
 
 const open = ref(props.defaultOpen);
@@ -24,7 +26,7 @@ defineExpose({ open, expand: () => { open.value = true; } });
       <h2>{{ title }}</h2>
       <span class="sync-fold-sum">{{ summary }}</span>
     </button>
-    <div v-show="open" class="sync-fold-body">
+    <div v-if="!lazy || open" v-show="open" class="sync-fold-body">
       <slot />
     </div>
   </section>

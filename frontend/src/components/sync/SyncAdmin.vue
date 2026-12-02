@@ -15,6 +15,7 @@ import { ElMessage } from 'element-plus';
 import { useSyncAdmin } from '../../composables/useSyncAdmin.js';
 import './sync.css';
 import SyncKpiBar from './SyncKpiBar.vue';
+import AlignAdmin from '../AlignAdmin.vue';
 import TaskGroupTable from './TaskGroupTable.vue';
 import SyncFold from './SyncFold.vue';
 import SyncQualityPanel from './SyncQualityPanel.vue';
@@ -120,10 +121,16 @@ defineExpose({ qualityFold, toolsFold });
     <SyncFold ref="toolsFold" title="工具" :summary="toolsSummary">
       <SyncToolsPanel />
     </SyncFold>
+    <!-- 2026-12-02 ②：对齐审核降级为同步页内的折叠面板（低频功能，从一级菜单移入；?section=align 仍兼容） -->
+    <SyncFold title="对齐审核" summary="跨平台条目对齐的候选审核 · 忽略与恢复" lazy>
+      <AlignAdmin />
+    </SyncFold>
     <!-- 2026-12-02：运行中任务的实时日志弹窗（点「运行中」卡的任务名打开，2 秒轮询） -->
     <el-dialog v-model="jobLog.visible" :title="`运行日志 · ${jobLog.name}`" width="min(920px, 94vw)" @close="closeJobLog">
       <pre class="sync-joblog">{{ jobLog.output || '加载中…' }}</pre>
     </el-dialog>
   </div>
 </template>
+
+
 

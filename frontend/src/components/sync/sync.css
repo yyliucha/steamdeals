@@ -97,3 +97,7 @@
 .sync-joblog{max-height:62vh;overflow:auto;margin:0;padding:12px;background:rgba(0,0,0,.22);border-radius:6px;font-size:12px;line-height:1.55;white-space:pre-wrap;word-break:break-all}
 .sync-run-name{cursor:pointer;text-decoration:underline dotted;text-underline-offset:2px}
 
+
+/* 2026-12-02 ③：对齐审核空态的上下文信息 */
+.align-empty-meta{margin:6px 0 0;font-size:12px}
+

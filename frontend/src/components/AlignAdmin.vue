@@ -669,8 +669,17 @@ onUnmounted(() => { clearTimeout(firstRunTimer); clearTimeout(dirtyTimer); if (m
       <!-- 空态互斥：仅「已完成且 0 组」显示；生成中/加载中/加载失败不显示；筛选无命中给轻提示 -->
       <el-empty v-if="view === 'ignored' && !ignored.loading && ignored.rows.length === 0"
         description="没有已忽略的组（忽略的组会在这里列出，可恢复为待处理）" />
-      <el-empty v-else-if="view === 'queue' && !firstRun && !snapshotError && !loading && !loadError && displayedRows.length === 0"
-        description="没有待对齐的组（新 SKU 会在杉果同步后进入队列）" />
+      <el-empty v-else-if="view === 'queue' && !firstRun && !snapshotError && !loading && !loadError && displayedRows.length === 0">
+        <template #description>
+          <p>没有待对齐的组（新 SKU 会在杉果同步后进入队列）</p>
+          <!-- 2026-12-02 ③：空态补上下文——历史忽略数、快照时间、内容词归档数，免得页面像「坏了」 -->
+          <p class="muted align-empty-meta">
+            已忽略 {{ ignored.total ?? 0 }} 组
+            <template v-if="contentWords > 0"> · 内容词自动归档 {{ contentWords }} 组</template>
+            <template v-if="generatedAt"> · 快照生成于 {{ fmtMin(generatedAt) }}</template>
+          </p>
+        </template>
+      </el-empty>
       <p v-else-if="view === 'queue' && displayedRows.length > 0 && filteredRows.length === 0" class="align-filter-empty muted">
         没有符合当前筛选的组（可调整搜索或筛选条件）。
       </p>

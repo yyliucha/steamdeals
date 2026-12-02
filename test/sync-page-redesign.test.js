@@ -35,18 +35,19 @@ const templateOf = (src) => src.slice(0, src.indexOf('</template>'));
 
 // ---------------------------------------------------------------- ① 菜单拆三项（验收 1）
 
-test('GA-1 验收 1：内容运营组出现三项一级菜单（游戏目录 / 同步与回填 / 对齐审核），图标与描述按 demo', () => {
+test('GA-1 + 2026-12-02：内容运营组两项一级菜单（对齐审核降级为同步页折叠面板）', () => {
   assert.match(consoleVue, /id:'games',label:'游戏目录',glyph:'🎮'/, '游戏目录（🎮）');
   assert.match(consoleVue, /id:'sync',label:'同步与回填',glyph:'🔄'/, '同步与回填（🔄）');
-  assert.match(consoleVue, /id:'align',label:'对齐审核',glyph:'🧩'/, '对齐审核（🧩）');
-  // 三项都在「内容运营」组里（组内顺序：游戏目录 → 同步与回填 → 对齐审核）
+  // 2026-12-02 ②：对齐审核从一级菜单降级为同步页内的折叠面板（低频功能，待办常年为 0）
   const group = consoleVue.match(/name:'内容运营',items:\[(.*?)\]\}/s)?.[1] ?? '';
-  assert.ok(group.includes("id:'games'") && group.includes("id:'sync'") && group.includes("id:'align'"), '三项都在内容运营组');
-  assert.ok(group.indexOf("id:'games'") < group.indexOf("id:'sync'") && group.indexOf("id:'sync'") < group.indexOf("id:'align'"), '组内顺序与 demo 一致');
+  assert.ok(group.includes("id:'games'") && group.includes("id:'sync'"), '游戏目录 / 同步与回填仍在内容运营组');
+  assert.ok(!group.includes("id:'align'"), '对齐审核不再是内容运营组的一级菜单');
+  assert.match(syncAdmin, /<SyncFold title="对齐审核"/, '对齐审核改为同步页内的折叠面板');
+  assert.match(syncAdmin, /<AlignAdmin \/>/, '对齐审核组件在同步页挂载');
   // 不再是「游戏管理」一项 + 内部 tab
   assert.ok(!consoleVue.includes("label:'游戏管理'"), '「游戏管理」菜单项已拆掉');
-  // 同步/对齐是一级 section：走 AdminModules 而不是 AdminExtras
-  assert.match(consoleVue, /const nativeSections=\['games','sync','align'/, 'nativeSections 含 sync / align');
+  // nativeSections 仍含 align（?section=align 直接访问兼容，只是菜单不展示）
+  assert.match(consoleVue, /const nativeSections=\['games','sync','align'/, 'nativeSections 仍含 align（兼容直接访问）');
   // `sync` 曾是旧书签别名（→ 操作日志 run tab），GA-1 起是真正的一级菜单，映射必须删掉
   assert.ok(!/sync:\s*\{\s*section:\s*'op-logs'/.test(consoleVue), 'LEGACY_SECTION 不再把 ?section=sync 映射到操作日志');
   assert.match(consoleVue, /const LEGACY_SECTION = \{ 'bulk-ops'/, 'bulk-ops 旧书签映射仍保留');
