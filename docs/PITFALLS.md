@@ -34,10 +34,10 @@
 
 ### P-04 改实现必须同步改测试断言（否则 CI 红）
 
-- **触发**：改枚举值、状态字符串、函数签名、SQL 片段
+- **触发**：改枚举值、状态字符串、函数签名、SQL 片段、**前端调用路径（接口地址）**、**查询次数（拆两段查询）**
 - **症状**：CI `npm test` 红；本地可能没发现（只跑了改动相关的测试文件，没跑 `scheduler` / `backfill` / `api` 这条链）
 - **根因**：断言里写死了旧值（如 `not in ('free','coming_soon','region_locked','not_found')`）；CI 跑全量主链
-- **修法**：改完 `grep -r "旧值" test/` 把所有断言同步更新；**推送前跑一遍主链相关文件**（`scheduler` / `backfill` / `api` / `scheduler-slim`）
+- **修法**：改完 `grep -r "旧值|旧路径|counters\." test/` 把所有断言同步更新；**推送前跑改动相关的全部测试文件**（2026-12-02 一天内三次 CI 红都栽在这：`scheduler` 状态断言 / `source-sync` 路径断言 / `admin-cache` 查询次数断言）
 - **验证**：本地这 4 个文件全绿后再 tag；CI 双绿
 - **关联**：—
 
@@ -58,3 +58,4 @@
 - **修法**：制造版本变化（先退一版再升回）强制 `Recreated`；或服务器上 `docker compose restart steamdeals-scheduler`（需 root）
 - **验证**：`status` 里容器状态带 `Recreated` 或 `Up N seconds`（新启动）
 - **关联**：—
+
