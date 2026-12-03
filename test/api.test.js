@@ -786,9 +786,9 @@ test('备份接口、价格历史 CSV、区服筛选、日志时间范围', asyn
     assert.match(csvText, /date,price_cents,price,currency/);
     assert.match(csvText, /4800/, 'setup 里昨天的最低价应在 CSV 里');
 
-    // 区服筛选：美国区没有日价格数据 → 空
+    // 区服筛选：美国区没有日价格数据——2026-12-03「彻底放开」后无报价游戏也可见（total=1，只是无价）
     const us = await (await fetch(`${base}/api/games?region=us`)).json();
-    assert.equal(us.total, 0);
+    assert.equal(us.total, 1);
     const cn = await (await fetch(`${base}/api/games?region=cn`)).json();
     assert.equal(cn.total, 1);
 
@@ -2071,13 +2071,12 @@ test('FJ：dueGroupSteps 到期判定纯函数——从未跑过视为到期，�
   assert.equal(r.due.length, 2, '非法时间视为没跑过');
 });
 
-// 2026-12-03（所有者反馈「手机端色情筛选不正常」）：rating 分级筛选不再要求游戏有国区报价/快照。
-test('2026-12-03：rating 分级筛选豁免「有报价」限制（成人游戏国区多不可售）', async () => {
+// 2026-12-03（所有者要求「彻底放开」）：/api/games 默认不再要求「有国区快照/报价」，compact 也走 left join。
+test('2026-12-03：列表默认放开（不要求有报价/快照）', async () => {
   const { readFileSync } = await import('node:fs');
   const repo = readFileSync('src/store/games-repository.js', 'utf8');
-  assert.match(repo, /const ratingExempt = rating === 'adult'/, 'rating 豁免标记');
-  assert.match(repo, /!unreleased && !ratingExempt\) rmConds\.unshift/, '成人筛选时不加「有快照」限制');
-  assert.match(repo, /unreleased \|\| ratingExempt \? rmFromFull : rmFromCompact/, 'compact 也走 left join');
+  assert.match(repo, /const rmFromList = rmFromFull;/, 'compact 统一 left join');
+  assert.ok(!repo.includes("rmConds.unshift('rs.game_id is not null')"), '不再按「有快照」过滤');
   const pg = readFileSync('src/store/pg.js', 'utf8');
   assert.match(pg, /g\.explicit_flag,/, 'GAME_SELECT 返回 explicit_flag');
 });
