@@ -1,0 +1,36 @@
+{
+  "version": "2.33.26",
+  "tag": "v2.33.26",
+  "targets": [
+    "app"
+  ],
+  "image": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals",
+  "registryTag": "2.33.26",
+  "ci": {
+    "docker_hub": "success",
+    "docker_tcr": "success"
+  },
+  "ciRuns": {
+    "docker_hub": 47057288709,
+    "docker_tcr": 47057288649
+  },
+  "scope": [
+    "HD"
+  ],
+  "notes": "列表彻底放开：/api/games 不再要求有国区快照/报价（compact 也 left join）。只发 app。",
+  "builtAt": "2026-12-03T05:59:00Z",
+  "release": {
+    "status": "success",
+    "releasedAt": "2026-12-03T07:55:46Z",
+    "by": "steamdeals-release",
+    "targets": [
+      "app"
+    ],
+    "appImage": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.26",
+    "schedulerImage": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.17",
+    "siteVersion": "2.33.26",
+    "previousVersion": "2.33.25",
+    "rollbackPoint": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.25",
+    "notes": "app 15:55:46 成功；验证 /api/games total 202,891（放开前 8,331）"
+  }
+}
