@@ -314,9 +314,12 @@ export async function gameSearch(
   const rmConds = useReadModel ? [...conds] : null;
   // DA 批：unreleased 筛选需要「无报价/无历史的未来游戏」也可见——读模型的「有历史/有报价」限制
   // （非 compact 的 rs.game_id is not null / compact 的内连接）在该筛选下豁免，改用 left join + 不 unshift。
-  if (rmConds && !compact && !unreleased) rmConds.unshift('rs.game_id is not null');
+  // 2026-12-03（所有者反馈「手机端色情筛选不正常」）：rating 分级筛选同样豁免——成人游戏国区绝大多数
+  // 不可售（无 snapshot/报价），叠加「有报价」限制后只剩个位数，用户看不到全部成人游戏。
+  const ratingExempt = rating === 'adult' || rating === 'explicit' || rating === 'mature' || rating === 'none';
+  if (rmConds && !compact && !unreleased && !ratingExempt) rmConds.unshift('rs.game_id is not null');
   const rmWhereStr = rmConds ? 'where ' + rmConds.join(' and ') : null;
-  const rmFromList = unreleased ? rmFromFull : rmFromCompact;
+  const rmFromList = unreleased || ratingExempt ? rmFromFull : rmFromCompact;
   const rmSort =
     sort === 'name'
       ? 'name asc'

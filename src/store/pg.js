@@ -1764,6 +1764,8 @@ export const GAME_SELECT = `select g.id,
             g.required_age,
             g.adult_flag,
             g.mature_flag,
+            -- 2026-12-03（FT 批遗留）：显式分级标记——App 的 18+ 角标与 rating=explicit 筛选用
+            g.explicit_flag,
             g.steam_checked_at,
             -- CW 批（docs/ADMIN-GAME-POPUP.md §3）：后台游戏详情弹窗用（封面/发售日期/Steam 评测数）；
             -- release_date 按 YYYY-MM-DD 字符串语义走 ::text，避免 date 对象序列化成时区偏移的 ISO 串
@@ -1844,6 +1846,8 @@ export const GAME_SELECT_RM = `select g.id,
             g.required_age,
             g.adult_flag,
             g.mature_flag,
+            -- 2026-12-03（FT 批遗留）：显式分级标记——App 的 18+ 角标与 rating=explicit 筛选用
+            g.explicit_flag,
             g.steam_checked_at,
             rs.price_cents as current_low,
             rs.currency,

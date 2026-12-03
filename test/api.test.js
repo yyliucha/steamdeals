@@ -2070,3 +2070,14 @@ test('FJ：dueGroupSteps 到期判定纯函数——从未跑过视为到期，�
   r = dueGroupSteps(steps, { jobs: [{ name: 'steam-status', lastRunAt: 'not-a-date' }] });
   assert.equal(r.due.length, 2, '非法时间视为没跑过');
 });
+
+// 2026-12-03（所有者反馈「手机端色情筛选不正常」）：rating 分级筛选不再要求游戏有国区报价/快照。
+test('2026-12-03：rating 分级筛选豁免「有报价」限制（成人游戏国区多不可售）', async () => {
+  const { readFileSync } = await import('node:fs');
+  const repo = readFileSync('src/store/games-repository.js', 'utf8');
+  assert.match(repo, /const ratingExempt = rating === 'adult'/, 'rating 豁免标记');
+  assert.match(repo, /!unreleased && !ratingExempt\) rmConds\.unshift/, '成人筛选时不加「有快照」限制');
+  assert.match(repo, /unreleased \|\| ratingExempt \? rmFromFull : rmFromCompact/, 'compact 也走 left join');
+  const pg = readFileSync('src/store/pg.js', 'utf8');
+  assert.match(pg, /g\.explicit_flag,/, 'GAME_SELECT 返回 explicit_flag');
+});
