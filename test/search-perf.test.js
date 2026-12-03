@@ -137,11 +137,11 @@ test('DX：gameSearch count 合并——一次查询拿 total、与 count(*) 一
     const counted = await q(
       `select count(*)::int as n from games g
         left join game_region_snapshot rs on rs.game_id = g.id and rs.region = $1
-       where rs.game_id is not null and not g.deleted and not g.adult_flag and g.blocked = false`,
+       where not g.deleted and not g.adult_flag and g.blocked = false`,
       ['cn'],
     );
-    assert.equal(base.total, counted.rows[0].n, 'total 与独立 count(*) 一致（3 款：2 正常 + 1 禁用被排除）');
-    assert.equal(base.total, 2);
+    assert.equal(base.total, counted.rows[0].n, 'total 与独立 count(*) 一致（2026-12-03 放开后含无报价：3 款）');
+    assert.equal(base.total, 3);
     assert.ok(base.rows.every((r) => !('total_rows' in r)), '窗口列不随行返回（响应契约不变）');
 
     // 关键词：候选查询 1 + 合并 rows 1 = 2 条 SQL（合并前是 3 条）；total 精确
@@ -153,7 +153,7 @@ test('DX：gameSearch count 合并——一次查询拿 total、与 count(*) 一
     // 空页（offset 越界）：rows 空 → 回落 count 查询，total 仍精确
     const emptyPage = await db.gameSearch(countingQ, { region: 'cn', page: 99, pageSize: 20 });
     assert.equal(emptyPage.rows.length, 0);
-    assert.equal(emptyPage.total, 2, '空页回落 count 查询后 total 精确');
+    assert.equal(emptyPage.total, 3, '空页回落 count 查询后 total 精确');
     assert.equal(stats.countFallback, 1, '空页执行 1 次 count 回落');
   } finally {
     await store.close();
