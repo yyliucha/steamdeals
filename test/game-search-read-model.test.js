@@ -273,8 +273,9 @@ test('禁用/回收站里的游戏不出现在列表（验收 8）；成人 hide
     assert.ok(!rmIds.includes(String(ids.blocked)), '禁用不进列表');
     assert.ok(!rmIds.includes(String(ids.deleted)), '回收站不进列表');
     assert.ok(!rmIds.includes(String(ids.adult)), '成人默认 hide');
-    assert.ok(!rmIds.includes(String(ids.usOnly)), 'us 区报价不进入 cn 列表');
-    assert.equal(rm.total, 4, 'cs/portal/dlc/fresh 四款可见');
+    // 2026-12-03（彻底放开）：us 区报价游戏在 cn 列表也可见（只是无 cn 价）
+    assert.ok(rmIds.includes(String(ids.usOnly)), 'us 区报价游戏在 cn 列表可见（无价）');
+    assert.equal(rm.total, 5, 'cs/portal/dlc/fresh/usOnly 五款可见');
   } finally {
     delete process.env.READ_MODEL;
     await store.close();

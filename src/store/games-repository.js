@@ -191,7 +191,9 @@ export async function gameSearch(
   const rankPrefix = rankExpr ? `${rankExpr} asc, ` : '';
   const conds = [
     // DA 批：unreleased 筛选要能看到「无报价/无历史的未来游戏」，豁免 legacy 的 daily_prices 前置条件
-    ...(useReadModel || unreleased ? [] : ['exists (select 1 from daily_prices d where d.game_id = g.id and d.region = $1)']),
+    // 2026-12-03（所有者要求「彻底放开」）：legacy 路径也不再要求「有日价格」——与 readmodel 路径一致；
+    // 折扣/免费/史低等筛选各自带条件，不依赖这层。$1（region）仍需被引用，否则 pglite 报参数类型未知。
+    ...(unreleased ? [] : ['$1::text is not null']),
     'not g.deleted',
     // 2026-12-02 所有者要求：前台不展示「已下架（delisted）/彻底消失（removed）」的游戏；
     // 锁区（region_locked）保留显示（用户明确「锁区正常显示，下架的不要」）。
