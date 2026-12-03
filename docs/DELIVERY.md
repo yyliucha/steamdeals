@@ -260,6 +260,12 @@ Steam 重任务（价格/目录/回填/热度/改名/状态判定）与后台手
 - 踩坑记录（供技能参考）：① `ssh-keygen -N '""'` 会让私钥真带密码 `""`，无交互登录报 `Permission denied (publickey)`，必须 `-N ''`；② deploy 用户的 `authorized_keys` 在 `/home/deploy/.ssh/`，但 data 目录在 `/home/ubuntu/steamdeals/data`（家目录 750），deploy 无法穿越 → 需 `chmod o+x` 或 ACL；③ `put-app.sh` 文件名校验失败时不读 stdin，SSH 管道会悬挂，验证时用 `</dev/null`。
 
 
+### 当前状态（2026-12-03，v2.33.25 已发布——reset-explicit）
+
+- 本批范围：**HC**（reset-explicit 接口：重置误标的 explicit_flag，配合分级回填恢复严格口径）。
+- CI：docker-hub `47040498110` / docker-tcr `47040498168`（首次 test flaky + publish 超时，重跑后双 success）。
+- 发布：app **14:17:45** 成功；回滚点 `2.33.24`。
+
 ### 当前状态（2026-12-03，v2.33.24 已发布——成人筛选修复）
 
 - 本批范围：**HB**（成人/色情分级筛选豁免「有报价」限制 + GAME_SELECT 返回 explicit_flag）。

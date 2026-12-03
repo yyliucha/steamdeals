@@ -1,0 +1,36 @@
+{
+  "version": "2.33.25",
+  "tag": "v2.33.25",
+  "targets": [
+    "app"
+  ],
+  "image": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals",
+  "registryTag": "2.33.25",
+  "ci": {
+    "docker_hub": "success",
+    "docker_tcr": "success"
+  },
+  "ciRuns": {
+    "docker_hub": 47040498110,
+    "docker_tcr": 47040498168
+  },
+  "scope": [
+    "HC"
+  ],
+  "notes": "reset-explicit 接口：把误标的 explicit_flag 全部重置为 false，之后 rating-backfill strict 分支重采 descriptor 4/ESRB AO。只发 app。",
+  "builtAt": "2026-12-03T05:45:00Z",
+  "release": {
+    "status": "success",
+    "releasedAt": "2026-12-03T06:17:45Z",
+    "by": "steamdeals-release",
+    "targets": [
+      "app"
+    ],
+    "appImage": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.25",
+    "schedulerImage": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.17",
+    "siteVersion": "2.33.25",
+    "previousVersion": "2.33.24",
+    "rollbackPoint": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.24",
+    "notes": "app 14:17:45 成功（首发 tcr 测试失败 + publish 超时，均重跑通过）"
+  }
+}
