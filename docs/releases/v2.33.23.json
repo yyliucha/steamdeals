@@ -1,0 +1,36 @@
+{
+  "version": "2.33.23",
+  "tag": "v2.33.23",
+  "targets": [
+    "app"
+  ],
+  "image": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals",
+  "registryTag": "2.33.23",
+  "ci": {
+    "docker_hub": "success",
+    "docker_tcr": "success"
+  },
+  "ciRuns": {
+    "docker_hub": 47021935104,
+    "docker_tcr": 47021935003
+  },
+  "scope": [
+    "HA"
+  ],
+  "notes": "详情页截图/视频走服务器代理 /img/proxy（白名单 .steamstatic.com，图片内存缓存、视频只转发）。只发 app。",
+  "builtAt": "2026-12-03T03:05:00Z",
+  "release": {
+    "status": "success",
+    "releasedAt": "2026-12-03T03:17:09Z",
+    "by": "steamdeals-release",
+    "targets": [
+      "app"
+    ],
+    "appImage": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.23",
+    "schedulerImage": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.17",
+    "siteVersion": "2.33.23",
+    "previousVersion": "2.33.22",
+    "rollbackPoint": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.22",
+    "notes": "app 11:17:09 成功；/img/proxy 实测 200 + 257KB jpeg"
+  }
+}

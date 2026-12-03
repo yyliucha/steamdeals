@@ -260,6 +260,13 @@ Steam 重任务（价格/目录/回填/热度/改名/状态判定）与后台手
 - 踩坑记录（供技能参考）：① `ssh-keygen -N '""'` 会让私钥真带密码 `""`，无交互登录报 `Permission denied (publickey)`，必须 `-N ''`；② deploy 用户的 `authorized_keys` 在 `/home/deploy/.ssh/`，但 data 目录在 `/home/ubuntu/steamdeals/data`（家目录 750），deploy 无法穿越 → 需 `chmod o+x` 或 ACL；③ `put-app.sh` 文件名校验失败时不读 stdin，SSH 管道会悬挂，验证时用 `</dev/null`。
 
 
+### 当前状态（2026-12-03，v2.33.23 已发布——媒体代理）
+
+- 本批范围：**HA**（详情页截图/视频走服务器代理 /img/proxy；CDN 国内直连不通）。
+- CI：docker-hub `47021935104` / docker-tcr `47021935003` 双 success。
+- 发布：app **11:17:09** 成功；回滚点 `2.33.22`。
+- 验证：`/img/proxy` 实测 200 + 257KB jpeg（服务器可访问 Steam CDN）。
+
 ### 当前状态（2026-12-02，v2.33.22 已发布——详情页媒体区）
 
 - 本批范围：**GZ**（后台游戏详情页官方截图/预告片：games.screenshots/movies jsonb + 弹窗媒体区）。
