@@ -143,3 +143,17 @@ test('2026-12-02：官方截图/预告片——normalize 提取 + 写库 + 弹�
   assert.match(dlg, /gdd-movies/, '弹窗视频区');
   assert.match(dlg, /<video[\s\S]{0,80}controls/, '视频可播放');
 });
+
+// 2026-12-02（所有者反馈：截图直连打不开）：Steam CDN 国内浏览器不通 → 媒体一律走服务器代理。
+test('2026-12-02：媒体代理 /img/proxy（白名单 + 前端 mediaUrl）', async () => {
+  const { readFileSync } = await import('node:fs');
+  const srv = readFileSync('src/server.js', 'utf8');
+  assert.match(srv, /path === '\/img\/proxy'/, '媒体代理路由');
+  assert.match(srv, /isAllowedSteamImageUrl\(target\)/, '白名单校验（.steamstatic.com）');
+  assert.match(srv, /isVideo/, '视频不缓存只转发');
+  const dlg = readFileSync('frontend/src/components/GameDetailDialog.vue', 'utf8');
+  assert.match(dlg, /function mediaUrl\(u\)/, '前端 mediaUrl 函数');
+  assert.match(dlg, /\/img\/proxy\?url=/, '媒体走代理');
+  assert.match(dlg, /mediaUrl\(s\.thumb \|\| s\.full\)/, '截图走代理');
+  assert.match(dlg, /mediaUrl\(m\.mp4\)/, '视频走代理');
+});

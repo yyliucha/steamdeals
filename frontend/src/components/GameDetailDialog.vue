@@ -77,15 +77,15 @@
             :key="`m${i}`"
             controls
             preload="none"
-            :poster="m.thumb || undefined"
+            :poster="m.thumb ? mediaUrl(m.thumb) : undefined"
           >
-            <source v-if="m.mp4" :src="m.mp4" type="video/mp4">
-            <source v-if="m.webm" :src="m.webm" type="video/webm">
+            <source v-if="m.mp4" :src="mediaUrl(m.mp4)" type="video/mp4">
+            <source v-if="m.webm" :src="mediaUrl(m.webm)" type="video/webm">
           </video>
         </div>
         <div v-if="screenshots.length" class="gdd-shots">
-          <a v-for="(s, i) in screenshots" :key="`s${i}`" :href="s.full || s.thumb" target="_blank" rel="noopener" :title="`截图 ${i + 1}`">
-            <img :src="s.thumb || s.full" :alt="`截图 ${i + 1}`" loading="lazy">
+          <a v-for="(s, i) in screenshots" :key="`s${i}`" :href="mediaUrl(s.full || s.thumb)" target="_blank" rel="noopener" :title="`截图 ${i + 1}`">
+            <img :src="mediaUrl(s.thumb || s.full)" :alt="`截图 ${i + 1}`" loading="lazy">
           </a>
         </div>
       </div>
@@ -132,6 +132,11 @@ const game = ref(null);
 // 2026-12-02（所有者要求）：官方截图/预告片（后端 games.screenshots / games.movies，jsonb 数组）
 const screenshots = computed(() => (Array.isArray(game.value?.screenshots) ? game.value.screenshots : []));
 const movies = computed(() => (Array.isArray(game.value?.movies) ? game.value.movies : []));
+// 2026-12-02（所有者反馈：截图直连打不开）：Steam CDN（shared.akamai.steamstatic.com）国内浏览器不通，
+// 媒体 URL 一律走服务器代理 /img/proxy（白名单校验 + 内存缓存）。
+function mediaUrl(u) {
+  return u ? `/img/proxy?url=${encodeURIComponent(u)}` : '';
+}
 const dlc = ref(null);
 const coverFailed = ref(false);
 const expanded = ref(false);
@@ -337,4 +342,5 @@ watch(
 .gdd-shots img{width:100%;height:88px;object-fit:cover;display:block;transition:transform .15s}
 .gdd-shots a:hover img{transform:scale(1.04)}
 @media (max-width:640px){.gdd-movies{grid-template-columns:1fr}}</style>
+
 

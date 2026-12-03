@@ -1658,6 +1658,42 @@ export function createApiServer({
         return;
       }
 
+      // ---- 2026-12-02（所有者要求：详情页官方截图/预告片）：通用 Steam 媒体代理 ----
+      // 截图/视频 URL 来自 shared.akamai.steamstatic.com，国内浏览器直连不通；由服务器经代理取回。
+      // 白名单与封面一致（https + .steamstatic.com），防 SSRF；图片走内存缓存，视频不缓存只转发。
+      if (path === '/img/proxy' && req.method === 'GET') {
+        const target = String(url.searchParams.get('url') ?? '');
+        if (!isAllowedSteamImageUrl(target)) return json(res, 400, { error: 'bad url' });
+        const isVideo = /\.(mp4|webm)(\?|$)/i.test(target);
+        const key = 'proxy:' + target;
+        if (!isVideo) {
+          const hot = memoGetImage(key);
+          if (hot) {
+            res.writeHead(200, { 'content-type': hot.contentType, 'content-length': hot.body.length, 'cache-control': 'public, max-age=86400' });
+            res.end(hot.body);
+            return;
+          }
+        }
+        try {
+          const fetcher = imageFetch ?? (await import('./http.js')).fetchBuffer;
+          const got = await fetcher(target, { timeoutMs: 30000 });
+          const body = got?.body;
+          const type = got?.contentType || (isVideo ? 'video/mp4' : 'image/jpeg');
+          if (body?.length && body.length <= 20 * 1024 * 1024) {
+            if (!isVideo) memoPutImage(key, { contentType: type, body });
+            res.writeHead(200, { 'content-type': type, 'content-length': body.length, 'cache-control': 'public, max-age=86400' });
+            res.end(body);
+            return;
+          }
+          res.writeHead(404);
+          res.end();
+        } catch {
+          res.writeHead(404);
+          res.end();
+        }
+        return;
+      }
+
       // ---- CO-5/B4-2 第七轮（docs/DESIGN-AUDIT.md B4）：site 域主段路由已抽到 src/routes/site.js ----
       // 调用位置不能动：必须在认证上下文（user/requireUser/requireAdmin）就绪后的主段
       // （401/403 语义依赖该位置，原位置语义，移动 = 改契约）；本域无跨模块共享状态
