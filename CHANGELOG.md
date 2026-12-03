@@ -1,3 +1,11 @@
+## [2.33.25] - 2026-12-03
+
+explicit 分级数据修复接口（HC）。⚙️ 1 条 → 小版本，2.33.24 → 2.33.25 连续递增。
+
+### 新增
+
+- **reset-explicit 接口（HC）**：`POST /api/admin/games/reset-explicit` —— 把 `explicit_flag` 全部重置为 `false`。历史回填把宽口径（`adult_flag`）误写进严格标记，导致「色情」筛选 = 「成人」（8,331 条全 true）。重置后 `rating-backfill` 的 strict 分支（候选 = adult_flag=true 且 explicit_flag=false）会重采 **descriptor 4 / ESRB AO**，恢复严格口径。
+- 审计日志 `api.game_reset_explicit`；重置后列表/详情缓存立即失效。
 ## [2.33.24] - 2026-12-03
 
 成人/色情筛选修复（HB）。⚙️ 1 条 → 小版本，2.33.23 → 2.33.24 连续递增。
@@ -4070,6 +4078,7 @@ Steam 封面图多路兜底（线上图片 404 的修复）。
 - ITAD 响应结构按官方文档实现，尚未用真实 key 验证。
 - 无失败熔断：某源持续 403 时仍需人工关闭。
 - 无前端界面，当前只有 CLI。
+
 
 
 

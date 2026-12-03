@@ -195,6 +195,19 @@ export async function handleAdminGamesAdmin(ctx) {
     return true;
   }
 
+  // 2026-12-03（所有者要求「数据要完全正确」）：重置 explicit_flag——历史回填把宽口径（adult_flag）
+  // 误写进严格标记，导致「色情」筛选 = 「成人」（8,331 条全 true）。全部置 false 后，
+  // rating-backfill 的 strict 分支（候选 = adult_flag=true 且 explicit_flag=false）会重采 descriptor 4 / ESRB AO。
+  if (path === '/api/admin/games/reset-explicit' && req.method === 'POST') {
+    if (!requireAdmin()) return true;
+    const r = await q('update games set explicit_flag = false where explicit_flag');
+    invalidateAdminGamesCache();
+    invalidateListCache();
+    logger?.info('api.game_reset_explicit', { reset: r.rowCount, by: user.username });
+    json(res, 200, { ok: true, reset: r.rowCount });
+    return true;
+  }
+
   // 批量同步（2026-12-01 所有者要求「支持多选」）：串行逐条，单次上限 50。
   if (path === '/api/admin/games/sync-batch' && req.method === 'POST') {
     if (!requireAdmin()) return true;

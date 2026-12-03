@@ -312,3 +312,12 @@ test('价格档位：后端 hist_low + 前端 priceTierOf', async () => {
   assert.match(vue, /史低<\/el-tag>/, '史低（小幅破新低）标签');
 });
 
+
+// 2026-12-03（所有者要求「数据要完全正确」）：重置 explicit_flag（历史误标全 true → 色情筛选=成人）。
+test('2026-12-03：reset-explicit 接口存在且只重置 explicit_flag', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync('src/routes/admin-games.js', 'utf8');
+  assert.match(src, /path === '\/api\/admin\/games\/reset-explicit'/, '重置接口');
+  assert.match(src, /update games set explicit_flag = false where explicit_flag/, '只把 true 重置为 false');
+  assert.match(src, /api\.game_reset_explicit/, '审计日志');
+});
