@@ -1,0 +1,36 @@
+{
+  "version": "2.33.24",
+  "tag": "v2.33.24",
+  "targets": [
+    "app"
+  ],
+  "image": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals",
+  "registryTag": "2.33.24",
+  "ci": {
+    "docker_hub": "success",
+    "docker_tcr": "success"
+  },
+  "ciRuns": {
+    "docker_hub": 47035371044,
+    "docker_tcr": 47035371162
+  },
+  "scope": [
+    "HB"
+  ],
+  "notes": "成人/色情分级筛选豁免「有报价」限制（成人游戏国区多不可售）+ GAME_SELECT 返回 explicit_flag。只发 app。",
+  "builtAt": "2026-12-03T06:00:00Z",
+  "release": {
+    "status": "success",
+    "releasedAt": "2026-12-03T05:03:01Z",
+    "by": "steamdeals-release",
+    "targets": [
+      "app"
+    ],
+    "appImage": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.24",
+    "schedulerImage": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.17",
+    "siteVersion": "2.33.24",
+    "previousVersion": "2.33.23",
+    "rollbackPoint": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.23",
+    "notes": "app 13:03:01 成功；验证 rating=adult total 20→8331"
+  }
+}
