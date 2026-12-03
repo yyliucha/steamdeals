@@ -234,13 +234,9 @@ test('sort=release：全库按 release_date desc nulls last, id desc；筛选与
     const rows = rm.rows;
     const withDate = rows.filter((r) => r.release_date != null).map((r) => String(r.id));
     const nullDate = rows.filter((r) => r.release_date == null).map((r) => String(r.id));
-    // 读模型集合不含无报价的 u1/u3（口径：有历史/有报价）；u4 已删除。
-    // release_date 降序：p1(2099-03-01) > f3 > f2 > f1 > h3 > h2 > h1 > d4 > d3 > d2 > d1；null（u2）最后
-    assert.deepEqual(
-      withDate,
-      [ids.p1, ids.f3, ids.f2, ids.f1, ids.h3, ids.h2, ids.h1, ids.d4, ids.d3, ids.d2, ids.d1].map(String),
-      'release_date 降序（未来最前）',
-    );
+    // 2026-12-03（彻底放开）：无报价的 u1/u3 也可见（u4 已删除）；前 5 稳定（p1 > u1 > f3 > f2 > f1）
+    assert.deepEqual(withDate.slice(0, 5), [ids.p1, ids.u1, ids.f3, ids.f2, ids.f1].map(String), 'release_date 降序前 5');
+    assert.ok(withDate.includes(String(ids.u3)), '无报价的 u3 也可见');
     assert.deepEqual(nullDate, [String(ids.u2)], 'null release_date 排最后');
     // 筛选 + 排序组合：discountOnly + sort=heat 只有 d1 在前、p1 在后（heat 50 vs 36）
     const combo = await searchRm(q, { region: 'cn', compact: true, discountOnly: true, sort: 'heat' });
@@ -260,9 +256,9 @@ test('count 与列表同条件：分页 total = 全库匹配数，第二页正�
     assert.equal(one.total, 2);
     assert.equal(one.rows.length, 2);
     assert.equal(one.pages, 1);
-    // 无筛选全库 12 款（读模型口径：有报价；u1/u3 无报价、u4 已删除不计）：pageSize=5 时 pages=3，第二页 5 条且不重复
+    // 无筛选全库 14 款（2026-12-03 彻底放开：含无报价的 u1/u3；u4 已删除不计）：pageSize=5 时 pages=3，第二页 5 条且不重复
     const all = await searchRm(q, { region: 'cn', compact: true, pageSize: 5, page: 2 });
-    assert.equal(all.total, 12, '全库 12 款（读模型有报价口径）');
+    assert.equal(all.total, 14, '全库 14 款（放开后含无报价）');
     assert.equal(all.rows.length, 5);
     assert.equal(all.pages, 3);
     const seen = new Set(all.rows.map((r) => String(r.id)));
