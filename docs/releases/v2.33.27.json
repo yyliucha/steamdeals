@@ -1,0 +1,36 @@
+{
+  "version": "2.33.27",
+  "tag": "v2.33.27",
+  "targets": [
+    "app"
+  ],
+  "image": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals",
+  "registryTag": "2.33.27",
+  "ci": {
+    "docker_hub": "success",
+    "docker_tcr": "success"
+  },
+  "ciRuns": {
+    "docker_hub": 47247105347,
+    "docker_tcr": 47247105273
+  },
+  "scope": [
+    "HE"
+  ],
+  "notes": "去掉「色情游戏」筛选入口（Home.vue PC 按钮/移动 chip/抽屉组）；后端 rating 参数保留。只发 app。",
+  "builtAt": "2026-12-04T02:22:00Z",
+  "release": {
+    "status": "success",
+    "releasedAt": "2026-12-04T02:22:11Z",
+    "by": "steamdeals-release",
+    "targets": [
+      "app"
+    ],
+    "appImage": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.27",
+    "schedulerImage": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.17",
+    "siteVersion": "2.33.27",
+    "previousVersion": "2.33.26",
+    "rollbackPoint": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.26",
+    "notes": "app 10:22:11 成功（去掉色情游戏筛选入口）"
+  }
+}

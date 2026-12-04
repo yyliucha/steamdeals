@@ -260,6 +260,13 @@ Steam 重任务（价格/目录/回填/热度/改名/状态判定）与后台手
 - 踩坑记录（供技能参考）：① `ssh-keygen -N '""'` 会让私钥真带密码 `""`，无交互登录报 `Permission denied (publickey)`，必须 `-N ''`；② deploy 用户的 `authorized_keys` 在 `/home/deploy/.ssh/`，但 data 目录在 `/home/ubuntu/steamdeals/data`（家目录 750），deploy 无法穿越 → 需 `chmod o+x` 或 ACL；③ `put-app.sh` 文件名校验失败时不读 stdin，SSH 管道会悬挂，验证时用 `</dev/null`。
 
 
+### 当前状态（2026-12-04，v2.33.27 已发布——去掉色情游戏筛选入口）
+
+- 本批范围：**HE**（Home.vue PC 按钮 / 移动 chip / 筛选抽屉组三处移除「色情游戏」筛选；后端 rating 参数保留）。
+- CI：docker-hub `47247105347` / docker-tcr `47247105273` 双 success。
+- 发布：app **10:22:11** 成功；回滚点 `2.33.26`。
+- 在途：**v2.33.28**（待回填纳入缺截图候选）。
+
 ### 当前状态（2026-12-03，v2.33.26 已发布——列表彻底放开）
 
 - 本批范围：**HD**（/api/games 不再要求有国区快照/报价；legacy + readmodel/compact 两条路径一致）。
