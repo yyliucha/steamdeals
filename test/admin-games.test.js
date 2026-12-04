@@ -322,16 +322,22 @@ test('2026-12-03：reset-explicit 接口存在且只重置 explicit_flag', async
   assert.match(src, /api\.game_reset_explicit/, '审计日志');
 });
 
-// 2026-12-04（所有者要求）：免登录分享链接——前台弹窗 + 后台游戏目录行都能生成。
-test('2026-12-04：分享链接——/share/game/:appid 免登录页 + 前后台分享按钮', async () => {
+// 2026-12-04（所有者要求：分享链接可设置失效时间/立即失效）：token 制 + 过期 + 撤销；旧链接全部失效。
+test('2026-12-04：分享链接 token 制——创建/公开读/撤销/旧链接失效', async () => {
   const { readFileSync } = await import('node:fs');
+  const share = readFileSync('src/routes/share.js', 'utf8');
+  assert.match(share, /share_links/, 'share_links 表');
+  assert.match(share, /randomBytes\(16\)/, '生成随机 token');
+  assert.match(share, /revoked_at/, '撤销字段');
+  assert.match(share, /expires_at/, '过期字段');
+  assert.match(share, /410/, '失效/过期返回 410');
+  const pg = readFileSync('src/store/pg.js', 'utf8');
+  assert.match(pg, /create table if not exists share_links/, '表 DDL');
   const router = readFileSync('frontend/src/router/index.js', 'utf8');
-  assert.match(router, /path: '\/share\/game\/:appid'/, '分享页路由');
-  const share = readFileSync('frontend/src/pages/ShareGame.vue', 'utf8');
-  assert.match(share, /\/api\/games\/\$\{appid\.value\}/, '分享页拉公开详情接口');
-  assert.match(share, /mediaUrl/, '分享页展示媒体');
-  const dlg = readFileSync('frontend/src/components/GameDetailDialog.vue', 'utf8');
-  assert.match(dlg, /function copyShareLink/, '前台弹窗分享按钮');
-  const admin = readFileSync('frontend/src/pages/AdminModules.vue', 'utf8');
-  assert.match(admin, /function copyGameShareLink/, '后台行分享按钮');
+  assert.match(router, /path: '\/share\/:token'/, 'token 分享页路由');
+  assert.ok(!/path: '\/share\/game\/:appid'/.test(router), '旧的无 token 路由已删（存量链接失效）');
+  const panel = readFileSync('frontend/src/components/ShareLinksPanel.vue', 'utf8');
+  assert.match(panel, /admin\/shares/, '后台列表接口');
+  assert.match(panel, /revoke/, '立即失效按钮');
 });
+

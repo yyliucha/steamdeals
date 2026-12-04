@@ -6,7 +6,8 @@ import { useRoute } from 'vue-router';
 import { ElMessage } from 'element-plus';
 
 const route = useRoute();
-const appid = computed(() => String(route.params.appid ?? '').replace(/[^\d]/g, ''));
+// 2026-12-04（所有者要求：链接可失效）：改为 token 制（32 位 hex），旧的无 token 链接已失效。
+const token = computed(() => String(route.params.token ?? '').replace(/[^a-f0-9]/g, ''));
 const loading = ref(true);
 const error = ref('');
 const game = ref(null);
@@ -41,13 +42,13 @@ async function copyLink() {
 }
 
 onMounted(async () => {
-  if (!appid.value) {
-    error.value = '缺少 AppID';
+  if (!token.value) {
+    error.value = '分享链接无效';
     loading.value = false;
     return;
   }
   try {
-    const r = await fetch(`/api/games/${appid.value}?region=cn`, { credentials: 'same-origin' });
+    const r = await fetch(`/api/share/${token.value}`, { credentials: 'same-origin' });
     if (!r.ok) {
       error.value = r.status === 404 ? '游戏不存在或已下架' : `加载失败（HTTP ${r.status}）`;
       return;
@@ -162,3 +163,5 @@ onMounted(async () => {
 .share-foot{max-width:980px;margin:30px auto 20px;padding:0 20px;display:flex;justify-content:space-between;color:#7d8fa3;font-size:12px;border-top:1px solid #25303d;padding-top:12px}
 @media (max-width:720px){.share-card{flex-direction:column}.share-cover{width:auto;height:150px}.share-movies{grid-template-columns:1fr}}
 </style>
+
+

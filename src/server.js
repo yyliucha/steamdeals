@@ -166,6 +166,7 @@ import { handleAdminImagesAdmin } from './routes/admin-images.js';
 // invalidateListCache（DX 批前台缓存）、adminCacheTtlMs 经 ctx 按引用/值传入（语义共享，
 // 勿改成拷贝）；/api/games/* 公开区已随 B4 #21 拆到 routes/games.js，本域不碰。
 import { handleAdminGamesAdmin } from './routes/admin-games.js';
+import { handleShare } from './routes/share.js';
 // DX 批（docs/SEARCH-FIX-PERF.md §DX）：前台列表/搜索短 TTL 内存缓存（纯逻辑，测试锁语义）。
 import { createListCache } from './search-cache.js';
 
@@ -1784,6 +1785,22 @@ export function createApiServer({
       )
         return;
 
+      // 2026-12-04（所有者要求：分享链接可失效/立即失效）：token 制分享路由（创建/公开读/列表/撤销）。
+      if (
+        await handleShare({
+          path,
+          req,
+          res,
+          url,
+          q,
+          logger,
+          json,
+          readBody,
+          requireAdmin,
+          user,
+        })
+      )
+        return;
       // ---- CO-5/B4-2 第十轮（docs/DESIGN-AUDIT.md B4）：admin-settings 域管理段路由已抽到
       // src/routes/admin-settings.js。调用位置不能动：必须在 requireAdmin 就绪之后的管理段
       // （401/403 语义依赖该位置；调用点取本域最早路由 /api/admin/version 的原位置）。
@@ -2438,3 +2455,5 @@ export function startApiServer({
 }
 
 export { join };
+
+
