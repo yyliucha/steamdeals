@@ -24,17 +24,15 @@ const read = (rel) => readFileSync(new URL(rel, import.meta.url), 'utf8');
 const HOME = '../frontend/src/pages/Home.vue';
 const ADMIN = '../frontend/src/pages/AdminModules.vue';
 
-test('FI/FT：Home.vue 色情游戏入口存在但按 siteAdultDisplay 显隐（hide 不显示，badge/show 显示）', () => {
+// 2026-12-04（所有者要求）：彻底放开后去掉「色情游戏」筛选入口——成人/色情游戏默认可见，
+// 不再需要单独的「只看色情游戏」开关（PC 按钮 / 移动 chip / 筛选抽屉组三处全部移除）。
+test('2026-12-04：Home.vue 不再有「色情游戏」筛选入口（彻底放开）', () => {
   const home = read(HOME);
-  // 这条断言守的是：前台有色情游戏入口（FG 已由本批覆盖），但显示条件绑定站点策略——
-  // PC 按钮 / 移动 chip / 筛选抽屉组三处都是 v-if siteAdultDisplay!=='hide'；
-  // hide（默认，大陆合规）时任何入口都不渲染。把任一处 v-if 去掉都应红。
-  assert.match(home, /aria-label="色情游戏筛选"/, 'PC 工具栏有色情游戏按钮');
-  assert.match(home, /siteAdultDisplay!=='hide'/, '入口显隐绑定站点策略');
-  const pcBtn = home.match(/<el-button v-if="siteAdultDisplay!=='hide'"[^>]*aria-label="色情游戏筛选"/);
-  assert.ok(pcBtn, 'PC 色情游戏按钮 v-if siteAdultDisplay!==\'hide\'');
-  assert.match(home, /v-if="adultFilter && siteAdultDisplay!=='hide'"[^>]*>色情游戏 ✕/, '移动 chip 色情游戏 ✕ 同样按策略显隐');
-  assert.match(home, /v-if="siteAdultDisplay!=='hide'" class="m-filter-group"><label>色情游戏<\/label>/, '移动筛选抽屉色情游戏组按策略显隐');
+  assert.ok(!home.includes('aria-label="色情游戏筛选"'), 'PC 工具栏按钮已删');
+  assert.ok(!home.includes('色情游戏 ✕'), '移动 chip 已删');
+  assert.ok(!home.includes('<label>色情游戏</label>'), '筛选抽屉组已删');
+  // 参数口径保留（API 兼容）：adult=站点策略仍在 loadGames 里
+  assert.match(home, /adult:siteAdultDisplay\.value/, 'adult 仍传站点策略（API 兼容）');
 });
 
 test('FI/FT：Home.vue loadGames 恒传 adult=站点策略；rating=explicit 仅在非 hide 且选中色情游戏时', () => {
