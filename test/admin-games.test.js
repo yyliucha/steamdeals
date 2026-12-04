@@ -321,3 +321,17 @@ test('2026-12-03：reset-explicit 接口存在且只重置 explicit_flag', async
   assert.match(src, /update games set explicit_flag = false where explicit_flag/, '只把 true 重置为 false');
   assert.match(src, /api\.game_reset_explicit/, '审计日志');
 });
+
+// 2026-12-04（所有者要求）：免登录分享链接——前台弹窗 + 后台游戏目录行都能生成。
+test('2026-12-04：分享链接——/share/game/:appid 免登录页 + 前后台分享按钮', async () => {
+  const { readFileSync } = await import('node:fs');
+  const router = readFileSync('frontend/src/router/index.js', 'utf8');
+  assert.match(router, /path: '\/share\/game\/:appid'/, '分享页路由');
+  const share = readFileSync('frontend/src/pages/ShareGame.vue', 'utf8');
+  assert.match(share, /\/api\/games\/\$\{appid\.value\}/, '分享页拉公开详情接口');
+  assert.match(share, /mediaUrl/, '分享页展示媒体');
+  const dlg = readFileSync('frontend/src/components/GameDetailDialog.vue', 'utf8');
+  assert.match(dlg, /function copyShareLink/, '前台弹窗分享按钮');
+  const admin = readFileSync('frontend/src/pages/AdminModules.vue', 'utf8');
+  assert.match(admin, /function copyGameShareLink/, '后台行分享按钮');
+});

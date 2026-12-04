@@ -94,6 +94,7 @@
     <template #footer>
       <div class="gdd-foot">
         <span class="gdd-note">{{ footerNote }}</span>
+        <el-button v-if="appid" @click="copyShareLink">分享</el-button>
         <el-button @click="close">关闭</el-button>
         <a
           v-if="appid"
@@ -114,9 +115,34 @@
 // - deleted 模式（回收站）：详情接口不返回已删除游戏，直接用列表行数据渲染（规格 §5.1 组件复用）；
 // - 无 appid：本地兜底——「未关联 Steam」、按钮禁用、不报错（规格 §2.4/§4）。
 import { computed, nextTick, ref, watch } from 'vue';
+import { ElMessage } from 'element-plus';
 import { fmtDateTime as dateTime } from '../utils/siteTime.js';
 import { formatMoney } from '../utils/money.js';
 import CoverPlaceholder from './CoverPlaceholder.vue';
+
+// 2026-12-04（所有者要求）：生成免登录分享链接（/share/game/:appid，别人不用登录就能看）
+function copyShareLink() {
+  const url = `${location.origin}/share/game/${appid.value}`;
+  const done = () => ElMessage.success('分享链接已复制');
+  const fallback = () => {
+    const ta = document.createElement('textarea');
+    ta.value = url;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-1000px';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      done();
+    } catch {
+      /* ignore */
+    }
+    document.body.removeChild(ta);
+  };
+  if (navigator.clipboard?.writeText) navigator.clipboard.writeText(url).then(done, fallback);
+  else fallback();
+}
 
 const props = defineProps({
   modelValue: { type: Boolean, default: false },

@@ -19,6 +19,8 @@ const router = createRouter({
     // BQ 批（docs/APPEAL-SYSTEM.md §10.4）：邮件内一键处理的确认页（token 在 URL fragment）
     { path: '/appeal/act', name: 'appeal-action', component: AppealActionPage, meta: { title: '申诉快捷处理 · SteamDeals' } },
     { path: '/banned.html', redirect: '/banned' },
+    // 2026-12-04（所有者要求）：免登录分享页——后台/前台「生成分享链接」打开；只读、不需登录。
+    { path: '/share/game/:appid', name: 'share-game', component: () => import('../pages/ShareGame.vue'), meta: { title: '游戏分享 · SteamDeals' } },
     // FY-1（docs/SETTINGS-REDESIGN.md §3.1）：系统设置二级路由——每组独立 URL，可深链、可后退。
     // 未知 group（含缺省 /console/settings）一律回落默认组 sources；组件与 /console 共用 Console.vue。
     {
@@ -53,3 +55,4 @@ router.afterEach((to) => { document.title = to.meta?.title || 'SteamDeals'; });
 // AN 批（docs/UNSAVED-GUARD.md §4.3）：未保存修改的离开提醒——所有路由离开统一过 requestLeave()
 installRouterGuard(router);
 export default router;
+
