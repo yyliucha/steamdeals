@@ -81,7 +81,9 @@ test('查询 token 过滤：纯数字/罗马碎片/虚词不进重叠与 LIKE �
   assert.ok(!ovl.includes('vi'), '罗马碎片不进数组重叠');
   assert.ok(ovl.includes('gta6') && ovl.includes('gtavi'), '组合 token 保留');
   assert.ok(!pats.some((p) => p === '%6%' || p === '%vi%'), '纯数字/罗马碎片不生成 LIKE 模式');
-  assert.ok(pats.includes('%gta%'), '字母碎片生成 LIKE 模式');
+  // 2026-12-04（搜索准确率）：短词（<4）改前缀匹配（gta% 而非 %gta%），减少整片误命中
+  assert.ok(pats.includes('gta%'), '短字母碎片生成前缀 LIKE 模式');
+  assert.ok(!pats.includes('%gta%'), '短词不再用子串模式');
   // xdlc6 缺一个首字母（xdlcs → xdlc）：靠字母碎片 LIKE 兜底命中
   assert.ok(queryLikePatterns(deriveQueryTokens('xdlc6')).includes('%xdlc%'));
 });
