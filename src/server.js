@@ -2249,7 +2249,7 @@ export const FRONTEND_PAGES = [
  * 漏登记时深链/刷新会落到旧 web/ 目录 → 纯文本 not found（与 v2.11.0 `/login` 事故同款）。
  * 只放行「二级设置页」这一层，不做全局通配（未登记路径仍是 404）。
  */
-export const FRONTEND_PAGE_PREFIXES = ['/console/settings/'];
+export const FRONTEND_PAGE_PREFIXES = ['/console/settings/', '/share/'];
 
 /** 该 pathname 是否由 SPA 文档承接（精确白名单 + 参数化前缀）。 */
 export function isFrontendPage(pathname) {
