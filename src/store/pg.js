@@ -3092,18 +3092,19 @@ export async function markBackfilled(q, appids = []) {
  *   （name 为空 / 不含简中）——GetItems 本来就是 schinese，同一批响应顺带写中文名；
  *   改名支不受四态排除影响（free/coming_soon 照样要中文名，rename 时代的候选口径如此）。
  */
-export function backfillCandidateWhere({ includeCooldown = true, includeSkip = true, excludeStates = true, includeRename = false } = {}) {
+export function backfillCandidateWhere({ includeCooldown = true, includeSkip = true, excludeStates = true, includeRename = false, includeScreenshots = false } = {}) {
   const parts = ['g.steam_appid is not null and not g.deleted'];
   if (includeCooldown) parts.push("(g.backfill_at is null or g.backfill_at < now() - interval '1 day')");
   // 2026-12-02 所有者决策 A：「待回填」只算**可能通过回填补齐的内容**——缺描述 / 有价缺图。
   // **不再包含「无报价」**：价格由 steam-prices 单独负责，国区不可售/锁区的游戏永远无价，
   // 把它算进待回填会让数字虚高，且批量同步补完简介/封面后也不会下降（用户实际反馈）。
-  // 2026-12-04（所有者反馈「很多游戏图片和视频没加载」）：加「缺截图」候选——仅对已同步 ok 的游戏
-  // （coming_soon/锁区/下架本来就没有媒体）；回填时同一次 appdetails 顺带写 screenshots/movies。
+  // 2026-12-04（所有者反馈「待回填怎么更多了」）：**缺截图**只作为**回填任务的候选**（includeScreenshots=true，
+  // 回填时顺带写 screenshots/movies），**不进「待回填」统计口径**——否则存量近 20 万款全算进去，指标失真。
   const fills =
     "(g.description is null or g.description = '' " +
-    'or (g.header_image is null and exists (select 1 from offers o where o.game_id = g.id)) ' +
-    "or (g.screenshots is null and g.steam_status = 'ok'))";
+    'or (g.header_image is null and exists (select 1 from offers o where o.game_id = g.id))' +
+    (includeScreenshots ? " or (g.screenshots is null and g.steam_status = 'ok')" : '') +
+    ')';
   if (includeRename) {
     const rename = "(g.name is null or g.name = '' or g.name !~ '[一-龥]')";
     const states = excludeStates ? "coalesce(g.steam_status, '') not in ('free', 'coming_soon', 'region_locked', 'not_found', 'delisted', 'removed')" : 'true';
@@ -3124,10 +3125,11 @@ export function backfillCandidateWhere({ includeCooldown = true, includeSkip = t
  */
 export async function listBackfillCandidates(q, { limit, includeRename = false }) {
   // FP 批 P2（docs/SYNC-HARDENING.md §2）：429 队列优先——上一轮撞 429 的 appid 排最前（attempts 少的先补）
+  // 2026-12-04：回填任务**要补媒体**——候选显式带 includeScreenshots（统计口径默认不含，避免「待回填」虚高）。
   const r = await q(
     `select g.steam_appid from games g ` +
       `left join sync_429_queue sq on sq.steam_appid = g.steam_appid ` +
-      `where ${backfillCandidateWhere({ includeRename })} ` +
+      `where ${backfillCandidateWhere({ includeRename, includeScreenshots: true })} ` +
       `order by (sq.steam_appid is not null) desc, sq.attempts asc nulls last, g.created_at desc nulls last, g.id desc limit $1`,
     [limit],
   );

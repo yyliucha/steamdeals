@@ -147,10 +147,13 @@ test('待回填口径：去掉「无报价」+ 排除下架/消失（前台过�
   assert.ok(!repo.includes("not in ('delisted', 'removed', 'region_locked')"), '锁区不在前台过滤范围（保留显示）');
 });
 
-// 2026-12-04（所有者反馈「图片视频没加载」）：缺截图的已同步游戏进待回填候选（回填顺带写媒体）。
-test('2026-12-04：待回填加「缺截图」候选', async () => {
+// 2026-12-04（所有者反馈「待回填更多了」）：缺截图只作**回填任务**的候选（includeScreenshots=true），
+// 不进「待回填」统计口径——否则存量近 20 万款全算进去，指标失真。
+test('2026-12-04：缺截图候选仅回填任务口径，不进待回填统计', async () => {
   const { backfillCandidateWhere } = await import('../src/store/pg.js');
-  const w = backfillCandidateWhere({ includeCooldown: false });
-  assert.match(w, /g\.screenshots is null and g\.steam_status = 'ok'/, 'ok 且无截图进候选');
-  assert.ok(!w.includes("not exists (select 1 from offers o where o.game_id = g.id and o.platform_code = 'steam')"), '仍不含「无报价」');
+  const def = backfillCandidateWhere({ includeCooldown: false });
+  assert.ok(!def.includes('g.screenshots is null'), '待回填统计口径不含缺截图');
+  const withShots = backfillCandidateWhere({ includeCooldown: false, includeScreenshots: true });
+  assert.match(withShots, /g\.screenshots is null and g\.steam_status = 'ok'/, '回填任务口径含缺截图');
+  assert.ok(!withShots.includes("not exists (select 1 from offers o where o.game_id = g.id and o.platform_code = 'steam')"), '仍不含「无报价」');
 });
