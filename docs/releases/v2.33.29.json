@@ -1,0 +1,36 @@
+{
+  "version": "2.33.29",
+  "tag": "v2.33.29",
+  "targets": [
+    "app"
+  ],
+  "image": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals",
+  "registryTag": "2.33.29",
+  "ci": {
+    "docker_hub": "success",
+    "docker_tcr": "success"
+  },
+  "ciRuns": {
+    "docker_hub": 47256690657,
+    "docker_tcr": 47256690688
+  },
+  "scope": [
+    "HG"
+  ],
+  "notes": "免登录分享页 /share/game/:appid（只读：详情+价格+媒体）+ 前台弹窗/后台目录行「分享」按钮。只发 app。",
+  "builtAt": "2026-12-04T04:00:00Z",
+  "release": {
+    "status": "success",
+    "releasedAt": "2026-12-04T04:30:26Z",
+    "by": "steamdeals-release",
+    "targets": [
+      "app"
+    ],
+    "appImage": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.29",
+    "schedulerImage": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.17",
+    "siteVersion": "2.33.29",
+    "previousVersion": "2.33.27",
+    "rollbackPoint": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.27",
+    "notes": "app 12:30:26 成功；/share/game/730 免登录 200。v2.33.28 tag 因重打时混入 29 代码（镜像内版本 2.33.29）被删除，功能并入 29。"
+  }
+}
