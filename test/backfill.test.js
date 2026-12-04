@@ -146,3 +146,11 @@ test('待回填口径：去掉「无报价」+ 排除下架/消失（前台过�
   assert.match(repo, /not in \('delisted', 'removed'\)/, '前台列表过滤下架/消失');
   assert.ok(!repo.includes("not in ('delisted', 'removed', 'region_locked')"), '锁区不在前台过滤范围（保留显示）');
 });
+
+// 2026-12-04（所有者反馈「图片视频没加载」）：缺截图的已同步游戏进待回填候选（回填顺带写媒体）。
+test('2026-12-04：待回填加「缺截图」候选', async () => {
+  const { backfillCandidateWhere } = await import('../src/store/pg.js');
+  const w = backfillCandidateWhere({ includeCooldown: false });
+  assert.match(w, /g\.screenshots is null and g\.steam_status = 'ok'/, 'ok 且无截图进候选');
+  assert.ok(!w.includes("not exists (select 1 from offers o where o.game_id = g.id and o.platform_code = 'steam')"), '仍不含「无报价」');
+});

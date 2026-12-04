@@ -3098,9 +3098,12 @@ export function backfillCandidateWhere({ includeCooldown = true, includeSkip = t
   // 2026-12-02 所有者决策 A：「待回填」只算**可能通过回填补齐的内容**——缺描述 / 有价缺图。
   // **不再包含「无报价」**：价格由 steam-prices 单独负责，国区不可售/锁区的游戏永远无价，
   // 把它算进待回填会让数字虚高，且批量同步补完简介/封面后也不会下降（用户实际反馈）。
+  // 2026-12-04（所有者反馈「很多游戏图片和视频没加载」）：加「缺截图」候选——仅对已同步 ok 的游戏
+  // （coming_soon/锁区/下架本来就没有媒体）；回填时同一次 appdetails 顺带写 screenshots/movies。
   const fills =
     "(g.description is null or g.description = '' " +
-    'or (g.header_image is null and exists (select 1 from offers o where o.game_id = g.id)))';
+    'or (g.header_image is null and exists (select 1 from offers o where o.game_id = g.id)) ' +
+    "or (g.screenshots is null and g.steam_status = 'ok'))";
   if (includeRename) {
     const rename = "(g.name is null or g.name = '' or g.name !~ '[一-龥]')";
     const states = excludeStates ? "coalesce(g.steam_status, '') not in ('free', 'coming_soon', 'region_locked', 'not_found', 'delisted', 'removed')" : 'true';
