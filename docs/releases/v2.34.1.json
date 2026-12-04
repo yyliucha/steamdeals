@@ -1,0 +1,36 @@
+{
+  "version": "2.34.1",
+  "tag": "v2.34.1",
+  "targets": [
+    "app"
+  ],
+  "image": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals",
+  "registryTag": "2.34.1",
+  "ci": {
+    "docker_hub": "success",
+    "docker_tcr": "success"
+  },
+  "ciRuns": {
+    "docker_hub": 47299741598,
+    "docker_tcr": 47299741534
+  },
+  "scope": [
+    "HK"
+  ],
+  "notes": "分享链接 token 制：/share/<token>，可设有效期、可立即失效、旧的无 token 链接全部失效；后台游戏目录页新增分享管理卡片。含 2.34.0 的待回填修复。只发 app。",
+  "builtAt": "2026-12-04T10:05:00Z",
+  "release": {
+    "status": "success",
+    "releasedAt": "2026-12-04T09:23:15Z",
+    "by": "steamdeals-release",
+    "targets": [
+      "app"
+    ],
+    "appImage": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.34.1",
+    "schedulerImage": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.17",
+    "siteVersion": "2.34.1",
+    "previousVersion": "2.33.30",
+    "rollbackPoint": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.30",
+    "notes": "app 17:23:15 成功；分享 token 制上线（旧链接失效、无效 token 404、后台 401）"
+  }
+}
