@@ -148,26 +148,19 @@ export async function gameSearch(
   let keywordCond;
   if (kw) {
     const appidArm = isAppidKw ? ' union select g.id from games g where g.steam_appid = $1::int' : '';
-    // 2026-12-04（所有者反馈「counter str 搜出成人游戏」）：候选改为**名字/英文名/别名**逐词 AND 匹配——
-    // 不再用 search_tokens（历史派生含描述/标签词：encounter/strategy → 把成人脱衣游戏也带出来）。
-    // 短词（<4）用前缀（str%），长词用子串（%counter%）；每词都要在名字或别名里出现。
-    const nameWordCond = queryTokens
-      .map((t) => {
-        const pat = t.length < 4 ? `${t}%` : `%${t}%`;
-        return `(${norm('g.name')} like '%${pat}%' or ${norm('g.name_en')} like '%${pat}%' or exists (select 1 from game_aliases a where a.game_id = g.id and ${norm('a.platform_title')} like '%${pat}%'))`;
-      })
-      .join(' and ');
+    // 2026-12-04（回滚 31 的「名字候选」）：搜索别名/拼音/缩写（GTA VI、xdlc6、portal2）依赖 search_tokens，
+    // 纯名字候选会让这些用例全部失效；31 已撤销，保留 30 的多词 AND（tokenArmSql）收紧准确率。
     const found = await q(
       `select id from (
-          select g.id from games g
-           where ${nameWordCond || 'false'}
-          union
           select g.id from games g
            where ${norm('g.name')} like '%' || ${kwNormCandidate} || '%'
               or ${norm('g.name_en')} like '%' || ${kwNormCandidate} || '%'
           union
           select a.game_id as id from game_aliases a
            where ${norm('a.platform_title')} like '%' || ${kwNormCandidate} || '%'
+          union
+          select g.id from games g
+           where ${hasTokenArm ? `g.search_tokens && ${tokSql} or exists (select 1 from unnest(g.search_tokens) t where t like any (${patSql}))` : 'false'}
           ${appidArm}
         ) t limit $2`,
       [kw, KEYWORD_CANDIDATE_CAP],
@@ -645,3 +638,4 @@ export async function setUserGameFlag(q, { userId, gameId, interested = null, ow
   );
   return r.rows[0] ?? null;
 }
+
