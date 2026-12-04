@@ -260,6 +260,13 @@ Steam 重任务（价格/目录/回填/热度/改名/状态判定）与后台手
 - 踩坑记录（供技能参考）：① `ssh-keygen -N '""'` 会让私钥真带密码 `""`，无交互登录报 `Permission denied (publickey)`，必须 `-N ''`；② deploy 用户的 `authorized_keys` 在 `/home/deploy/.ssh/`，但 data 目录在 `/home/ubuntu/steamdeals/data`（家目录 750），deploy 无法穿越 → 需 `chmod o+x` 或 ACL；③ `put-app.sh` 文件名校验失败时不读 stdin，SSH 管道会悬挂，验证时用 `</dev/null`。
 
 
+### 当前状态（2026-12-04，v2.33.30 已发布——搜索修复）
+
+- 本批范围：**HH**（多词搜索按 AND 组合 + <4 词元前缀匹配）。
+- CI：docker-hub `47288196471` / docker-tcr `47288196542` 双 success。
+- 发布：app **16:01:16** 成功；回滚点 `2.33.29`。
+- 验证：`counter str` 排序正确（反恐精英2/Counter-Strike 系列前 5），total 3485（counter 词元仍匹配策略类游戏）。
+
 ### 当前状态（2026-12-04，v2.33.29 已发布——免登录分享 + 待回填补媒体）
 
 - 本批范围：**HG**（/share/game/:appid 免登录分享页 + 前后台分享按钮 + SPA 白名单）；**HF**（待回填纳入「缺截图」候选）并入。

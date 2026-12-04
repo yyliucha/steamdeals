@@ -1,0 +1,36 @@
+{
+  "version": "2.33.30",
+  "tag": "v2.33.30",
+  "targets": [
+    "app"
+  ],
+  "image": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals",
+  "registryTag": "2.33.30",
+  "ci": {
+    "docker_hub": "success",
+    "docker_tcr": "success"
+  },
+  "ciRuns": {
+    "docker_hub": 47288196471,
+    "docker_tcr": 47288196542
+  },
+  "scope": [
+    "HH"
+  ],
+  "notes": "搜索准确率：多词按 AND 组合 + 短词（<4）前缀匹配；counter str 不再带出 strategy/street。只发 app。",
+  "builtAt": "2026-12-04T07:40:00Z",
+  "release": {
+    "status": "success",
+    "releasedAt": "2026-12-04T08:01:16Z",
+    "by": "steamdeals-release",
+    "targets": [
+      "app"
+    ],
+    "appImage": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.30",
+    "schedulerImage": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.17",
+    "siteVersion": "2.33.30",
+    "previousVersion": "2.33.29",
+    "rollbackPoint": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.29",
+    "notes": "app 16:01:16 成功；counter str 排序已正确（Counter-Strike 系列在前），total 3485"
+  }
+}
