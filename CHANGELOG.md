@@ -1,3 +1,10 @@
+## [2.34.2] - 2026-12-04
+
+修复搜索被残留 rating 过滤（HL）。⚙️ 1 条 → 小版本，2.34.1 → 2.34.2 连续递增。
+
+### 修复
+
+- **搜 counter st 零结果（HL）**：`Home.vue` 仍在 `loadGames` 里发 `rating: adultOn ? 'explicit' : undefined`——色情开关按钮虽已删，但**本地缓存**（`steamdeals.prefs.v1` 的 `adult`）会让 `adultFilter=true`，把 Counter-Strike 这类普通游戏全部按「严格色情」过滤成 **0 条**（HAR 证据：`q=counter st` 请求带 `rating: "explicit"`，响应 `total: 0`）。已停止发送 `rating`；`adult` 仍按站点策略传。
 ## [2.34.1] - 2026-12-04
 
 分享链接可失效（HK）。✨ 1 条 → 小版本，2.34.0 → 2.34.1 连续递增。
@@ -4157,6 +4164,7 @@ Steam 封面图多路兜底（线上图片 404 的修复）。
 - ITAD 响应结构按官方文档实现，尚未用真实 key 验证。
 - 无失败熔断：某源持续 403 时仍需人工关闭。
 - 无前端界面，当前只有 CLI。
+
 
 
 

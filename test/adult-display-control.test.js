@@ -35,12 +35,11 @@ test('2026-12-04：Home.vue 不再有「色情游戏」筛选入口（彻底放�
   assert.match(home, /adult:siteAdultDisplay\.value/, 'adult 仍传站点策略（API 兼容）');
 });
 
-test('FI/FT：Home.vue loadGames 恒传 adult=站点策略；rating=explicit 仅在非 hide 且选中色情游戏时', () => {
+test('2026-12-04：Home.vue 不再发送 rating=explicit（色情开关已删，旧本地缓存不再影响搜索）', () => {
   const home = read(HOME);
-  // 这条断言守的是参数口径：
-  //   hide → adult=hide（服务端过滤成人内容，宽口径）；badge/show → adult=badge/show（不过滤、展示方式由前端角标决定）；
-  //   rating=explicit 只在站点策略非 hide 且用户选中色情游戏（adultFilter）时带上——hide 时残留开关不生效。
-  assert.match(home, /adult:siteAdultDisplay\.value,rating:adultOn\?'explicit':undefined/, 'adult 恒传站点策略 + rating 由 adultOn 控制');
+  // adult 仍按站点策略传（展示策略），但不再带 rating=explicit——否则 Counter-Strike 这类普通游戏会被严格色情筛选过滤成 0 结果
+  assert.match(home, /adult:siteAdultDisplay\.value/, 'adult 恒传站点策略');
+  assert.ok(!/rating:adultOn\?'explicit'/.test(home), '不再发送 rating=explicit');
   assert.match(home, /const adultOn=siteAdultDisplay\.value!=='hide'&&adultFilter\.value/, 'adultOn = 非 hide 且开关选中');
 });
 
