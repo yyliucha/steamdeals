@@ -21,11 +21,11 @@ async function fresh() {
   return store;
 }
 
-const addGame = (q, { appid, status = null, description = null, headerImage = null, backfillAt = null, skipUntil = null, seq }) =>
+const addGame = (q, { appid, status = null, description = null, headerImage = null, backfillAt = null, skipUntil = null, seq, screenshots = null }) =>
   q(
-    'insert into games (steam_appid, name, description, header_image, steam_status, backfill_at, backfill_skip_until, created_at) ' +
-      "values ($1::int, 'g'||$1::text, $2::text, $3::text, $4::text, $5::timestamptz, $6::timestamptz, now() - ($7::int || ' seconds')::interval)",
-    [appid, description, headerImage, status, backfillAt, skipUntil, String(seq)],
+    'insert into games (steam_appid, name, description, header_image, steam_status, backfill_at, backfill_skip_until, screenshots, created_at) ' +
+      "values ($1::int, 'g'||$1::text, $2::text, $3::text, $4::text, $5::timestamptz, $6::timestamptz, $8::jsonb, now() - ($7::int || ' seconds')::interval)",
+    [appid, description, headerImage, status, backfillAt, skipUntil, String(seq), screenshots],
   );
 
 test('BL-1：候选去噪——四态排除、no_price 保留、正常缺价入选、有价有描述不入选', async () => {
@@ -41,7 +41,7 @@ test('BL-1：候选去噪——四态排除、no_price 保留、正常缺价入�
     await addGame(q, { appid: 6, status: null, seq: 6 });
     await addGame(q, { appid: 7, status: 'ok', description: '', seq: 7 });
     // 有描述 + 有 Steam 报价 + 有封面 → 不是候选
-    await addGame(q, { appid: 8, status: 'ok', description: '已有简介', headerImage: '/img/x.jpg', seq: 8 });
+    await addGame(q, { appid: 8, status: 'ok', description: '已有简介', headerImage: '/img/x.jpg', screenshots: JSON.stringify([{ thumb: 't', full: 'f' }]), seq: 8 });
     await q("insert into platforms (code, name, kind) values ('steam', 'Steam 国区', 'official') on conflict (code) do nothing");
     await q("insert into offers (game_id, platform_code, product_type, region, currency, price_cents) values ((select id from games where steam_appid=8), 'steam', 'official_direct', 'cn', 'CNY', 9900)");
 
@@ -128,7 +128,7 @@ test('BL-3：adminGameStats 回填口径——待回填/已排除/跳过中 与�
     await addGame(q, { appid: 2002, status: 'no_price', seq: 2 });
     await addGame(q, { appid: 2003, status: null, seq: 3 });
     // 2004 有描述+有报价+有封面 → 两边都不算
-    await addGame(q, { appid: 2004, status: 'ok', description: '已有简介', headerImage: '/img/x.jpg', seq: 4 });
+    await addGame(q, { appid: 2004, status: 'ok', description: '已有简介', headerImage: '/img/x.jpg', screenshots: JSON.stringify([{ thumb: 't', full: 'f' }]), seq: 4 });
     await q("insert into offers (game_id, platform_code, product_type, region, currency, price_cents) values ((select id from games where steam_appid=2004), 'steam', 'official_direct', 'cn', 'CNY', 9900)");
     // 2005 正常缺价但失败隔离中 → 跳过中
     await addGame(q, { appid: 2005, status: null, seq: 5 });
@@ -193,3 +193,4 @@ test('BL-3：失败隔离——连续 3 次跳过 30 天、成功清零、到期
     await store.close();
   }
 });
+
