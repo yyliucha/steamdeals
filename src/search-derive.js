@@ -172,9 +172,11 @@ export function queryOverlapTokens(tokens) {
   );
 }
 
-/** LIKE 子串模式（t like any(...)）用的查询 token：只留 ≥2 位纯字母、非罗马、非虚词的碎片 token。 */
+/** LIKE 子串模式（t like any(...)）用的查询 token：只留 ≥2 位纯字母、非罗马、非虚词的碎片 token。
+ *  2026-12-04（所有者反馈「搜索准确率低」）：短词（<4 字符）改**前缀**匹配（str%），
+ *  避免 %str% 把 strategy/street 等整片词全命中；多词在调用方按 AND 组合进一步收紧。 */
 export function queryLikePatterns(tokens) {
   return tokens
     .filter((t) => t.length >= 2 && /^[a-z]+$/.test(t) && !ROMAN_TO_ARABIC.has(t) && !STOP_WORDS.has(t))
-    .map((t) => `%${t}%`);
+    .map((t) => (t.length < 4 ? `${t}%` : `%${t}%`));
 }

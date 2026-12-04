@@ -132,8 +132,17 @@ export async function gameSearch(
   const inlineArr = (arr) => (arr.length ? `array[${arr.map((t) => `'${t}'`).join(', ')}]::text[]` : "'{}'::text[]");
   const tokSql = inlineArr(overlapTokens);
   const patSql = inlineArr(likePatterns);
+  // 2026-12-04（所有者反馈「搜索准确率低」）：**多词按 AND 组合**——每个词都必须命中，
+  // 避免 "counter str" 里 str 用 %str% 把 strategy/street 等整片游戏带出来（476 条无关）。
+  // 单词时行为不变（等价于原 tokenArmSql）。
   const tokenArmSql = hasTokenArm
-    ? `(g.search_tokens && ${tokSql} or exists (select 1 from unnest(g.search_tokens) t where t like any (${patSql})))`
+    ? queryTokens
+        .map((t) => {
+          const oneArr = inlineArr([t]);
+          const onePat = inlineArr([t.length < 4 ? `${t}%` : `%${t}%`]);
+          return `(g.search_tokens && ${oneArr} or exists (select 1 from unnest(g.search_tokens) t2 where t2 like any (${onePat})))`;
+        })
+        .join(' and ')
     : 'false';
   let matchedBy = null;
   let keywordCond;
