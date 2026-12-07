@@ -3117,7 +3117,8 @@ export function backfillCandidateWhere({ includeCooldown = true, includeSkip = t
   const fills =
     "(g.description is null or g.description = '' " +
     'or (g.header_image is null and exists (select 1 from offers o where o.game_id = g.id))' +
-    (includeScreenshots ? " or (g.screenshots is null and g.steam_status = 'ok')" : '') +
+    // 2026-12-07（所有者反馈「很多游戏没有图片」）：截图/视频候选扩到 free——免费游戏（CS2/GTA V/PUBG）同样需要截图，原来只覆盖 ok 会永远补不上。
+    (includeScreenshots ? " or (g.screenshots is null and g.steam_status in ('ok', 'free'))" : '') +
     ')';
   if (includeRename) {
     const rename = "(g.name is null or g.name = '' or g.name !~ '[一-龥]')";
@@ -3599,4 +3600,5 @@ export async function readModelRebuild(q, { region = null } = {}) {
   await backfillGameRegionSnapshot(q);
   return { deleted };
 }
+
 

@@ -112,7 +112,7 @@ test('backfill 候选 SQL：header_image 条件并入描述/报价的 OR 组', (
     'header_image 条件在括号内以 OR 连接',
   );
   // 2026-12-04：缺截图也是 OR 组的一员（回填顺带补媒体）
-  assert.match(src, /or \(g\.screenshots is null and g\.steam_status = 'ok'\)/, '缺截图条件在 OR 组内');
+  assert.match(src, /or \(g\.screenshots is null and g\.steam_status in \('ok', 'free'\)\)/, '缺截图条件在 OR 组内（ok + free）');
   assert.doesNotMatch(src, /"and \(g\.header_image is null and exists/, '不能是独立的 AND 条件');
 });
 

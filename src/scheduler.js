@@ -217,7 +217,8 @@ export function jobsFromEnv(env = process.env) {
       // FP 批（docs/SYNC-HARDENING.md §2 P2）：默认上限 5000 → 20000（env 可配）。
       // GA-2（docs/SYNC-PAGE-REDESIGN.md §3.7）：rename 合并进来——候选池并入「中文名待补」分支
       // （name 为空或不含简中），GetItems 本来就是 schinese，同一次响应顺带写中文名、零额外请求。
-      args: ['backfill', '--limit', String(num(env.STEAM_BACKFILL_LIMIT, 50000)), '--batch', '100', '--sleep', '3000'],
+      // 2026-12-07（所有者要加速补图）：sleep 改为 env 可配（默认 3000=20 req/min）；STEAM_BACKFILL_SLEEP_MS=1500 即 40/min，配合 STEAM_BACKFILL_LIMIT 提高日上限。
+        args: ['backfill', '--limit', String(num(env.STEAM_BACKFILL_LIMIT, 50000)), '--batch', '100', '--sleep', String(num(env.STEAM_BACKFILL_SLEEP_MS, 3000))],
       intervalMin: num(env.STEAM_BACKFILL_INTERVAL_MIN, 1440),
       initialDelaySec: num(env.STEAM_BACKFILL_INITIAL_DELAY_SEC, 10800),
       enabled: env.STEAM_ENABLED !== '0',
@@ -1537,6 +1538,7 @@ const invokedDirectly = process.argv[1] && pathToFileURL(process.argv[1]).href =
     process.exit(1);
   });
 }
+
 
 
 

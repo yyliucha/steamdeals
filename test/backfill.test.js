@@ -154,6 +154,8 @@ test('2026-12-04：缺截图候选仅回填任务口径，不进待回填统计'
   const def = backfillCandidateWhere({ includeCooldown: false });
   assert.ok(!def.includes('g.screenshots is null'), '待回填统计口径不含缺截图');
   const withShots = backfillCandidateWhere({ includeCooldown: false, includeScreenshots: true });
-  assert.match(withShots, /g\.screenshots is null and g\.steam_status = 'ok'/, '回填任务口径含缺截图');
+  // 2026-12-07：免费游戏（free）同样要补截图（CS2/GTA V 这类只靠 free 状态、永远进不了 ok 候选）
+  assert.match(withShots, /g\.screenshots is null and g\.steam_status in \('ok', 'free'\)/, '回填任务口径含缺截图（ok + free）');
   assert.ok(!withShots.includes("not exists (select 1 from offers o where o.game_id = g.id and o.platform_code = 'steam')"), '仍不含「无报价」');
 });
+
