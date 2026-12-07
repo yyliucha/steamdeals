@@ -1,0 +1,37 @@
+{
+  "version": "2.34.3",
+  "tag": "v2.34.3",
+  "targets": [
+    "app"
+  ],
+  "image": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals",
+  "registryTag": "2.34.3",
+  "ci": {
+    "docker_hub": "success",
+    "docker_tcr": "success"
+  },
+  "ciRuns": {
+    "docker_hub": 47739932969,
+    "docker_tcr": 47739933132
+  },
+  "scope": [
+    "HM",
+    "HN"
+  ],
+  "notes": "分享链接独立菜单（内容运营→分享链接）+ 游戏目录「分享」列（有效链接数）+ 修复后台底部残留字面量；HN 手机端点登录没反应（浮层守卫 history.back() 与整页跳转抢历史栈，跳转按钮不再先关面板）。只发 app。",
+  "builtAt": "2026-12-07T02:52:00Z",
+  "release": {
+    "status": "success",
+    "releasedAt": "2026-12-07T03:32:34Z",
+    "by": "steamdeals-release",
+    "targets": [
+      "app"
+    ],
+    "appImage": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.34.3",
+    "schedulerImage": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.17",
+    "siteVersion": "2.34.3",
+    "previousVersion": "2.34.2",
+    "rollbackPoint": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.34.2",
+    "notes": "app 11:32:34 成功（HM 分享菜单 + HN 手机端登录竞态修复，一次发布）"
+  }
+}

@@ -260,6 +260,12 @@ Steam 重任务（价格/目录/回填/热度/改名/状态判定）与后台手
 - 踩坑记录（供技能参考）：① `ssh-keygen -N '""'` 会让私钥真带密码 `""`，无交互登录报 `Permission denied (publickey)`，必须 `-N ''`；② deploy 用户的 `authorized_keys` 在 `/home/deploy/.ssh/`，但 data 目录在 `/home/ubuntu/steamdeals/data`（家目录 750），deploy 无法穿越 → 需 `chmod o+x` 或 ACL；③ `put-app.sh` 文件名校验失败时不读 stdin，SSH 管道会悬挂，验证时用 `</dev/null`。
 
 
+### 当前状态（2026-12-07，v2.34.3 已发布——分享独立菜单 + 手机端登录修复）
+
+- 本批范围：**HM**（分享链接独立菜单/游戏列表分享列/后台脏字面量）；**HN**（手机端点登录没反应——浮层守卫 history.back() 与 location.assign 抢历史栈，跳转按钮不再先关面板）。
+- CI：docker-hub `47739932969` / docker-tcr `47739933132` 双 success。
+- 发布：app **11:32:34** 成功；回滚点 `2.34.2`。
+
 ### 当前状态（2026-12-07，v2.34.2 已发布——搜索 rating 修复）
 
 - 本批范围：**HL**（Home.vue 停止发送 `rating=explicit`——旧本地缓存把普通游戏过滤成 0 条）。
