@@ -1,0 +1,38 @@
+{
+  "version": "2.34.5",
+  "tag": "v2.34.5",
+  "targets": [
+    "app",
+    "scheduler"
+  ],
+  "image": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals",
+  "registryTag": "2.34.5",
+  "ci": {
+    "docker_hub": "success",
+    "docker_tcr": "success"
+  },
+  "ciRuns": {
+    "docker_hub": 47778194834,
+    "docker_tcr": 47778194813
+  },
+  "scope": [
+    "HP"
+  ],
+  "notes": "①截图回填候选扩到 free（免费游戏 CS2/GTA V 才能补图）；②回填 sleep 改为 STEAM_BACKFILL_SLEEP_MS 可配（默认 3000）。app 与 scheduler 都要发（scheduler.js 改动）。",
+  "builtAt": "2026-12-07T08:20:00Z",
+  "release": {
+    "status": "success",
+    "releasedAt": "2026-12-07T08:48:40Z",
+    "by": "steamdeals-release",
+    "targets": [
+      "app",
+      "scheduler"
+    ],
+    "appImage": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.34.5",
+    "schedulerImage": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.34.5",
+    "siteVersion": "2.34.5",
+    "previousVersion": "2.34.4",
+    "rollbackPoint": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.34.4",
+    "notes": "app 16:48:26 / scheduler 16:48:40 双双成功；两容器 2.34.5 healthy。SSH 曾因 WireGuard 断连，用户关闭后恢复。"
+  }
+}

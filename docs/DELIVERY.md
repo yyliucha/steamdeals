@@ -260,6 +260,13 @@ Steam 重任务（价格/目录/回填/热度/改名/状态判定）与后台手
 - 踩坑记录（供技能参考）：① `ssh-keygen -N '""'` 会让私钥真带密码 `""`，无交互登录报 `Permission denied (publickey)`，必须 `-N ''`；② deploy 用户的 `authorized_keys` 在 `/home/deploy/.ssh/`，但 data 目录在 `/home/ubuntu/steamdeals/data`（家目录 750），deploy 无法穿越 → 需 `chmod o+x` 或 ACL；③ `put-app.sh` 文件名校验失败时不读 stdin，SSH 管道会悬挂，验证时用 `</dev/null`。
 
 
+### 当前状态（2026-12-07，v2.34.5 已发布——免费游戏补图 + 回填提速参数）
+
+- 本批范围：**HP**（截图回填候选扩到 `ok+free`——免费游戏才能补图；回填 `--sleep` 改为 `STEAM_BACKFILL_SLEEP_MS` 可配）。
+- CI：docker-hub `47778194834` / docker-tcr `47778194813` 双 success。
+- 发布：app **16:48:26**、scheduler **16:48:40** 均成功；两容器 2.34.5 healthy；回滚点 `2.34.4`。
+- 待办：提速需服务器 `.env` 配 `STEAM_BACKFILL_SLEEP_MS=1500` + `STEAM_BACKFILL_LIMIT=100000`（deploy 账号无写权限，由所有者执行）。
+
 ### 当前状态（2026-12-07，v2.34.4 已发布——分享页接线修复）
 
 - 本批范围：**HO**（「分享链接」页「未知模块」——nativeSections 漏 shares；创建分享后列表不刷新——copyGameShareLink 漏 refreshGames）。
