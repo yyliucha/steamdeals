@@ -47,7 +47,8 @@ test('GA-1 + 2026-12-02：内容运营组两项一级菜单（对齐审核降级
   // 不再是「游戏管理」一项 + 内部 tab
   assert.ok(!consoleVue.includes("label:'游戏管理'"), '「游戏管理」菜单项已拆掉');
   // nativeSections 仍含 align（?section=align 直接访问兼容，只是菜单不展示）
-  assert.match(consoleVue, /const nativeSections=\['games','sync','align'/, 'nativeSections 仍含 align（兼容直接访问）');
+  // 2026-12-07：shares（分享链接）插入内容运营组一级菜单，nativeSections 相应调整；align 仍保留（兼容 ?section=align 深链）
+assert.match(consoleVue, /const nativeSections=\['games','shares','sync','align'/, 'nativeSections 含 shares/sync/align（align 兼容直接访问）');
   // `sync` 曾是旧书签别名（→ 操作日志 run tab），GA-1 起是真正的一级菜单，映射必须删掉
   assert.ok(!/sync:\s*\{\s*section:\s*'op-logs'/.test(consoleVue), 'LEGACY_SECTION 不再把 ?section=sync 映射到操作日志');
   assert.match(consoleVue, /const LEGACY_SECTION = \{ 'bulk-ops'/, 'bulk-ops 旧书签映射仍保留');
@@ -349,6 +350,7 @@ test('GA-1 补充：回填进度条（progressbar + 宽度夹取 + 数字保留�
   assert.match(tpl, /已补 \{\{ kpi\.runningProgress\.done/, '数字文案保留（进度条不替代可读值）');
   assert.match(css, /\.sync-kpi-progress-bar i\{[^}]*transition:width/, '条宽有过渡动画');
 });
+
 
 
 
