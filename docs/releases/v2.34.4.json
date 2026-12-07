@@ -1,0 +1,36 @@
+{
+  "version": "2.34.4",
+  "tag": "v2.34.4",
+  "targets": [
+    "app"
+  ],
+  "image": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals",
+  "registryTag": "2.34.4",
+  "ci": {
+    "docker_hub": "success",
+    "docker_tcr": "success"
+  },
+  "ciRuns": {
+    "docker_hub": 47756754097,
+    "docker_tcr": 47756754173
+  },
+  "scope": [
+    "HO"
+  ],
+  "notes": "「分享链接」页未知模块（nativeSections 漏 shares）+ 创建分享后列表不刷新（copyGameShareLink 漏 refreshGames）。只发 app。",
+  "builtAt": "2026-12-07T05:30:00Z",
+  "release": {
+    "status": "success",
+    "releasedAt": "2026-12-07T06:22:12Z",
+    "by": "steamdeals-release",
+    "targets": [
+      "app"
+    ],
+    "appImage": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.34.4",
+    "schedulerImage": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.17",
+    "siteVersion": "2.34.4",
+    "previousVersion": "2.34.3",
+    "rollbackPoint": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.34.3",
+    "notes": "app 14:22:12 成功（分享页未知模块 + 创建分享后列表刷新）"
+  }
+}
