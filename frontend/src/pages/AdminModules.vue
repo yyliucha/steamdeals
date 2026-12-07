@@ -353,6 +353,8 @@ async function copyGameShareLink(row) {
     const url = `${location.origin}${d.url}`;
     if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(url).catch(() => {});
     ElMessage.success(`分享链接已复制（${Math.round(hours / 24)} 天后失效）`);
+    // 2026-12-07（所有者反馈「操作后列表数据不刷新」）：创建分享链接已落库，刷新列表让「分享」列数字及时更新
+    await refreshGames();
   } catch (e) {
     ElMessage.error(e?.message || String(e));
   }

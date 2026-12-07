@@ -121,7 +121,7 @@ function toggleTheme(){
     fetch('/api/prefs', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ theme: m }) }).catch(() => {});
   }
 }
-const nativeSections=['games','sync','align','visitors','announcements','wishlist','watchlist','settings','stats','appeals'];
+const nativeSections=['games','shares','sync','align','visitors','announcements','wishlist','watchlist','settings','stats','appeals'];
 // AT 批（docs/ADMIN-CONSOLE-IA.md §3）：侧栏删「批量操作记录」「运行日志」，新增「日志审计 / 操作日志」；
 // 旧书签 ?section=bulk-ops 自动落到 op-logs 对应 tab，不 404（§7.4 验收 11）。
 // GA-1（docs/SYNC-PAGE-REDESIGN.md §2.1）：`sync` 从「旧书签别名」升级为**真正的一级菜单**

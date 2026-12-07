@@ -611,3 +611,16 @@ test('DT-5 验收 3：退出后回到未登录态且心跳基线正确', () => {
   assert.match(c, /user\.value=null;/, '本地用户态清空（回到未登录态）');
   assert.match(c, /router\.replace\('\/'\)/, '退出后回前台首页');
 });
+
+// 2026-12-07（所有者反馈）：①「分享链接」页显示「未知模块」——nativeSections 白名单漏了 shares，
+// Console 把 section 交给 AdminExtras 兜底；②游戏目录点「分享」创建链接后「分享」列数字不刷新
+// （库已 +1，前端没 refreshGames）——两者都是接线遗漏，用静态断言锁住防回归。
+test('2026-12-07：shares 在 nativeSections 白名单 + 创建分享后刷新游戏列表', () => {
+  const c = read('../frontend/src/pages/Console.vue');
+  assert.match(c, /nativeSections=\[[^\]]*'shares'/, 'shares 必须在 nativeSections（否则 Console 兜底成「未知模块」）');
+  const admin = read('../frontend/src/pages/AdminModules.vue');
+  const start = admin.indexOf('async function copyGameShareLink');
+  assert.ok(start >= 0, 'copyGameShareLink 存在');
+  const body = admin.slice(start, start + 3000);
+  assert.match(body, /await refreshGames\(\)/, '创建分享链接成功后刷新列表（分享列数字及时更新）');
+});
