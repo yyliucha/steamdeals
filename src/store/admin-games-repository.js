@@ -224,7 +224,9 @@ export async function listAdminGames(q, { kw = '', deletedWhere = '', offersWher
     'agg.steam_price, ' +
     'coalesce(agg.platform_names, \'{}\') as platform_names, ' +
     'coalesce(agg.platform_codes, \'{}\') as platform_codes, ' +
-    'coalesce(agg.link_count, 0) as link_count ' +
+    'coalesce(agg.link_count, 0) as link_count, ' +
+    // 2026-12-07（所有者要求：游戏列表看到对应分享链接）：有效分享链接数（未撤销且未过期）
+    '(select count(*)::int from share_links s where s.game_id = g.id and s.revoked_at is null and (s.expires_at is null or s.expires_at > now())) as share_count ' +
     'from games g left join (' +
     '  select o.game_id, ' +
     '    count(*)::int as offer_count, ' +
