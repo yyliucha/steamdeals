@@ -265,7 +265,8 @@ Steam 重任务（价格/目录/回填/热度/改名/状态判定）与后台手
 - 本批范围：**HP**（截图回填候选扩到 `ok+free`——免费游戏才能补图；回填 `--sleep` 改为 `STEAM_BACKFILL_SLEEP_MS` 可配）。
 - CI：docker-hub `47778194834` / docker-tcr `47778194813` 双 success。
 - 发布：app **16:48:26**、scheduler **16:48:40** 均成功；两容器 2.34.5 healthy；回滚点 `2.34.4`。
-- 待办：提速需服务器 `.env` 配 `STEAM_BACKFILL_SLEEP_MS=1500` + `STEAM_BACKFILL_LIMIT=100000`（deploy 账号无写权限，由所有者执行）。
+- 提速已生效（2026-12-07 16:5x，所有者执行）：服务器 `/home/ubuntu/steamdeals/.env` 写入 `STEAM_BACKFILL_SLEEP_MS=1500` + `STEAM_BACKFILL_LIMIT=100000` → `docker inspect steamdeals-scheduler | grep STEAM_BACKFILL` 已确认进容器（40 次/分钟、日上限 10 万）。
+- **排障经验**：① `docker-compose.scheduler.yml` 第 13 行是 `env_file:` → **改 `.env` 后必须重建容器**（`docker compose -p steamdeals-scheduler -f docker-compose.scheduler.yml -f /var/lib/steamdeals/override-steamdeals-scheduler.yaml up -d --no-deps scheduler`）才生效；`docker restart` 不会重读 env。② `/var/lib/steamdeals/override-steamdeals-scheduler.yaml` **每次 deploy-scheduler 都会重写**（只写 image），不要手改。③ compose 服务名是 `scheduler`、项目名 `steamdeals-scheduler`（不是容器名）；主 `docker-compose.yml` 里没有 scheduler 服务。④ SSH 22 不通时先查是否开了 WireGuard/VPN（会劫持 22 端口路由，HTTPS 不受影响）。
 
 ### 当前状态（2026-12-07，v2.34.4 已发布——分享页接线修复）
 
