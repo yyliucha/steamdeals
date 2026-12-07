@@ -1,0 +1,36 @@
+{
+  "version": "2.34.2",
+  "tag": "v2.34.2",
+  "targets": [
+    "app"
+  ],
+  "image": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals",
+  "registryTag": "2.34.2",
+  "ci": {
+    "docker_hub": "success",
+    "docker_tcr": "success"
+  },
+  "ciRuns": {
+    "docker_hub": 47307663144,
+    "docker_tcr": 47307663213
+  },
+  "scope": [
+    "HL"
+  ],
+  "notes": "Home.vue 停止发送 rating=explicit（色情开关已删，旧本地缓存 adult=true 导致普通游戏被过滤成 0 条）。只发 app。",
+  "builtAt": "2026-12-04T10:20:00Z",
+  "release": {
+    "status": "success",
+    "releasedAt": "2026-12-07T02:38:07Z",
+    "by": "steamdeals-release",
+    "targets": [
+      "app"
+    ],
+    "appImage": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.34.2",
+    "schedulerImage": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.33.17",
+    "siteVersion": "2.34.2",
+    "previousVersion": "2.34.1",
+    "rollbackPoint": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.34.1",
+    "notes": "app 12-07 10:38:07 成功（12-04 因 SSH 22 不通延迟）；counter st 无 rating 返回 9 条相关结果"
+  }
+}
