@@ -1,0 +1,38 @@
+{
+  "version": "2.34.6",
+  "tag": "v2.34.6",
+  "targets": [
+    "app",
+    "scheduler"
+  ],
+  "image": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals",
+  "registryTag": "2.34.6",
+  "ci": {
+    "docker_hub": "success",
+    "docker_tcr": "success"
+  },
+  "ciRuns": {
+    "docker_hub": 47997089561,
+    "docker_tcr": 47997089433
+  },
+  "scope": [
+    "HQ"
+  ],
+  "notes": "403 预警邮件默认静音（SYNC_FORBIDDEN_ALERT_EMAIL 缺省/0 不发信）；非 403 失败告警不变。app 与 scheduler 都要发。",
+  "builtAt": "2026-12-08T05:45:00Z",
+  "release": {
+    "status": "success",
+    "releasedAt": "2026-12-08T06:26:03Z",
+    "by": "steamdeals-release",
+    "targets": [
+      "app",
+      "scheduler"
+    ],
+    "appImage": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.34.6",
+    "schedulerImage": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.34.6",
+    "siteVersion": "2.34.6",
+    "previousVersion": "2.34.5",
+    "rollbackPoint": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.34.5",
+    "notes": "app 14:25:55 / scheduler 14:26:03 双双成功；403 预警邮件默认静音（SYNC_FORBIDDEN_ALERT_EMAIL 缺省关）"
+  }
+}

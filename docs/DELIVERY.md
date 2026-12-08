@@ -260,6 +260,13 @@ Steam 重任务（价格/目录/回填/热度/改名/状态判定）与后台手
 - 踩坑记录（供技能参考）：① `ssh-keygen -N '""'` 会让私钥真带密码 `""`，无交互登录报 `Permission denied (publickey)`，必须 `-N ''`；② deploy 用户的 `authorized_keys` 在 `/home/deploy/.ssh/`，但 data 目录在 `/home/ubuntu/steamdeals/data`（家目录 750），deploy 无法穿越 → 需 `chmod o+x` 或 ACL；③ `put-app.sh` 文件名校验失败时不读 stdin，SSH 管道会悬挂，验证时用 `</dev/null`。
 
 
+### 当前状态（2026-12-08，v2.34.6 已发布——403 预警邮件默认静音）
+
+- 本批范围：**HQ**（403 类失败/恢复邮件默认不发，只记日志 + 后台健康面板保留状态；开关 `SYNC_FORBIDDEN_ALERT_EMAIL`，设 1 恢复）。
+- CI：docker-hub `47997089561` / docker-tcr `47997089433` 双 success。
+- 发布：app **14:25:55**、scheduler **14:26:03** 均成功；回滚点 `2.34.5`。
+- 背景：steam-discovery 每 30 分钟一轮，命中 Steam 403（exit 76）后按「连续≥3 次 + 距上次≥60 分钟」节流发信，最坏每小时 1 封把邮箱刷爆——所有者要求不再出现在预警邮件里。
+
 ### 当前状态（2026-12-07，v2.34.5 已发布——免费游戏补图 + 回填提速参数）
 
 - 本批范围：**HP**（截图回填候选扩到 `ok+free`——免费游戏才能补图；回填 `--sleep` 改为 `STEAM_BACKFILL_SLEEP_MS` 可配）。
