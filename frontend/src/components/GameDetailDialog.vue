@@ -83,11 +83,8 @@
             <source v-if="m.webm" :src="mediaUrl(m.webm)" type="video/webm">
           </video>
         </div>
-        <div v-if="screenshots.length" class="gdd-shots">
-          <a v-for="(s, i) in screenshots" :key="`s${i}`" :href="mediaUrl(s.full || s.thumb)" target="_blank" rel="noopener" :title="`截图 ${i + 1}`">
-            <img :src="mediaUrl(s.thumb || s.full)" :alt="`截图 ${i + 1}`" loading="lazy">
-          </a>
-        </div>
+        <!-- 2026-12-08（所有者要求：类似 Steam 的图册，可翻页） -->
+        <MediaGallery v-if="galleryImages.length" :images="galleryImages" />
       </div>
     </div>
 
@@ -119,10 +116,27 @@ import { ElMessage } from 'element-plus';
 import { fmtDateTime as dateTime } from '../utils/siteTime.js';
 import { formatMoney } from '../utils/money.js';
 import CoverPlaceholder from './CoverPlaceholder.vue';
+import MediaGallery from './MediaGallery.vue';
 
-// 2026-12-04（所有者要求）：生成免登录分享链接（/share/game/:appid，别人不用登录就能看）
-function copyShareLink() {
-  const url = `${location.origin}/share/game/${appid.value}`;
+// 2026-12-04（所有者要求）：生成免登录分享链接（别人不用登录就能看）
+// 2026-12-08（HK 修复收尾）：分享已改 token 制——旧 /share/game/:appid 已失效，这里必须向服务端换取 /share/<token>
+async function copyShareLink() {
+  if (!appid.value) return;
+  let url = '';
+  try {
+    const r = await fetch(`/api/share/game/${appid.value}`, {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ expiresInHours: 30 * 24 }),
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d?.error || `创建失败（HTTP ${r.status}）`);
+    url = `${location.origin}${d.url}`;
+  } catch (e) {
+    ElMessage.error(e?.message || String(e));
+    return;
+  }
   const done = () => ElMessage.success('分享链接已复制');
   const fallback = () => {
     const ta = document.createElement('textarea');
@@ -163,6 +177,15 @@ const movies = computed(() => (Array.isArray(game.value?.movies) ? game.value.mo
 function mediaUrl(u) {
   return u ? `/img/proxy?url=${encodeURIComponent(u)}` : '';
 }
+// 2026-12-08（所有者要求：类似 Steam 的图册）：把截图预处理成图册用的 { key, thumb, full, alt }
+const galleryImages = computed(() =>
+  screenshots.value.map((s, i) => ({
+    key: i,
+    thumb: mediaUrl(s.thumb || s.full),
+    full: mediaUrl(s.full || s.thumb),
+    alt: `截图 ${i + 1}`,
+  })),
+);
 const dlc = ref(null);
 const coverFailed = ref(false);
 const expanded = ref(false);

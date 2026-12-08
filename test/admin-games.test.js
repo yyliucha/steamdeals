@@ -341,3 +341,20 @@ test('2026-12-04：分享链接 token 制——创建/公开读/撤销/旧链接
   assert.match(panel, /revoke/, '立即失效按钮');
 });
 
+
+// 2026-12-08（所有者要求：后台查看图片做成 Steam 风格图册，可翻页）：截图区改用 MediaGallery 组件；
+// 顺带修复详情弹窗「分享」按钮仍在生成已失效的旧无 token 链接（v2.34.1 改 token 制后漏改）。
+test('2026-12-08：详情弹窗截图走图册组件 + 分享按钮创建 token 链接', async () => {
+  const { readFileSync } = await import('node:fs');
+  const gdd = readFileSync('frontend/src/components/GameDetailDialog.vue', 'utf8');
+  assert.match(gdd, /import MediaGallery from '\.\/MediaGallery\.vue'/, '引入图册组件');
+  assert.match(gdd, /<MediaGallery v-if="galleryImages\.length" :images="galleryImages"/, '截图区渲染图册');
+  assert.ok(!gdd.includes('class="gdd-shots"'), '旧截图网格已移除');
+  assert.match(gdd, /\/api\/share\/game\/\$\{appid\.value\}/, '分享按钮改为 POST /api/share/game/:appid 换取 token');
+  const gal = readFileSync('frontend/src/components/MediaGallery.vue', 'utf8');
+  assert.match(gal, /mg-nav prev/, '左箭头');
+  assert.match(gal, /mg-nav next/, '右箭头');
+  assert.match(gal, /mg-thumbs/, '缩略图条');
+  assert.match(gal, /mg-count/, '计数');
+  assert.match(gal, /ArrowLeft/, '键盘 ←/→ 切换');
+});
