@@ -1,0 +1,36 @@
+{
+  "version": "2.34.7",
+  "tag": "v2.34.7",
+  "targets": [
+    "app"
+  ],
+  "image": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals",
+  "registryTag": "2.34.7",
+  "ci": {
+    "docker_hub": "success",
+    "docker_tcr": "success"
+  },
+  "ciRuns": {
+    "docker_hub": 48088418848,
+    "docker_tcr": 48088418942
+  },
+  "scope": [
+    "HR"
+  ],
+  "notes": "后台游戏详情截图改为 Steam 风格图册（MediaGallery）+ 分享按钮改 token 链接。纯前端，只发 app。",
+  "builtAt": "2026-12-08T15:20:00Z",
+  "release": {
+    "status": "success",
+    "releasedAt": "2026-12-08T15:38:35Z",
+    "by": "steamdeals-release",
+    "targets": [
+      "app"
+    ],
+    "appImage": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.34.7",
+    "schedulerImage": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.34.6",
+    "siteVersion": "2.34.7",
+    "previousVersion": "2.34.6",
+    "rollbackPoint": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.34.6",
+    "notes": "app 23:38:35 成功（纯前端：图册 + 分享按钮 token 修复）"
+  }
+}

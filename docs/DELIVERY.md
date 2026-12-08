@@ -260,6 +260,12 @@ Steam 重任务（价格/目录/回填/热度/改名/状态判定）与后台手
 - 踩坑记录（供技能参考）：① `ssh-keygen -N '""'` 会让私钥真带密码 `""`，无交互登录报 `Permission denied (publickey)`，必须 `-N ''`；② deploy 用户的 `authorized_keys` 在 `/home/deploy/.ssh/`，但 data 目录在 `/home/ubuntu/steamdeals/data`（家目录 750），deploy 无法穿越 → 需 `chmod o+x` 或 ACL；③ `put-app.sh` 文件名校验失败时不读 stdin，SSH 管道会悬挂，验证时用 `</dev/null`。
 
 
+### 当前状态（2026-12-08，v2.34.7 已发布——后台详情图册）
+
+- 本批范围：**HR**（截图改 Steam 风格图册：大图/左右翻页/计数/缩略图条/键盘 ←→；新组件 `MediaGallery.vue`）；顺带修详情弹窗「分享」仍在生成已失效旧链接（改 token 制）。
+- CI：docker-hub `48088418848` / docker-tcr `48088418942` 双 success。
+- 发布：app **23:38:35** 成功；scheduler 保持 2.34.6；回滚点 `2.34.6`。
+
 ### 当前状态（2026-12-08，v2.34.6 已发布——403 预警邮件默认静音）
 
 - 本批范围：**HQ**（403 类失败/恢复邮件默认不发，只记日志 + 后台健康面板保留状态；开关 `SYNC_FORBIDDEN_ALERT_EMAIL`，设 1 恢复）。
