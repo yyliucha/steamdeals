@@ -678,6 +678,15 @@ export function shouldAlert403(jobName, streak, { threshold = 3 } = {}) {
 }
 
 /**
+ * 2026-12-08（所有者：403 预警邮件持续轰炸邮箱）：403 类**邮件**告警总开关，默认**关闭**。
+ * 关闭时只记日志 + 后台健康面板照常累计（streak/降级可见），不再发失败邮件与恢复通知；
+ * 需要恢复邮件时在服务器 .env 设 SYNC_FORBIDDEN_ALERT_EMAIL=1。纯函数（便于测试）。
+ */
+export function forbiddenAlertMailEnabled(env = process.env) {
+  return String(env.SYNC_FORBIDDEN_ALERT_EMAIL ?? '') === '1';
+}
+
+/**
  * FW-3（docs/SLOW-SYNC.md §1.3 决策 16、§3.5）：一次 403 收尾后的告警决策（纯函数）——
  * 双条件：streak ≥ threshold **且** 距上次发信 ≥ windowMin 分钟才发。
  * 窗口内（距上次发信 < windowMin）不累计、不发——「60 分钟内最多 1 封」；
@@ -1306,6 +1315,18 @@ export async function main() {
       const windowMin = Math.max(1, num(process.env.SYNC_FORBIDDEN_ALERT_WINDOW_MIN, 60));
       const { send, state } = forbiddenAlertDecision(forbiddenAlerts.get(job.name), { nowMs: Date.now(), threshold, windowMin });
       forbiddenAlerts.set(job.name, state);
+      // 2026-12-08（所有者要求）：403 邮件默认静音——状态照常累计（后台可见），只是不发信
+      if (!forbiddenAlertMailEnabled()) {
+        logger.info('scheduler.forbidden_alert_disabled', {
+          job: job.name,
+          code,
+          streak: state.streak,
+          threshold,
+          windowMin,
+          message: '403 邮件告警已关闭（SYNC_FORBIDDEN_ALERT_EMAIL≠1），仅后台状态与日志',
+        });
+        return;
+      }
       if (!send) {
         logger.info('scheduler.forbidden_deferred', {
           job: job.name,
@@ -1332,6 +1353,11 @@ export async function main() {
       if (!st) return;
       forbiddenAlerts.delete(job.name);
       if (!shouldNotifyForbiddenRecovered(st)) return;
+      // 2026-12-08（所有者要求）：恢复通知同受总开关控制——关闭时不发信（状态已清）
+      if (!forbiddenAlertMailEnabled()) {
+        logger.info('scheduler.forbidden_recovered_skipped', { job: job.name, reason: 'mail_disabled' });
+        return;
+      }
       const channel = jobFailureEmailChannel(process.env);
       if (!channel) {
         logger.info('scheduler.forbidden_recovered_skipped', { job: job.name, reason: 'no_channel' });

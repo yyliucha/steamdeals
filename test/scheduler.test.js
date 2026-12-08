@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { jobsFromEnv, jobGroupsFromEnv, groupsFromJobs, steamClaimArgs, dueJobs, describeSchedule, forwardedArgs, recordJobResult, isCircuited, CIRCUIT, followUpArgs, writeStatusFile, lightConcurrency, STEAM_HEAVY, planTick, lastRunMsFromRows, auditJobs, steamDailyBudgetMinutes, applySteamBudget, theoreticalRunSeconds, jobRuntimeEstimates, registerCircuitReset, resetCircuit, applyRetry, syncRunModeFor, jobFailureError, jobFailedReason, outcomeFor, forbiddenAlertDecision, shouldNotifyForbiddenRecovered, STEAM_STATUS_LIMIT_DEFAULT, manualJobsFromEnv, manualJobByName, MANUAL_JOBS, JOB_GROUPS } from '../src/scheduler.js';
+import { jobsFromEnv, jobGroupsFromEnv, groupsFromJobs, steamClaimArgs, dueJobs, describeSchedule, forwardedArgs, recordJobResult, isCircuited, CIRCUIT, followUpArgs, writeStatusFile, lightConcurrency, STEAM_HEAVY, planTick, lastRunMsFromRows, auditJobs, steamDailyBudgetMinutes, applySteamBudget, theoreticalRunSeconds, jobRuntimeEstimates, registerCircuitReset, resetCircuit, applyRetry, syncRunModeFor, jobFailureError, jobFailedReason, outcomeFor, forbiddenAlertDecision, shouldNotifyForbiddenRecovered, forbiddenAlertMailEnabled, STEAM_STATUS_LIMIT_DEFAULT, manualJobsFromEnv, manualJobByName, MANUAL_JOBS, JOB_GROUPS } from '../src/scheduler.js';
 
 test('轻任务并行上限：SCHEDULER_LIGHT_CONCURRENCY 可调（1–8），默认 3，非法回落默认', () => {
   assert.equal(lightConcurrency({}), 3);
@@ -721,6 +721,14 @@ test('FW-3：403 预警节流——连续 3 次发第 1 封；窗口内不重复
   const cleared = undefined;
   assert.equal(shouldNotifyForbiddenRecovered(cleared), false, '清掉状态后不再发（只发一次）');
   assert.equal(shouldNotifyForbiddenRecovered({ streak: 2, alerted: false, alertedAt: null }), false, '没发过预警的任务成功不发恢复通知');
+// 2026-12-08（所有者：403 预警邮件持续轰炸邮箱）：403 邮件告警总开关默认关——
+// 关闭时只记日志 + 后台状态照常累计，不发失败邮件与恢复通知；.env 设 SYNC_FORBIDDEN_ALERT_EMAIL=1 才恢复。
+test('2026-12-08：403 邮件告警默认静音（SYNC_FORBIDDEN_ALERT_EMAIL 缺省/0 不发信）', () => {
+  assert.equal(forbiddenAlertMailEnabled({}), false, '缺省关');
+  assert.equal(forbiddenAlertMailEnabled({ SYNC_FORBIDDEN_ALERT_EMAIL: '0' }), false, '显式 0 关');
+  assert.equal(forbiddenAlertMailEnabled({ SYNC_FORBIDDEN_ALERT_EMAIL: '1' }), true, '显式 1 才恢复邮件');
+  assert.equal(forbiddenAlertMailEnabled({ SYNC_FORBIDDEN_ALERT_EMAIL: 'true' }), false, '只认 1，避免误触');
+});
 });
 
 test('AC-2：熔断手动重置——registerCircuitReset 注册钩子，resetCircuit 触发清零', () => {
@@ -950,4 +958,6 @@ test('FJ：groupsFromJobs 空组保留（12 组固定，steps 可为空）', () 
     '无 key 时目录组只剩 discovery/discover',
   );
 });
+
+
 
