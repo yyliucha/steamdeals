@@ -96,12 +96,12 @@ case "\$SUB" in
     ;;
 
   sched-stop)
-    docker stop "\$SVC"
+    sudo docker stop "\$SVC"
     echo "scheduler stopped"
     ;;
 
   sched-start)
-    docker start "\$SVC"
+    sudo docker start "\$SVC"
     echo "scheduler started"
     ;;
 
@@ -119,7 +119,7 @@ case "\$SUB" in
         exit 3
       fi
     done
-    docker exec -i steamdeals node -e "const pg=require('pg');(async()=>{const c=new pg.Client({connectionString:process.env.DATABASE_URL});await c.connect();try{const r=await c.query(process.argv[1]);console.log(JSON.stringify(r.rows));}finally{await c.end();}})()" "\$SQL" \
+    sudo docker exec -i steamdeals node -e "const pg=require('pg');(async()=>{const c=new pg.Client({connectionString:process.env.DATABASE_URL});await c.connect();try{const r=await c.query(process.argv[1]);console.log(JSON.stringify(r.rows));}finally{await c.end();}})()" "\$SQL" \
       || echo "query failed"
     ;;
 
@@ -127,7 +127,7 @@ case "\$SUB" in
     echo "--- full-sync.log 尾部 ---"
     tail -n 15 "\$LOG_ROOT/full-sync.log" 2>/dev/null || echo "(no full-sync.log)"
     echo "--- 回填进度文件 ---"
-    DATA_ROOT="\$(docker inspect steamdeals --format '{{range .Mounts}}{{if eq .Destination "/app/data"}}{{.Source}}{{end}}{{end}}' 2>/dev/null || true)"
+    DATA_ROOT="\$(sudo docker inspect steamdeals --format '{{range .Mounts}}{{if eq .Destination "/app/data"}}{{.Source}}{{end}}{{end}}' 2>/dev/null || true)"
     if [ -n "\$DATA_ROOT" ] && [ -f "\$DATA_ROOT/backfill-progress.json" ]; then
       head -c 800 "\$DATA_ROOT/backfill-progress.json"; echo
     else
@@ -164,3 +164,4 @@ echo "旧通道已停用；今后统一使用新 key："
 echo "  ssh -i ~/.ssh/id_ed25519_agentops deploy@sd.yyliucha.cn \"status\""
 echo "  ssh -i ~/.ssh/id_ed25519_agentops deploy@sd.yyliucha.cn \"sync-progress\""
 echo "回滚（如需恢复旧 key）：把 $AK.bak-* 覆盖回 $AK"
+
