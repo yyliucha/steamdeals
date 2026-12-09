@@ -848,10 +848,11 @@ export function createApiServer({
             const curIpKey = ipSessionKey(ip);
             const curUaKey = uaSessionKey(req.headers['user-agent']);
             if (bindIp && row.ip_key && curIpKey && row.ip_key !== curIpKey) {
-              await db.deleteSessionByToken(q, token).catch(() => {});
-              res.setHeader('set-cookie', sessionCookie(req, '', 0));
-              logger?.warn('session.bound_mismatch', { id: row.sess_id, username: row.username, field: 'ip', hit: curIpKey });
-              return null;
+              // 2026-12-09（所有者：手机端正常访问后台被频繁踢到登录页）：IP 变化**只告警不删会话**——
+              // 移动网络/运营商 CGNAT 出口 IP 轮换是常态（日志实锤 101.82.147/24 → 101.90.11/24），
+              // 删会话会把正常用户踢走。静默把 ip_key 刷成新值（避免每请求重复告警）；UA 失配仍删会话。
+              logger?.warn('session.ip_changed', { id: row.sess_id, username: row.username, from: row.ip_key, to: curIpKey });
+              db.rebindSessionIp(q, { token, ipKey: curIpKey }).catch(() => {});
             }
             if (bindUa && row.ua_key && curUaKey && row.ua_key !== curUaKey) {
               await db.deleteSessionByToken(q, token).catch(() => {});

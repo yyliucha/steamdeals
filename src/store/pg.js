@@ -2368,6 +2368,15 @@ export async function deleteSessionsOfUser(q, userId, { exceptToken = null } = {
 }
 
 /** 节流写最近活动（server 层 5 分钟内存节流，这里只负责写）。 */
+/**
+ * 2026-12-09（所有者：手机端频繁被踢到登录页）：会话 IP 变化时**保留会话**、只刷新 ip_key。
+ * 移动网络/运营商 CGNAT 出口 IP 轮换是常态，删会话会把正常用户踢走；UA 绑定仍按原策略。
+ */
+export async function rebindSessionIp(q, { token, ipKey }) {
+  const r = await q('update sessions set ip_key = $2 where token = $1', [token, ipKey]);
+  return r.rowCount ?? 0;
+}
+
 export async function touchSession(q, token) {
   if (!token) return;
   await q('update sessions set last_seen_at = now() where token = $1', [token]);

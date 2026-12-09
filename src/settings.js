@@ -354,7 +354,7 @@ export const SETTINGS = [
     max: 90,
     help: '登录会话空闲超过该天数后失效（下次请求时判定，行删除交给 prune）；0 表示不限制空闲。',
   }),
-  def('auth.sessionBindIp', 'AUTH_SESSION_BIND_IP', 'access', '会话绑定 IP（/24、/64 前缀）', 'bool', true, {
+  def('auth.sessionBindIp', 'AUTH_SESSION_BIND_IP', 'access', '会话 IP 变化告警（/24、/64 前缀；2026-12-09 起只告警不踢会话）', 'bool', true, {
     help: 'IP 网段变化（IPv4 /24、IPv6 /64 之外）时会话失效，防会话被盗用；关闭后不再校验 IP。',
   }),
   def('auth.sessionBindUa', 'AUTH_SESSION_BIND_UA', 'access', '会话绑定浏览器（家族+主版本）', 'bool', true, {

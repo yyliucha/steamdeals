@@ -101,6 +101,44 @@ test('匿名可看列表与详情，但不带用户信息', async () => {
 
 // 2026-12-09（所有者要求：图片必须登录才可见）：游客详情接口不返回 screenshots/movies，
 // 登录后返回原值——App/Web 详情页据此隐藏「官方截图与预告片」并提示登录。
+// 2026-12-09（所有者：手机端正常访问被频繁踢到登录页）：会话绑定策略调整——
+// IP 变化只告警（并刷新 ip_key），不再删会话；UA 变化仍删会话（真正换浏览器/设备）。
+// 2026-12-09（所有者：手机端正常访问被频繁踢到登录页）：会话绑定策略调整——
+// IP 变化只告警（并刷新 ip_key），不再删会话；UA 变化仍删会话（真正换浏览器/设备）。
+test('2026-12-09：IP 变化不踢会话，UA 变化仍踢', async () => {
+  const savedProxy = process.env.TRUST_PROXY;
+  const savedLimit = process.env.RATE_LIMIT_ENABLED;
+  process.env.TRUST_PROXY = '1';
+  process.env.RATE_LIMIT_ENABLED = '0';
+  const UA_CHROME = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
+  const UA_FIREFOX = 'Mozilla/5.0 (Windows NT 10.0; rv:121.0) Gecko/20100101 Firefox/121.0';
+  const { store, srv, base } = await setup();
+  try {
+    const res = await fetch(`${base}/api/login`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-forwarded-for': '101.82.147.10', 'user-agent': UA_CHROME },
+      body: JSON.stringify({ username: 'alice', password: 'alice123456' }),
+    });
+    assert.equal(res.status, 200);
+    const cookie = (res.headers.get('set-cookie') ?? '').split(';')[0];
+    assert.ok(cookie.startsWith('gp_session='));
+
+    const meSame = await (await fetch(`${base}/api/me`, { headers: { cookie, 'x-forwarded-for': '101.82.147.10', 'user-agent': UA_CHROME } })).json();
+    assert.ok(meSame.user, '同 IP 同 UA：正常');
+
+    const meIp = await (await fetch(`${base}/api/me`, { headers: { cookie, 'x-forwarded-for': '101.90.11.20', 'user-agent': UA_CHROME } })).json();
+    assert.ok(meIp.user, 'IP 变化：会话保留（不再踢人）');
+
+    const meUa = await (await fetch(`${base}/api/me`, { headers: { cookie, 'x-forwarded-for': '101.90.11.20', 'user-agent': UA_FIREFOX } })).json();
+    assert.equal(meUa.user, null, 'UA 变化：会话失效（仍按原策略）');
+  } finally {
+    if (savedProxy === undefined) delete process.env.TRUST_PROXY; else process.env.TRUST_PROXY = savedProxy;
+    if (savedLimit === undefined) delete process.env.RATE_LIMIT_ENABLED; else process.env.RATE_LIMIT_ENABLED = savedLimit;
+    await srv.close();
+    await store.close();
+  }
+});
+
 test('2026-12-09：游客详情隐藏 media，登录后可见', async () => {
   const { store, q, srv, base } = await setup();
   try {
