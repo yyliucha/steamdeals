@@ -1,0 +1,36 @@
+{
+  "version": "2.34.10",
+  "tag": "v2.34.10",
+  "targets": [
+    "app"
+  ],
+  "image": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals",
+  "registryTag": "2.34.10",
+  "ci": {
+    "docker_hub": "success",
+    "docker_tcr": "success"
+  },
+  "ciRuns": {
+    "docker_hub": 48245407241,
+    "docker_tcr": 48245407253
+  },
+  "scope": [
+    "HU"
+  ],
+  "notes": "点击图片页内全屏放大（后台详情 + 分享页；不再新窗口/跳浏览器）；App 同步 2.25.5（App 内全屏预览 + 缩放）。2.34 系列最后一版。",
+  "builtAt": "2026-12-10T06:40:00Z",
+  "release": {
+    "status": "success",
+    "releasedAt": "2026-12-09T07:21:58Z",
+    "by": "steamdeals-release",
+    "targets": [
+      "app"
+    ],
+    "appImage": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.34.10",
+    "schedulerImage": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.34.6",
+    "siteVersion": "2.34.10",
+    "previousVersion": "2.34.9",
+    "rollbackPoint": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.34.9",
+    "notes": "app 15:21:58 成功；图片点击页内放大（MediaGallery lightbox）+ 分享页接入图册；App 2.25.5 全屏预览已上线"
+  }
+}

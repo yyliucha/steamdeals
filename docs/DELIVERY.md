@@ -260,6 +260,13 @@ Steam 重任务（价格/目录/回填/热度/改名/状态判定）与后台手
 - 踩坑记录（供技能参考）：① `ssh-keygen -N '""'` 会让私钥真带密码 `""`，无交互登录报 `Permission denied (publickey)`，必须 `-N ''`；② deploy 用户的 `authorized_keys` 在 `/home/deploy/.ssh/`，但 data 目录在 `/home/ubuntu/steamdeals/data`（家目录 750），deploy 无法穿越 → 需 `chmod o+x` 或 ACL；③ `put-app.sh` 文件名校验失败时不读 stdin，SSH 管道会悬挂，验证时用 `</dev/null`。
 
 
+### 当前状态（2026-12-10，v2.34.10 + App 2.25.5 已发布——图片点击页内放大）
+
+- 站点 **v2.34.10**（HU）：`MediaGallery` 加页内全屏放大层（`mg-lightbox`，Teleport 到 body；左右切换 + Esc/点背景/✕ 关闭），后台详情与**分享页**统一走图册；截图不再 `target="_blank"` 开新窗口。
+- **App 2.25.5**：详情页点截图 → **App 内全屏预览**（双指缩放 1~4x、拖动、‹ › 切换、✕ 关闭），不再 `ACTION_VIEW` 跳系统浏览器；APK 走 put-app（`/app/dl/steamdeals-2.25.5.apk`），latest.json 2.25.5/22505，GitHub Release `app-v2.25.5`。
+- 发布：站点 app **15:21:58** 成功（回滚点 2.34.9）；App 已上线（`/api/app/latest` 2.25.5）。
+- 版本节奏：**2.34.x 已到 10**，下一版进 **2.35.0**。
+
 ### 当前状态（2026-12-09，v2.34.9 已发布——会话 IP 变化不再踢人）
 
 - 本批范围：**HT**（`session.bound_mismatch field=ip` 实锤：手机移动网络出口 IP 轮换 101.82.147/24 → 101.90.11/24 → 掉登录）。改为 **IP 变化只记 `session.ip_changed` 告警 + 刷新 ip_key，保留会话**；**UA 变化仍删会话**；设置项描述同步。新增 `db.rebindSessionIp`。
