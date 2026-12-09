@@ -240,6 +240,8 @@ export async function handleGamesRoutes(ctx) {
     // CL 批（docs/USER-ALERTS.md §3.1）：详情回显当前用户的到价提醒（游客 null）
     const watch = user ? await db.getUserWatch(q, { userId: user.id, gameId: game.id, region: 'cn' }) : null;
     if (user) await db.recordView(q, { userId: user.id, path: `/game/id/${id}`, appid: game.steam_appid ?? null });
+    // 2026-12-09（所有者要求：图片必须登录才可见）：游客不返回截图/视频（前端据此隐藏并提示登录）
+    if (!user) { game.screenshots = []; game.movies = []; }
     return (json(res, 200, { game, offers, series, watch }), true);
   }
 
@@ -258,6 +260,9 @@ export async function handleGamesRoutes(ctx) {
     // CL 批（docs/USER-ALERTS.md §3.1）：详情回显当前用户的到价提醒（游客 null）
     const watch = user ? await db.getUserWatch(q, { userId: user.id, gameId: game.id, region: 'cn' }) : null;
     if (user) await db.recordView(q, { userId: user.id, path: `/game/${appid}`, appid });
+    // 2026-12-09（所有者要求：图片必须登录才可见）：游客不返回截图/视频（App 详情页据此显示「登录后查看」；
+    // 后台管理端与分享页（/api/share/:token）不受影响）
+    if (!user) { game.screenshots = []; game.movies = []; }
     return (json(res, 200, { game, offers, series, dlc, watch }), true);
   }
 

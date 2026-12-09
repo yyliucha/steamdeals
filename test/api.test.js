@@ -99,6 +99,27 @@ test('匿名可看列表与详情，但不带用户信息', async () => {
   }
 });
 
+// 2026-12-09（所有者要求：图片必须登录才可见）：游客详情接口不返回 screenshots/movies，
+// 登录后返回原值——App/Web 详情页据此隐藏「官方截图与预告片」并提示登录。
+test('2026-12-09：游客详情隐藏 media，登录后可见', async () => {
+  const { store, q, srv, base } = await setup();
+  try {
+    await q(`update games set screenshots = '[{"thumb":"https://cdn.example/s1.jpg","full":"https://cdn.example/s1_full.jpg"}]'::jsonb, movies = '[]'::jsonb where steam_appid = 413150`);
+    const guest = await (await fetch(`${base}/api/games/413150`)).json();
+    assert.deepEqual(guest.game.screenshots, [], '游客截图隐藏');
+    assert.deepEqual(guest.game.movies, [], '游客视频隐藏');
+
+    const alice = await login(base, 'alice', 'alice123456');
+    assert.equal(alice.status, 200);
+    const mine = await (await fetch(`${base}/api/games/413150`, { headers: { cookie: alice.cookie } })).json();
+    assert.equal(mine.game.screenshots.length, 1, '登录后截图可见');
+    assert.equal(mine.game.screenshots[0].full, 'https://cdn.example/s1_full.jpg', '媒体内容不变');
+  } finally {
+    await srv.close();
+    await store.close();
+  }
+});
+
 test('登录才能存偏好；普通用户不能改游戏标记；管理员可以', async () => {
   const { store, q, srv, base } = await setup();
   try {
