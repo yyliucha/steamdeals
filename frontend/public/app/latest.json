@@ -1,13 +1,13 @@
 {
   "notes": [
-    "GD：主题切换立即生效（内存态优先 + 写盘异常兜底）",
-    "修复「我的 → 主题」点深色无反应；主题选项高亮改跟内存态"
+    "游戏详情页：官方截图与预告片改为登录后可见（未登录显示登录入口）",
+    "后台详情弹窗：截图改 Steam 风格图册（大图翻页 + 缩略图条）"
   ],
-  "size": 2046256,
-  "releasedAt": "2026-11-30",
-  "sha256": "ca62b8331268d817344acf3be163db58cbd2a172c983bbe55bac4ac337eb894c",
+  "size": 2046260,
+  "releasedAt": "2026-12-09",
+  "sha256": "18dba690ceec116c173d67433dbb6a90964bf555213fb30d9257f94d3f4ec61a",
   "minVersionCode": 21600,
-  "version": "2.25.2",
-  "versionCode": 22502,
-  "apkPath": "/app/dl/steamdeals-2.25.2.apk"
+  "version": "2.25.4",
+  "versionCode": 22504,
+  "apkPath": "/app/dl/steamdeals-2.25.4.apk"
 }
