@@ -142,7 +142,8 @@ export async function handleAdminGamesAdmin(ctx) {
   const syncGameByAppid = async (appid, region) => {
     const fetched = await fetchJson(
       `https://store.steampowered.com/api/appdetails?appids=${appid}&cc=${region}&l=schinese`,
-      { logger, label: 'admin.game_sync', timeoutMs: 30000, retries: 1 },
+      // 2026-12-10（所有者反馈：同步 2077 报「服务器错误」）：appdetails 大响应（20 截图 + 6 视频 + DLC）常见 >30s，放宽到 45s
+      { logger, label: 'admin.game_sync', timeoutMs: 45000, retries: 1 },
     );
     const entry = fetched?.json?.[String(appid)] ?? null;
     if (!entry || entry.success !== true) return { ok: false, error: 'no_data' };
@@ -165,7 +166,17 @@ export async function handleAdminGamesAdmin(ctx) {
       return true;
     }
     const region = contentRegion();
-    const r = await syncGameByAppid(appid, region);
+    let r;
+    try {
+      r = await syncGameByAppid(appid, region);
+    } catch (err) {
+      // 2026-12-10（所有者反馈：同步 2077 提示「服务器错误」）：Steam appdetails 超时/限流/网络失败时给出可读原因，
+      // 不再落到顶层 500「服务器错误」；前端 syncOneGame 会把 error 原样提示。
+      const msg = String(err?.message ?? err).slice(0, 200);
+      logger?.warn('api.game_sync_failed', { appid, region, by: user.username, message: msg });
+      json(res, 502, { error: `同步失败：${msg || 'Steam 请求异常（可能超时或限流，稍后重试）'}` });
+      return true;
+    }
     if (!r.ok) {
       json(res, 404, { error: `Steam 未返回该 AppID 的数据（内容区 ${region} 也查不到，可能已彻底下架）` });
       return true;

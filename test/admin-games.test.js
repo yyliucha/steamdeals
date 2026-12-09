@@ -365,3 +365,15 @@ test('2026-12-08：详情弹窗截图走图册组件 + 分享按钮创建 token 
   const share = readFileSync('frontend/src/pages/ShareGame.vue', 'utf8');
   assert.match(share, /<MediaGallery v-if="galleryImages.length"/, '分享页截图同样走图册（页内放大）');
 });
+
+// 2026-12-10（所有者反馈：同步 2077 提示「服务器错误」）：单条同步的 Steam 请求失败必须给可读原因（502），
+// 不能落到顶层 500「服务器错误」；大响应的超时放宽到 45s。
+test('2026-12-10：单条同步失败返回 502 + 可读错误（不再 500 服务器错误）', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync('src/routes/admin-games.js', 'utf8');
+  assert.ok(src.includes('api.game_sync_failed'), '失败记 api.game_sync_failed 日志');
+  assert.ok(src.includes('json(res, 502, { error: `同步失败：${msg'), '502 + 同步失败原因');
+  assert.ok(src.includes('timeoutMs: 45000'), 'appdetails 超时放宽到 45s');
+});
+
+
