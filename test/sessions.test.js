@@ -260,10 +260,12 @@ test('BK-3 验收 14/15/16：IP 绑定 /24、UA 家族+主版本；老会话不�
     const bobCookie = await login(t.base, 'bob', 'password12345', { ip: '203.0.113.9', ua: 'Mozilla/5.0 Chrome/130.0.1' });
     // 同 /24 + 同家族主版本 → 仍可用
     assert.equal((await meUser(t.base, bobCookie, '203.0.113.77', 'Mozilla/5.0 Chrome/130.0.2')).username, 'bob', '同 /24 + 同家族主版本可用');
-    // 换网段 → 失效 + 删行 + 受保护接口 401
-    assert.equal(await meUser(t.base, bobCookie, '198.51.100.7', 'Mozilla/5.0 Chrome/130.0.2'), null, 'IP 网段变化失效');
-    assert.equal((await postProtected(t.base, bobCookie, '198.51.100.7')).status, 401, '受保护接口 401');
-    assert.equal((await t.q("select count(*)::int as n from sessions s join users u on u.id=s.user_id where u.username='bob'")).rows[0].n, 0, '绑定不一致删除行');
+    // 2026-12-09（所有者：手机端正常访问被频繁踢到登录页）：换网段**不再失效**——会话保留、ip_key 刷新为新网段
+    assert.equal((await meUser(t.base, bobCookie, '198.51.100.7', 'Mozilla/5.0 Chrome/130.0.2')).username, 'bob', 'IP 网段变化不再踢人');
+    // 会话仍在 → 请求进入路由（游戏 730 不在测试库，返回 404；关键是**不再 401**）
+    assert.notEqual((await postProtected(t.base, bobCookie, '198.51.100.7')).status, 401, '受保护接口不再因 IP 变化 401');
+    assert.equal((await t.q("select count(*)::int as n from sessions s join users u on u.id=s.user_id where u.username='bob'")).rows[0].n, 1, 'IP 变化保留会话');
+    assert.equal((await t.q("select ip_key from sessions s join users u on u.id=s.user_id where u.username='bob'")).rows[0].ip_key, '198.51.100.0/24', 'ip_key 刷新为新网段');
     // 重新登录测 UA 绑定
     const bob2 = await login(t.base, 'bob', 'password12345', { ip: '203.0.113.9', ua: 'Mozilla/5.0 Chrome/130.0.1' });
     assert.equal(await meUser(t.base, bob2, '203.0.113.9', 'Mozilla/5.0 Firefox/131.0'), null, 'UA 换家族失效');
@@ -494,3 +496,4 @@ test('CO-5/B4-2 第十一轮：admin-sessions-repository.js 签名不变 + pg.js
   assert.match(SS_PG, /create table if not exists sessions \(/, 'sessions 表 DDL 留 pg.js');
   assert.ok(!/create table/.test(SS_REPO), 'admin-sessions-repository.js 不搬家 DDL');
 });
+
