@@ -1,0 +1,36 @@
+{
+  "version": "2.34.9",
+  "tag": "v2.34.9",
+  "targets": [
+    "app"
+  ],
+  "image": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals",
+  "registryTag": "2.34.9",
+  "ci": {
+    "docker_hub": "success",
+    "docker_tcr": "success"
+  },
+  "ciRuns": {
+    "docker_hub": 48238983495,
+    "docker_tcr": 48238983739
+  },
+  "scope": [
+    "HT"
+  ],
+  "notes": "会话 IP 变化只记 session.ip_changed 告警并刷新 ip_key（保留登录态），不再删会话；UA 变化仍删会话。设置项描述同步。只发 app。",
+  "builtAt": "2026-12-09T05:40:00Z",
+  "release": {
+    "status": "success",
+    "releasedAt": "2026-12-09T06:34:35Z",
+    "by": "steamdeals-release",
+    "targets": [
+      "app"
+    ],
+    "appImage": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.34.9",
+    "schedulerImage": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.34.6",
+    "siteVersion": "2.34.9",
+    "previousVersion": "2.34.8",
+    "rollbackPoint": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.34.8",
+    "notes": "app 14:34:35 成功；IP 变化只告警不踢会话（UA 变化仍踢）。首次 CI 红因 sessions.test.js BK-3 锁定旧行为，已适配重打 tag。"
+  }
+}

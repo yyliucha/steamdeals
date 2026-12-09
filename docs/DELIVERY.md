@@ -260,6 +260,13 @@ Steam 重任务（价格/目录/回填/热度/改名/状态判定）与后台手
 - 踩坑记录（供技能参考）：① `ssh-keygen -N '""'` 会让私钥真带密码 `""`，无交互登录报 `Permission denied (publickey)`，必须 `-N ''`；② deploy 用户的 `authorized_keys` 在 `/home/deploy/.ssh/`，但 data 目录在 `/home/ubuntu/steamdeals/data`（家目录 750），deploy 无法穿越 → 需 `chmod o+x` 或 ACL；③ `put-app.sh` 文件名校验失败时不读 stdin，SSH 管道会悬挂，验证时用 `</dev/null`。
 
 
+### 当前状态（2026-12-09，v2.34.9 已发布——会话 IP 变化不再踢人）
+
+- 本批范围：**HT**（`session.bound_mismatch field=ip` 实锤：手机移动网络出口 IP 轮换 101.82.147/24 → 101.90.11/24 → 掉登录）。改为 **IP 变化只记 `session.ip_changed` 告警 + 刷新 ip_key，保留会话**；**UA 变化仍删会话**；设置项描述同步。新增 `db.rebindSessionIp`。
+- CI：docker-hub `48238983495` / docker-tcr `48238983739` 双 success（首次红：sessions.test.js BK-3 锁定旧行为，已适配）。
+- 发布：app **14:34:35** 成功；scheduler 保持 2.34.6；回滚点 `2.34.8`。
+- 测试：api.test.js 44/44（新增「IP 变化保留会话 / UA 变化仍踢」）、sessions.test.js 17/17。
+
 ### 当前状态（2026-12-09，v2.34.8 + App 2.25.4 已发布——图片登录可见）
 
 - 站点 **v2.34.8**（HS）：`/api/games/:appid` 与 `/api/games/id/:id` 对游客不返回 screenshots/movies（登录后返回）；分享页（`/api/share/:token`）与后台管理端不受影响。
