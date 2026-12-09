@@ -357,4 +357,11 @@ test('2026-12-08：详情弹窗截图走图册组件 + 分享按钮创建 token 
   assert.match(gal, /mg-thumbs/, '缩略图条');
   assert.match(gal, /mg-count/, '计数');
   assert.match(gal, /ArrowLeft/, '键盘 ←/→ 切换');
+  // 2026-12-10（所有者要求：点击直接放大，不跳浏览器/新窗口）
+  assert.match(gal, /mg-lightbox/, '页内全屏放大层');
+  assert.match(gal, /Teleport to="body"/, '放大层挂到 body（避免被弹窗裁剪）');
+  assert.ok(!gal.includes('target="_blank"'), '图册不再开新窗口');
+  assert.match(gal, /openZoom/, '点击大图进入放大');
+  const share = readFileSync('frontend/src/pages/ShareGame.vue', 'utf8');
+  assert.match(share, /<MediaGallery v-if="galleryImages.length"/, '分享页截图同样走图册（页内放大）');
 });

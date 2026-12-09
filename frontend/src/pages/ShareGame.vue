@@ -4,6 +4,7 @@
 import { computed, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import { ElMessage } from 'element-plus';
+import MediaGallery from '../components/MediaGallery.vue';
 
 const route = useRoute();
 // 2026-12-04（所有者要求：链接可失效）：改为 token 制（32 位 hex），旧的无 token 链接已失效。
@@ -17,6 +18,15 @@ const movies = computed(() => (Array.isArray(game.value?.movies) ? game.value.mo
 function mediaUrl(u) {
   return u ? `/img/proxy?url=${encodeURIComponent(u)}` : '';
 }
+// 2026-12-10（所有者要求：点击直接放大、不跳浏览器）：截图走 MediaGallery 图册（页内全屏预览）
+const galleryImages = computed(() =>
+  screenshots.value.map((s, i) => ({
+    key: i,
+    thumb: mediaUrl(s.thumb || s.full),
+    full: mediaUrl(s.full || s.thumb),
+    alt: `截图 ${i + 1}`,
+  })),
+);
 function money(cents, currency = 'CNY') {
   if (cents == null) return '—';
   return new Intl.NumberFormat('zh-CN', { style: 'currency', currency, minimumFractionDigits: 0 }).format(cents / 100);
@@ -107,11 +117,8 @@ onMounted(async () => {
             <source v-if="m.webm" :src="mediaUrl(m.webm)" type="video/webm">
           </video>
         </div>
-        <div v-if="screenshots.length" class="share-shots">
-          <a v-for="(s, i) in screenshots" :key="`s${i}`" :href="mediaUrl(s.full || s.thumb)" target="_blank" rel="noopener">
-            <img :src="mediaUrl(s.thumb || s.full)" :alt="`截图 ${i + 1}`" loading="lazy">
-          </a>
-        </div>
+        <!-- 2026-12-10：图册（点击页内放大，不跳浏览器） -->
+        <MediaGallery v-if="galleryImages.length" :images="galleryImages" />
       </div>
     </main>
 
