@@ -1,13 +1,13 @@
 {
   "notes": [
-    "游戏详情页：官方截图与预告片改为登录后可见（未登录显示登录入口）",
-    "后台详情弹窗：截图改 Steam 风格图册（大图翻页 + 缩略图条）"
+    "游戏详情页：点截图改为 App 内全屏预览（双指缩放/拖动、‹ › 切换、✕ 关闭），不再跳系统浏览器",
+    "未登录时详情页显示「登录后可查看官方截图与预告片」入口"
   ],
   "size": 2046260,
-  "releasedAt": "2026-12-09",
-  "sha256": "18dba690ceec116c173d67433dbb6a90964bf555213fb30d9257f94d3f4ec61a",
+  "releasedAt": "2026-12-10",
+  "sha256": "0e79700cf624aa0e9e589d18747123dea29625cf8261caaa4bb69078df72724b",
   "minVersionCode": 21600,
-  "version": "2.25.4",
-  "versionCode": 22504,
-  "apkPath": "/app/dl/steamdeals-2.25.4.apk"
+  "version": "2.25.5",
+  "versionCode": 22505,
+  "apkPath": "/app/dl/steamdeals-2.25.5.apk"
 }
