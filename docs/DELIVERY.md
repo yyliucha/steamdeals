@@ -260,6 +260,13 @@ Steam 重任务（价格/目录/回填/热度/改名/状态判定）与后台手
 - 踩坑记录（供技能参考）：① `ssh-keygen -N '""'` 会让私钥真带密码 `""`，无交互登录报 `Permission denied (publickey)`，必须 `-N ''`；② deploy 用户的 `authorized_keys` 在 `/home/deploy/.ssh/`，但 data 目录在 `/home/ubuntu/steamdeals/data`（家目录 750），deploy 无法穿越 → 需 `chmod o+x` 或 ACL；③ `put-app.sh` 文件名校验失败时不读 stdin，SSH 管道会悬挂，验证时用 `</dev/null`。
 
 
+### 当前状态（2026-12-09，v2.34.8 + App 2.25.4 已发布——图片登录可见）
+
+- 站点 **v2.34.8**（HS）：`/api/games/:appid` 与 `/api/games/id/:id` 对游客不返回 screenshots/movies（登录后返回）；分享页（`/api/share/:token`）与后台管理端不受影响。
+- **App 2.25.4**（2026-12-09 11:3x 发布）：详情页未登录显示「登录后可查看官方截图与预告片 + 登录按钮」，登录后自动重拉显示；APK 走 `put-app`（`/app/dl/steamdeals-2.25.4.apk`），`put-latest` 与仓库 `frontend/public/app/latest.json` 均更新为 2.25.4；GitHub Release `app-v2.25.4` 带 APK + latest.json。
+- 发布：站点 app **11:50:41** 成功（回滚点 2.34.7）；scheduler 保持 2.34.6。
+- 验证：游客 `/api/games/730` → screenshots=0/movies=0（header_image 保留）；`/api/app/latest` → 2.25.4/22504；APK 下载 200/2046260B。
+
 ### 当前状态（2026-12-08，v2.34.7 已发布——后台详情图册）
 
 - 本批范围：**HR**（截图改 Steam 风格图册：大图/左右翻页/计数/缩略图条/键盘 ←→；新组件 `MediaGallery.vue`）；顺带修详情弹窗「分享」仍在生成已失效旧链接（改 token 制）。

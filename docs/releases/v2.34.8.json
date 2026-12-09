@@ -1,0 +1,36 @@
+{
+  "version": "2.34.8",
+  "tag": "v2.34.8",
+  "targets": [
+    "app"
+  ],
+  "image": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals",
+  "registryTag": "2.34.8",
+  "ci": {
+    "docker_hub": "success",
+    "docker_tcr": "success"
+  },
+  "ciRuns": {
+    "docker_hub": 48219878409,
+    "docker_tcr": 48219878393
+  },
+  "scope": [
+    "HS"
+  ],
+  "notes": "详情接口 /api/games/:appid 与 /api/games/id/:id 对游客隐藏 screenshots/movies；登录后返回。App 端配合显示「登录后查看」。只发 app。",
+  "builtAt": "2026-12-09T03:25:00Z",
+  "release": {
+    "status": "success",
+    "releasedAt": "2026-12-09T03:50:41Z",
+    "by": "steamdeals-release",
+    "targets": [
+      "app"
+    ],
+    "appImage": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.34.8",
+    "schedulerImage": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.34.6",
+    "siteVersion": "2.34.8",
+    "previousVersion": "2.34.7",
+    "rollbackPoint": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.34.7",
+    "notes": "app 11:50:41 成功；游客详情 screenshots/movies 已隐藏（header_image 保留）"
+  }
+}
