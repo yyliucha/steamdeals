@@ -260,6 +260,13 @@ Steam 重任务（价格/目录/回填/热度/改名/状态判定）与后台手
 - 踩坑记录（供技能参考）：① `ssh-keygen -N '""'` 会让私钥真带密码 `""`，无交互登录报 `Permission denied (publickey)`，必须 `-N ''`；② deploy 用户的 `authorized_keys` 在 `/home/deploy/.ssh/`，但 data 目录在 `/home/ubuntu/steamdeals/data`（家目录 750），deploy 无法穿越 → 需 `chmod o+x` 或 ACL；③ `put-app.sh` 文件名校验失败时不读 stdin，SSH 管道会悬挂，验证时用 `</dev/null`。
 
 
+### 当前状态（2026-12-10，v2.35.0 已发布——同步错误可读化）
+
+- 本批范围：**HV**（后台「同步」单条失败不再 500「服务器错误」：捕获后 502 + `同步失败：<真实原因>` + `api.game_sync_failed` 日志；appdetails 超时 30s→45s，覆盖 2077 这类大响应）。
+- CI：docker-hub `48252037801` / docker-tcr `48252037811` 双 success。
+- 发布：app **15:58:14** 成功；scheduler 保持 2.34.6；回滚点 `2.34.10`。
+- 版本节奏：2.34 系列满 10 → 本版为 **2.35.0 大版**。
+
 ### 当前状态（2026-12-10，v2.34.10 + App 2.25.5 已发布——图片点击页内放大）
 
 - 站点 **v2.34.10**（HU）：`MediaGallery` 加页内全屏放大层（`mg-lightbox`，Teleport 到 body；左右切换 + Esc/点背景/✕ 关闭），后台详情与**分享页**统一走图册；截图不再 `target="_blank"` 开新窗口。

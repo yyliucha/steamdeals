@@ -1,0 +1,36 @@
+{
+  "version": "2.35.0",
+  "tag": "v2.35.0",
+  "targets": [
+    "app"
+  ],
+  "image": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals",
+  "registryTag": "2.35.0",
+  "ci": {
+    "docker_hub": "success",
+    "docker_tcr": "success"
+  },
+  "ciRuns": {
+    "docker_hub": 48252037801,
+    "docker_tcr": 48252037811
+  },
+  "scope": [
+    "HV"
+  ],
+  "notes": "单条同步失败返回 502 + 可读原因（不再 500 服务器错误）；appdetails 超时 30s→45s。2.34 系列满 10 → 大版 2.35.0。只发 app。",
+  "builtAt": "2026-12-10T07:30:00Z",
+  "release": {
+    "status": "success",
+    "releasedAt": "2026-12-10T07:58:14Z",
+    "by": "steamdeals-release",
+    "targets": [
+      "app"
+    ],
+    "appImage": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.35.0",
+    "schedulerImage": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.34.6",
+    "siteVersion": "2.35.0",
+    "previousVersion": "2.34.10",
+    "rollbackPoint": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.34.10",
+    "notes": "app 15:58:14 成功；单条同步失败返回 502+可读原因，appdetails 超时 45s"
+  }
+}
