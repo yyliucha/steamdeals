@@ -87,10 +87,15 @@ test('迁移：加列幂等 + 免费批量置位 + 统计新口径', async () =>
     const setAgain = await db.bulkSetFreeStatus(q);
     assert.equal(setAgain, 0, '幂等：第二次置位 0 条');
 
-    // 免费不再被任务选取
+    // 2026-12-10（所有者方案 B）：免费也参与「缺截图」探测——backfill 走批量 GetItems 不返回截图，
+    // 截图只能逐款 appdetails（本链路 setGameMedia）；三行都没截图 → 免费两行也入候选。
     const candidates = await db.listSteamStatusCandidates(q, { limit: 10 });
-    assert.deepEqual(candidates.map((c) => c.steamAppid).sort(), [1002], '免费不参与探测');
+    assert.deepEqual(candidates.map((c) => c.steamAppid).sort(), [1001, 1002, 1003], '缺截图的免费/付费都入候选（补图）');
     assert.equal(candidates[0].id > 0, true);
+    // 给免费游戏补上截图（空数组=已探测无图）后，不再参与探测
+    await q("update games set screenshots = '[]'::jsonb where steam_appid in (1001, 1003)");
+    const afterShots = await db.listSteamStatusCandidates(q, { limit: 10 });
+    assert.deepEqual(afterShots.map((c) => c.steamAppid).sort(), [1002], '有截图的免费不参与探测');
 
     // 统计口径（AC-2 复核）：待同步 = 未探测 或 ok 缺报价；已同步 = ok + 有报价（免费不要求报价）
     await db.setSteamStatus(q, { steamAppid: 1002, status: 'ok', requiredAge: null, contentDescriptors: null, ageRatings: null });

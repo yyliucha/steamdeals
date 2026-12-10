@@ -3326,9 +3326,19 @@ export async function listSteamStatusCandidates(q, { limit = 30 } = {}) {
     `select g.id, g.steam_appid from games g
       left join sync_429_queue sq on sq.steam_appid = g.steam_appid
       where g.steam_appid is not null and not g.deleted
-        and g.steam_status is distinct from 'free'
-        and (g.steam_checked_at is null or g.steam_checked_at < now() - interval '30 days')
-      order by (sq.steam_appid is not null) desc, sq.attempts asc nulls last, g.steam_checked_at asc nulls first, g.id
+        and (
+          -- 原口径：状态判定 / 过期（非 free）
+          (g.steam_status is distinct from 'free'
+           and (g.steam_checked_at is null or g.steam_checked_at < now() - interval '30 days'))
+          -- 2026-12-10（所有者方案 B）：只补「有价或免费」游戏的截图/视频——
+          -- backfill 走批量 GetItems 不返回截图，必须逐款 appdetails（steam-status 链路写 setGameMedia）
+          or (g.screenshots is null and g.steam_status in ('ok', 'free')
+              and (g.steam_status = 'free' or exists (select 1 from offers o where o.game_id = g.id)))
+        )
+      order by
+        -- 缺截图的优先（当前目标是补图），其余按 429 队列与游标
+        (g.screenshots is null and g.steam_status in ('ok', 'free')) desc,
+        (sq.steam_appid is not null) desc, sq.attempts asc nulls last, g.steam_checked_at asc nulls first, g.id
       limit $1`,
     [Math.min(Math.max(Number(limit) || 30, 1), 200)],
   );
