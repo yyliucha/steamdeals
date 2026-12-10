@@ -260,6 +260,12 @@ Steam 重任务（价格/目录/回填/热度/改名/状态判定）与后台手
 - 踩坑记录（供技能参考）：① `ssh-keygen -N '""'` 会让私钥真带密码 `""`，无交互登录报 `Permission denied (publickey)`，必须 `-N ''`；② deploy 用户的 `authorized_keys` 在 `/home/deploy/.ssh/`，但 data 目录在 `/home/ubuntu/steamdeals/data`（家目录 750），deploy 无法穿越 → 需 `chmod o+x` 或 ACL；③ `put-app.sh` 文件名校验失败时不读 stdin，SSH 管道会悬挂，验证时用 `</dev/null`。
 
 
+### 当前状态（2026-12-10，v2.35.1 已发布——截图补全任务）
+
+- 本批范围：**HW**（复核发现截图只补了 1%：backfill 走批量 GetItems 不返回截图，必须逐款 appdetails）。`listSteamStatusCandidates` 扩展为「原口径 ∪ 缺截图且（有价 或 free）」，缺截图优先；方案 B 候选 **115,590 款**。
+- 发布：app **11:43:28** 成功（回滚点 2.35.0）；scheduler 保持 2.34.6。
+- 补图任务：`steam-status --limit 200000 --rate 1000`（60 次/分钟 ≈ 32 小时），日志 `/home/ubuntu/media-sync.log`，完成标记 `MEDIA-DONE`。
+
 ### 当前状态（2026-12-10，v2.35.0 已发布——同步错误可读化）
 
 - 本批范围：**HV**（后台「同步」单条失败不再 500「服务器错误」：捕获后 502 + `同步失败：<真实原因>` + `api.game_sync_failed` 日志；appdetails 超时 30s→45s，覆盖 2077 这类大响应）。

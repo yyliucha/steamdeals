@@ -1,0 +1,33 @@
+{
+  "version": "2.35.1",
+  "tag": "v2.35.1",
+  "targets": [
+    "app"
+  ],
+  "image": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals",
+  "registryTag": "2.35.1",
+  "ci": {
+    "docker_hub": "success",
+    "docker_tcr": "success"
+  },
+  "ciRuns": {},
+  "scope": [
+    "HW"
+  ],
+  "notes": "steam-status 候选纳入「缺截图且（有价|free）」并优先补图（方案 B：115,590 款）；只发 app。",
+  "builtAt": "2026-12-10T02:46:00Z",
+  "release": {
+    "status": "success",
+    "releasedAt": "2026-12-10T03:43:28Z",
+    "by": "steamdeals-release",
+    "targets": [
+      "app"
+    ],
+    "appImage": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.35.1",
+    "schedulerImage": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.34.6",
+    "siteVersion": "2.35.1",
+    "previousVersion": "2.35.0",
+    "rollbackPoint": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.35.0",
+    "notes": "app 11:43:28 成功；steam-status 候选纳入缺截图（有价/free，115,590 款）优先补图"
+  }
+}
