@@ -85,6 +85,8 @@
                      无 API Key 由后端 400 拒绝，前端映射为明确提示（不报 500）。 -->
                 <el-button size="small" type="primary" plain :loading="syncing(a, 'library')" @click="syncAccount(a, 'library')">{{ syncing(a, 'library') ? '同步中…' : '同步游戏库' }}</el-button>
                 <el-button size="small" type="primary" plain :loading="syncing(a, 'wishlist')" @click="syncAccount(a, 'wishlist')">{{ syncing(a, 'wishlist') ? '同步中…' : '同步愿望单' }}</el-button>
+                <!-- 2026-12-14（所有者：同步提示 key 过期，个人资料页要有改 Key 入口） -->
+                <el-button size="small" :type="a.apiKeySet ? 'info' : 'warning'" plain @click="editApiKey(a)">{{ a.apiKeySet ? '修改 Key' : '配置 Key' }}</el-button>
                 <el-button size="small" :disabled="a.isDefault" @click="setDefault(a)">{{ a.isDefault ? '已设为默认' : '设为默认' }}</el-button>
                 <el-button size="small" type="danger" plain @click="unbind(a)">解绑</el-button>
               </div>
@@ -97,6 +99,15 @@
           </div>
         </div>
       </el-tab-pane>
+      <!-- 2026-12-14（所有者：个人资料页 Steam 账号加改 Key 入口；与后台 AdminExtras 同口径） -->
+      <el-dialog v-model="apiKeyDialog.visible" :title="`API Key：${apiKeyDialog.row?.name || apiKeyDialog.row?.steamId || ''}`" width="min(480px, 92vw)">
+        <p class="muted">用于该账号同步游戏库/愿望单（在 steamcommunity.com/dev/apikey 注册）。Key 只存密文、不回显；留空保存 = 清除。</p>
+        <el-input v-model="apiKeyDialog.value" type="password" show-password placeholder="输入该账号的 API Key（留空保存=清除）" @keyup.enter="saveApiKey(false)" />
+        <template #footer>
+          <el-button v-if="apiKeyDialog.row?.apiKeySet" type="danger" plain @click="saveApiKey(true)">清除 Key</el-button>
+          <el-button type="primary" :loading="apiKeySaving" @click="saveApiKey(false)">保存</el-button>
+        </template>
+      </el-dialog>
 
       <!-- Tab 3：偏好与统计（主题 + 邮件开关 + 三项统计） -->
       <el-tab-pane label="偏好与统计" name="prefs">
@@ -304,6 +315,37 @@ async function loadLibrary() {
   const data = await res.json();
   accounts.value = data.accounts || [];
   Object.assign(stats, data.stats || {});
+}
+
+// 2026-12-14（所有者：同步提示 key 过期，个人资料页 Steam 账号加改 Key 入口；
+// PATCH /api/steam/accounts/:steamId 本人可用，与后台 AdminExtras 同口径）
+const apiKeyDialog = reactive({ visible: false, row: null, value: '' });
+const apiKeySaving = ref(false);
+function editApiKey(a) {
+  apiKeyDialog.visible = true;
+  apiKeyDialog.row = a;
+  apiKeyDialog.value = '';
+}
+async function saveApiKey(clear) {
+  const row = apiKeyDialog.row;
+  if (!row) return;
+  apiKeySaving.value = true;
+  try {
+    const res = await fetch(`/api/steam/accounts/${encodeURIComponent(row.steamId)}`, {
+      method: 'PATCH',
+      credentials: 'same-origin',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(clear ? { clearApiKey: true } : { apiKey: apiKeyDialog.value.trim() }),
+    });
+    if (!res.ok) throw new Error('save failed');
+    apiKeyDialog.visible = false;
+    ElMessage.success(clear ? 'API Key 已清除' : 'API Key 已保存（密文存储，不回显）');
+    await loadLibrary();
+  } catch (e) {
+    ElMessage.error('保存失败，请重试');
+  } finally {
+    apiKeySaving.value = false;
+  }
 }
 
 async function load() {

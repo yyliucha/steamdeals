@@ -271,6 +271,25 @@ test('DQ 默认 Steam 账号：设为默认只写 default_steam_id、头像不�
     assert.equal(lib.accounts.filter((a) => a.isDefault).length, 1, '默认只有一个');
     assert.equal(lib.accounts.find((a) => a.isDefault).steamId, SA1);
 
+    // 2026-12-14（所有者：个人资料页改 Key 入口）：library 透出 apiKeySet，PATCH 保存/清除后翻转
+    assert.equal('apiKeySet' in lib.accounts[0], true, 'library 透出 apiKeySet 字段');
+    const kr = await fetch(`${base}/api/steam/accounts/${SA1}`, {
+      method: 'PATCH',
+      headers: { 'content-type': 'application/json', cookie: ac.cookie },
+      body: JSON.stringify({ apiKey: 'TESTKEY1234567890' }),
+    });
+    assert.equal(kr.status, 200, 'PATCH 保存 API Key');
+    const libHasKey = await (await fetch(`${base}/api/me/library`, { headers: { cookie: ac.cookie } })).json();
+    assert.equal(libHasKey.accounts.find((a) => a.steamId === SA1).apiKeySet, true, '保存后 apiKeySet=true');
+    const kc = await fetch(`${base}/api/steam/accounts/${SA1}`, {
+      method: 'PATCH',
+      headers: { 'content-type': 'application/json', cookie: ac.cookie },
+      body: JSON.stringify({ clearApiKey: true }),
+    });
+    assert.equal(kc.status, 200, 'PATCH 清除 API Key');
+    const libNoKey = await (await fetch(`${base}/api/me/library`, { headers: { cookie: ac.cookie } })).json();
+    assert.equal(libNoKey.accounts.find((a) => a.steamId === SA1).apiKeySet, false, '清除后 apiKeySet=false');
+
     // 换成第二个账号：默认迁移，头像仍不变
     r = await setDefault(SA2, ac.cookie);
     assert.equal((await r.json()).defaultSteamId, SA2);
@@ -693,4 +712,6 @@ test('FE：ProfilePage 同步按钮编译可渲染 + 轮询参数 / 无 Key 提�
   assert.match(src, /grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/, '手机端按钮 2 列网格');
   assert.match(src, /\.steam-row \.ops \.el-button\s*\{[^}]*min-height:\s*44px/, '手机端按钮触摸目标 ≥44px');
 });
+
+
 

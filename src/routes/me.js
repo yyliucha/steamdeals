@@ -307,6 +307,8 @@ export async function handleMeRoutes(ctx) {
           ? new Date(Math.max(new Date(a.library_synced_at).getTime(), new Date(a.wishlist_synced_at).getTime())).toISOString()
           : a.library_synced_at ?? a.wishlist_synced_at ?? null,
       boundAt: bindTimes.get(a.steam_id),
+      // 2026-12-14（所有者：个人资料页要能改 API Key）：透出是否已配 Key（PATCH /api/steam/accounts/:steamId 本人可用）
+      apiKeySet: a.api_key_set === true,
       // DQ 批（docs/PROFILE-UI-2026-11-19.md §3）：默认判定读 default_steam_id（与头像解耦）
       isDefault: me.default_steam_id != null && String(me.default_steam_id) === String(a.steam_id),
     }));
