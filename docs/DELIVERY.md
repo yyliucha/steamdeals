@@ -260,6 +260,12 @@ Steam 重任务（价格/目录/回填/热度/改名/状态判定）与后台手
 - 踩坑记录（供技能参考）：① `ssh-keygen -N '""'` 会让私钥真带密码 `""`，无交互登录报 `Permission denied (publickey)`，必须 `-N ''`；② deploy 用户的 `authorized_keys` 在 `/home/deploy/.ssh/`，但 data 目录在 `/home/ubuntu/steamdeals/data`（家目录 750），deploy 无法穿越 → 需 `chmod o+x` 或 ACL；③ `put-app.sh` 文件名校验失败时不读 stdin，SSH 管道会悬挂，验证时用 `</dev/null`。
 
 
+### 当前状态（2026-12-14，v2.35.2 已发布——个人资料改 Key 入口 + 补图完成）
+
+- 本批范围：**HX**（同步提示 key 过期，个人资料 Steam 账号无改 Key 入口）。`/api/me/library` 透出 `apiKeySet`；ProfilePage Steam 账号 Tab 每行加「配置 Key / 修改 Key」按钮 + 弹窗（`PATCH /api/steam/accounts/:steamId` 本人可用）。测试 profile 16/16（新增 apiKeySet 行为断言）。
+- **补图任务（HW 收尾）**：12-10 16:25 启动的 `steam-status` 补图已跑完——截图缺失 **176,608 → 62,498**（补 114,110 张；剩余为未发售/下架/本来无图/非候选范围）。调度器持续正常。
+- 发布：app **16:28:15** 成功（回滚点 2.35.1）；scheduler 保持 2.34.6。
+
 ### 当前状态（2026-12-10，v2.35.1 已发布——截图补全任务）
 
 - 本批范围：**HW**（复核发现截图只补了 1%：backfill 走批量 GetItems 不返回截图，必须逐款 appdetails）。`listSteamStatusCandidates` 扩展为「原口径 ∪ 缺截图且（有价 或 free）」，缺截图优先；方案 B 候选 **115,590 款**。

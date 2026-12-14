@@ -1,0 +1,36 @@
+{
+  "version": "2.35.2",
+  "tag": "v2.35.2",
+  "targets": [
+    "app"
+  ],
+  "image": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals",
+  "registryTag": "2.35.2",
+  "ci": {
+    "docker_hub": "success",
+    "docker_tcr": "success"
+  },
+  "ciRuns": {
+    "docker_hub": 49236459534,
+    "docker_tcr": 49236459645
+  },
+  "scope": [
+    "HX"
+  ],
+  "notes": "个人资料 Steam 账号补「配置/修改 API Key」入口（/api/me/library 透出 apiKeySet；PATCH 本人可用）。只发 app。",
+  "builtAt": "2026-12-14T07:40:00Z",
+  "release": {
+    "status": "success",
+    "releasedAt": "2026-12-14T08:28:15Z",
+    "by": "steamdeals-release",
+    "targets": [
+      "app"
+    ],
+    "appImage": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.35.2",
+    "schedulerImage": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.34.6",
+    "siteVersion": "2.35.2",
+    "previousVersion": "2.35.1",
+    "rollbackPoint": "ccr.ccs.tencentyun.com/tcb-100003189690-pljp/steamdeals:2.35.1",
+    "notes": "app 16:28:15 成功；个人资料 Steam 账号补改 Key 入口。补图任务已结束：截图缺失 176,608→62,498（补 114,110）"
+  }
+}
