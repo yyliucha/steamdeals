@@ -260,6 +260,12 @@ Steam 重任务（价格/目录/回填/热度/改名/状态判定）与后台手
 - 踩坑记录（供技能参考）：① `ssh-keygen -N '""'` 会让私钥真带密码 `""`，无交互登录报 `Permission denied (publickey)`，必须 `-N ''`；② deploy 用户的 `authorized_keys` 在 `/home/deploy/.ssh/`，但 data 目录在 `/home/ubuntu/steamdeals/data`（家目录 750），deploy 无法穿越 → 需 `chmod o+x` 或 ACL；③ `put-app.sh` 文件名校验失败时不读 stdin，SSH 管道会悬挂，验证时用 `</dev/null`。
 
 
+### 当前状态（2026-12-16，补图第二轮收尾——剩余缺图均为 Steam 无图）
+
+- 补图第二轮（12-14 17:55 启动，limit 50000）已完成：写入 50,000 款（ok 19,798 / free 30,202），零失败。截图缺失最终 **62,032**——分布：coming_soon 52,870 / ok 8,418 / not_found 282 / no_price 242 / 未探测 140 / free 58 / region_locked 22。
+- **结论**：剩余缺图均为 **Steam appdetails 本身不返回 screenshots** 的游戏（未发售为主，其次是无图小游戏/工具类），无法通过同步补齐，非同步问题。
+- 调度器已恢复（12-16 23:59 sched-start，Up healthy）。
+
 ### 当前状态（2026-12-14，v2.35.2 已发布——个人资料改 Key 入口 + 补图完成）
 
 - 本批范围：**HX**（同步提示 key 过期，个人资料 Steam 账号无改 Key 入口）。`/api/me/library` 透出 `apiKeySet`；ProfilePage Steam 账号 Tab 每行加「配置 Key / 修改 Key」按钮 + 弹窗（`PATCH /api/steam/accounts/:steamId` 本人可用）。测试 profile 16/16（新增 apiKeySet 行为断言）。
